@@ -7,7 +7,11 @@ abstract class EndPoints {
 
   static const String logout = 'v1/auth/logout';
 
+  // ledger
+  static const String ledgerSetup = 'v1/ledger/setup';
+
   // mobile sync
   static const String bootstrap = 'v1/app/bootstrap';
   static const String syncPull = 'v1/app/sync/pull';
+  static const String syncPush = 'v1/app/sync/push';
 }

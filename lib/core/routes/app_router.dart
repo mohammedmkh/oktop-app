@@ -11,6 +11,8 @@ import 'package:oktop_app/features/auth/presentation/views/login_view.dart';
 import 'package:oktop_app/features/capture/presentation/cubit/capture_cubit.dart';
 import 'package:oktop_app/features/capture/presentation/views/capture_view.dart';
 import 'package:oktop_app/features/home/presentation/views/home_shell.dart';
+import 'package:oktop_app/features/ledger_setup/presentation/cubit/ledger_setup_cubit.dart';
+import 'package:oktop_app/features/ledger_setup/presentation/views/ledger_setup_view.dart';
 
 /// Makes the router look at the session again when it ends (the server refused the refresh token).
 class _SessionRefresh extends ChangeNotifier {
@@ -39,6 +41,13 @@ final GoRouter router = GoRouter(
       builder: (context, state) => BlocProvider(
         create: (context) => getIt<LoginCubit>(),
         child: const LoginView(),
+      ),
+    ),
+    GoRoute(
+      path: "/ledger-setup",
+      builder: (context, state) => BlocProvider(
+        create: (context) => getIt<LedgerSetupCubit>(),
+        child: const LedgerSetupView(),
       ),
     ),
     GoRoute(

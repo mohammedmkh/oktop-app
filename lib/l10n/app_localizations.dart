@@ -465,6 +465,114 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إلغاء'**
   String get cancel;
+
+  /// No description provided for @setupTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعداد دفترك'**
+  String get setupTitle;
+
+  /// No description provided for @setupChooseType.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماذا تسجّل في دفترك؟'**
+  String get setupChooseType;
+
+  /// No description provided for @setupPayments.
+  ///
+  /// In ar, this message translates to:
+  /// **'حوالات ومدفوعات'**
+  String get setupPayments;
+
+  /// No description provided for @setupPaymentsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما يصلك من الناس: حوالات، دفعات، قبض.'**
+  String get setupPaymentsHint;
+
+  /// No description provided for @setupDebts.
+  ///
+  /// In ar, this message translates to:
+  /// **'ديون'**
+  String get setupDebts;
+
+  /// No description provided for @setupDebtsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما يستدينه زبائنك منك، وما يسدّدونه.'**
+  String get setupDebtsHint;
+
+  /// No description provided for @setupColumnsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعمدة الدفتر'**
+  String get setupColumnsTitle;
+
+  /// No description provided for @setupColumnsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر الأسماء كما تحب، وأخفِ ما لا تحتاجه.'**
+  String get setupColumnsHint;
+
+  /// No description provided for @setupLockedColumn.
+  ///
+  /// In ar, this message translates to:
+  /// **'أساسي'**
+  String get setupLockedColumn;
+
+  /// No description provided for @setupExtraTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعمدة إضافية (نص)'**
+  String get setupExtraTitle;
+
+  /// No description provided for @setupExtraHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثل: رقم الطاولة، اسم الموظف. حتى {max} أعمدة.'**
+  String setupExtraHint(int max);
+
+  /// No description provided for @setupExtraAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة عمود'**
+  String get setupExtraAdd;
+
+  /// No description provided for @setupExtraLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم العمود'**
+  String get setupExtraLabel;
+
+  /// No description provided for @setupShowTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار وقت الإدخال'**
+  String get setupShowTime;
+
+  /// No description provided for @setupWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد التأكيد لا يمكنك تعديل الأعمدة بنفسك. راجعها جيداً.'**
+  String get setupWarning;
+
+  /// No description provided for @setupConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد وبدء التسجيل'**
+  String get setupConfirm;
+
+  /// No description provided for @setupBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير النوع'**
+  String get setupBack;
+
+  /// No description provided for @errLedgerInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأعمدة غير صالحة. راجع الأسماء وحاول مرة أخرى.'**
+  String get errLedgerInvalid;
 }
 
 class _AppLocalizationsDelegate

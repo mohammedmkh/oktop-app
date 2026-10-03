@@ -6,6 +6,7 @@ import 'package:oktop_app/core/database/local/app_database.dart';
 import 'package:oktop_app/core/errors/error_model.dart';
 import 'package:oktop_app/core/errors/expentions.dart';
 import 'package:oktop_app/features/sync/data/datasources/changes_applier.dart';
+import 'package:oktop_app/features/sync/data/datasources/outbox_store.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_remote_data_source.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_state_store.dart';
 import 'package:oktop_app/features/sync/data/repositories/sync_repository_impl.dart';
@@ -31,9 +32,19 @@ class FakeApi implements ApiConsumer {
     return pulls.removeAt(0);
   }
 
+  /// What `push` answers: given the items sent, the `results` (default: everything accepted).
+  List<Map<String, dynamic>> Function(List items)? pushAnswer;
+  final pushed = <List>[];
+
   @override
-  Future post(String path, {data, Map<String, dynamic>? queryParameters, bool isFormData = false}) =>
-      throw UnimplementedError();
+  Future post(String path, {data, Map<String, dynamic>? queryParameters, bool isFormData = false}) async {
+    if (failWith != null) throw failWith!;
+    final items = (data as Map)['items'] as List;
+    pushed.add(items);
+    final results = pushAnswer?.call(items) ??
+        [for (var i = 0; i < items.length; i++) {'index': i, 'status': 'accepted'}];
+    return {'results': results, 'serverTime': '2026-10-03T10:00:00Z'};
+  }
   @override
   Future patch(String path, {data, Map<String, dynamic>? queryParameters, bool isFormData = false}) =>
       throw UnimplementedError();
@@ -106,7 +117,7 @@ void main() {
       remote: SyncRemoteDataSource(api),
       applier: ChangesApplier(db),
       state: state,
-      db: db,
+      outbox: OutboxStore(db),
       clock: () => DateTime.utc(2026, 10, 3),
     );
     api.bootstrap = {
@@ -216,5 +227,124 @@ void main() {
     await db.into(db.outbox).insert(OutboxCompanion.insert(kind: 'transaction', payload: {'id': 'a'}, createdAtMs: 1));
     await db.into(db.outbox).insert(OutboxCompanion.insert(kind: 'transaction', payload: {'id': 'b'}, createdAtMs: 2, state: const Value('rejected')));
     expect(await repo.pendingCount(), 1);
+  });
+
+  group('push', () {
+    late OutboxStore outbox;
+    setUp(() async {
+      outbox = OutboxStore(db, nowMs: () => 1);
+      await repo.sync(); // bootstrap first
+      api.pushed.clear();
+    });
+
+    Future<void> queue(String id) => outbox.record(
+          kind: 'contact',
+          payload: {'id': id, 'name': 'x'},
+          applyLocal: () async {},
+        );
+
+    test('what is queued is sent oldest first, then removed, then pulled', () async {
+      await queue('a');
+      await queue('b');
+      await queue('c');
+      api.pulls.add({'changes': {}, 'currencies': [], 'nextCursor': 8, 'hasMore': false});
+      expect((await repo.sync()).isRight(), isTrue);
+      expect(api.pushed.single.map((i) => i['payload']['id']), ['a', 'b', 'c']);
+      expect(await repo.pendingCount(), 0);
+    });
+
+    test('more than 100 go in several batches', () async {
+      for (var i = 0; i < 230; i++) {
+        await queue('x$i');
+      }
+      api.pulls.add({'changes': {}, 'currencies': [], 'nextCursor': 8, 'hasMore': false});
+      await repo.sync();
+      expect(api.pushed.map((b) => b.length), [100, 100, 30]);
+      expect(await repo.pendingCount(), 0);
+    });
+
+    test('a rejected item stays with its reason and is not sent again; the others go', () async {
+      await queue('a');
+      await queue('b');
+      api.pushAnswer = (items) => [
+            {'index': 0, 'status': 'rejected', 'reason': 'phone_taken', 'errors': [{'field': 'phone', 'code': 'taken', 'message': 'm'}]},
+            {'index': 1, 'status': 'duplicate'},
+          ];
+      api.pulls.add({'changes': {}, 'currencies': [], 'nextCursor': 8, 'hasMore': false});
+      await repo.sync();
+      expect(await repo.pendingCount(), 0);
+      final rows = await db.select(db.outbox).get();
+      expect(rows, hasLength(1));
+      expect(rows.single.state, 'rejected');
+      expect(rows.single.rejectReason, 'phone_taken');
+      expect(rows.single.rejectErrors, contains('phone'));
+
+      api.pushed.clear();
+      api.pulls.add({'changes': {}, 'currencies': [], 'nextCursor': 8, 'hasMore': false});
+      await repo.sync();
+      expect(api.pushed, isEmpty);
+    });
+
+    test('no connection keeps everything and the same batch is sent again later', () async {
+      await queue('a');
+      api.failWith = ServerException(const ErrorModel(code: 'NETWORK_ERROR'));
+      final result = await repo.sync();
+      expect(result.fold((f) => f.code, (_) => ''), 'NETWORK_ERROR');
+      expect(await repo.pendingCount(), 1);
+      expect((await db.select(db.outbox).getSingle()).attempts, 1);
+
+      api.failWith = null;
+      api.pulls.add({'changes': {}, 'currencies': [], 'nextCursor': 8, 'hasMore': false});
+      await repo.sync();
+      expect(api.pushed.single.single['payload']['id'], 'a');
+      expect(await repo.pendingCount(), 0);
+    });
+
+    test('a break between two batches loses nothing: the first is gone, the rest is still queued', () async {
+      for (var i = 0; i < 150; i++) {
+        await queue('x$i');
+      }
+      var calls = 0;
+      api.pushAnswer = (items) {
+        calls++;
+        if (calls == 2) throw ServerException(const ErrorModel(code: 'TIMEOUT'));
+        return [for (var i = 0; i < items.length; i++) {'index': i, 'status': 'accepted'}];
+      };
+      final result = await repo.sync();
+      expect(result.fold((f) => f.code, (_) => ''), 'TIMEOUT');
+      expect(await repo.pendingCount(), 50);
+    });
+
+    test('a revoked phone sends nothing more and keeps its queue', () async {
+      await queue('a');
+      api.failWith = ServerException(const ErrorModel(code: 'DEVICE_REVOKED', status: 401));
+      final result = await repo.sync();
+      expect(result.fold((f) => f.code, (_) => ''), 'DEVICE_REVOKED');
+      expect(await repo.pendingCount(), 1);
+    });
+
+    test('the change and its queue item are written together or not at all', () async {
+      await expectLater(
+        outbox.record(
+          kind: 'contact',
+          payload: {'id': 'z'},
+          applyLocal: () async {
+            await ChangesApplier(db).apply({'transactions': [txJson('t1')]});
+            throw StateError('boom');
+          },
+        ),
+        throwsStateError,
+      );
+      expect(await countOf(db.transactions), 1); // only the bootstrap one
+      expect(await repo.pendingCount(), 0);
+
+      await outbox.record(
+        kind: 'transaction',
+        payload: {'id': 't7'},
+        applyLocal: () => ChangesApplier(db).apply({'transactions': [txJson('t7')]}),
+      );
+      expect(await countOf(db.transactions), 2);
+      expect(await repo.pendingCount(), 1);
+    });
   });
 }

@@ -80,5 +80,27 @@
   "settingsLogout": "تسجيل الخروج",
   "settingsLogoutTitle": "تسجيل الخروج؟",
   "settingsLogoutBody": "ستُمسح بيانات هذا الهاتف وتحتاج إنترنت للدخول مرة أخرى.",
-  "cancel": "إلغاء"
+  "cancel": "إلغاء",
+
+  "setupTitle": "إعداد دفترك",
+  "setupChooseType": "ماذا تسجّل في دفترك؟",
+  "setupPayments": "حوالات ومدفوعات",
+  "setupPaymentsHint": "ما يصلك من الناس: حوالات، دفعات، قبض.",
+  "setupDebts": "ديون",
+  "setupDebtsHint": "ما يستدينه زبائنك منك، وما يسدّدونه.",
+  "setupColumnsTitle": "أعمدة الدفتر",
+  "setupColumnsHint": "غيّر الأسماء كما تحب، وأخفِ ما لا تحتاجه.",
+  "setupLockedColumn": "أساسي",
+  "setupExtraTitle": "أعمدة إضافية (نص)",
+  "setupExtraHint": "مثل: رقم الطاولة، اسم الموظف. حتى {max} أعمدة.",
+  "@setupExtraHint": {
+    "placeholders": { "max": { "type": "int" } }
+  },
+  "setupExtraAdd": "إضافة عمود",
+  "setupExtraLabel": "اسم العمود",
+  "setupShowTime": "إظهار وقت الإدخال",
+  "setupWarning": "بعد التأكيد لا يمكنك تعديل الأعمدة بنفسك. راجعها جيداً.",
+  "setupConfirm": "تأكيد وبدء التسجيل",
+  "setupBack": "تغيير النوع",
+  "errLedgerInvalid": "الأعمدة غير صالحة. راجع الأسماء وحاول مرة أخرى."
 }

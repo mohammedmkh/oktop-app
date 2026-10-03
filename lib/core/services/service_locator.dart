@@ -14,6 +14,7 @@ import 'package:oktop_app/core/services/session_events.dart';
 import 'package:oktop_app/features/auth/presentation/auth_injection.dart';
 import 'package:oktop_app/features/capture/presentation/capture_injection.dart';
 import 'package:oktop_app/features/home/presentation/home_injection.dart';
+import 'package:oktop_app/features/ledger_setup/presentation/ledger_setup_injection.dart';
 import 'package:oktop_app/features/sync/presentation/sync_injection.dart';
 
 final getIt = GetIt.instance;
@@ -50,6 +51,7 @@ void setupServiceLocator() {
   // 3. Features Injections: add each new feature's function here
   initSyncDependencies();
   initAuthDependencies();
+  initLedgerSetupDependencies();
   initHomeDependencies();
   initCaptureDependencies();
 }

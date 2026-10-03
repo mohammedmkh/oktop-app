@@ -3548,11 +3548,6 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxRow> {
   late final GeneratedColumn<String> rejectErrors = GeneratedColumn<String>(
       'reject_errors', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _flagsMeta = const VerificationMeta('flags');
-  @override
-  late final GeneratedColumn<String> flags = GeneratedColumn<String>(
-      'flags', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -3563,8 +3558,7 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxRow> {
         state,
         attempts,
         rejectReason,
-        rejectErrors,
-        flags
+        rejectErrors
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3617,10 +3611,6 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxRow> {
           rejectErrors.isAcceptableOrUnknown(
               data['reject_errors']!, _rejectErrorsMeta));
     }
-    if (data.containsKey('flags')) {
-      context.handle(
-          _flagsMeta, flags.isAcceptableOrUnknown(data['flags']!, _flagsMeta));
-    }
     return context;
   }
 
@@ -3649,8 +3639,6 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxRow> {
           .read(DriftSqlType.string, data['${effectivePrefix}reject_reason']),
       rejectErrors: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}reject_errors']),
-      flags: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}flags']),
     );
   }
 
@@ -3675,7 +3663,6 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
   final int attempts;
   final String? rejectReason;
   final String? rejectErrors;
-  final String? flags;
   const OutboxRow(
       {required this.id,
       required this.kind,
@@ -3685,8 +3672,7 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
       required this.state,
       required this.attempts,
       this.rejectReason,
-      this.rejectErrors,
-      this.flags});
+      this.rejectErrors});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -3708,9 +3694,6 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
     if (!nullToAbsent || rejectErrors != null) {
       map['reject_errors'] = Variable<String>(rejectErrors);
     }
-    if (!nullToAbsent || flags != null) {
-      map['flags'] = Variable<String>(flags);
-    }
     return map;
   }
 
@@ -3730,8 +3713,6 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
       rejectErrors: rejectErrors == null && nullToAbsent
           ? const Value.absent()
           : Value(rejectErrors),
-      flags:
-          flags == null && nullToAbsent ? const Value.absent() : Value(flags),
     );
   }
 
@@ -3748,7 +3729,6 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
       attempts: serializer.fromJson<int>(json['attempts']),
       rejectReason: serializer.fromJson<String?>(json['rejectReason']),
       rejectErrors: serializer.fromJson<String?>(json['rejectErrors']),
-      flags: serializer.fromJson<String?>(json['flags']),
     );
   }
   @override
@@ -3764,7 +3744,6 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
       'attempts': serializer.toJson<int>(attempts),
       'rejectReason': serializer.toJson<String?>(rejectReason),
       'rejectErrors': serializer.toJson<String?>(rejectErrors),
-      'flags': serializer.toJson<String?>(flags),
     };
   }
 
@@ -3777,8 +3756,7 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
           String? state,
           int? attempts,
           Value<String?> rejectReason = const Value.absent(),
-          Value<String?> rejectErrors = const Value.absent(),
-          Value<String?> flags = const Value.absent()}) =>
+          Value<String?> rejectErrors = const Value.absent()}) =>
       OutboxRow(
         id: id ?? this.id,
         kind: kind ?? this.kind,
@@ -3791,7 +3769,6 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
             rejectReason.present ? rejectReason.value : this.rejectReason,
         rejectErrors:
             rejectErrors.present ? rejectErrors.value : this.rejectErrors,
-        flags: flags.present ? flags.value : this.flags,
       );
   OutboxRow copyWithCompanion(OutboxCompanion data) {
     return OutboxRow(
@@ -3809,7 +3786,6 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
       rejectErrors: data.rejectErrors.present
           ? data.rejectErrors.value
           : this.rejectErrors,
-      flags: data.flags.present ? data.flags.value : this.flags,
     );
   }
 
@@ -3824,15 +3800,14 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
           ..write('state: $state, ')
           ..write('attempts: $attempts, ')
           ..write('rejectReason: $rejectReason, ')
-          ..write('rejectErrors: $rejectErrors, ')
-          ..write('flags: $flags')
+          ..write('rejectErrors: $rejectErrors')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode => Object.hash(id, kind, payload, itemId, createdAtMs, state,
-      attempts, rejectReason, rejectErrors, flags);
+      attempts, rejectReason, rejectErrors);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3845,8 +3820,7 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
           other.state == this.state &&
           other.attempts == this.attempts &&
           other.rejectReason == this.rejectReason &&
-          other.rejectErrors == this.rejectErrors &&
-          other.flags == this.flags);
+          other.rejectErrors == this.rejectErrors);
 }
 
 class OutboxCompanion extends UpdateCompanion<OutboxRow> {
@@ -3859,7 +3833,6 @@ class OutboxCompanion extends UpdateCompanion<OutboxRow> {
   final Value<int> attempts;
   final Value<String?> rejectReason;
   final Value<String?> rejectErrors;
-  final Value<String?> flags;
   const OutboxCompanion({
     this.id = const Value.absent(),
     this.kind = const Value.absent(),
@@ -3870,7 +3843,6 @@ class OutboxCompanion extends UpdateCompanion<OutboxRow> {
     this.attempts = const Value.absent(),
     this.rejectReason = const Value.absent(),
     this.rejectErrors = const Value.absent(),
-    this.flags = const Value.absent(),
   });
   OutboxCompanion.insert({
     this.id = const Value.absent(),
@@ -3882,7 +3854,6 @@ class OutboxCompanion extends UpdateCompanion<OutboxRow> {
     this.attempts = const Value.absent(),
     this.rejectReason = const Value.absent(),
     this.rejectErrors = const Value.absent(),
-    this.flags = const Value.absent(),
   })  : kind = Value(kind),
         payload = Value(payload),
         createdAtMs = Value(createdAtMs);
@@ -3896,7 +3867,6 @@ class OutboxCompanion extends UpdateCompanion<OutboxRow> {
     Expression<int>? attempts,
     Expression<String>? rejectReason,
     Expression<String>? rejectErrors,
-    Expression<String>? flags,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3908,7 +3878,6 @@ class OutboxCompanion extends UpdateCompanion<OutboxRow> {
       if (attempts != null) 'attempts': attempts,
       if (rejectReason != null) 'reject_reason': rejectReason,
       if (rejectErrors != null) 'reject_errors': rejectErrors,
-      if (flags != null) 'flags': flags,
     });
   }
 
@@ -3921,8 +3890,7 @@ class OutboxCompanion extends UpdateCompanion<OutboxRow> {
       Value<String>? state,
       Value<int>? attempts,
       Value<String?>? rejectReason,
-      Value<String?>? rejectErrors,
-      Value<String?>? flags}) {
+      Value<String?>? rejectErrors}) {
     return OutboxCompanion(
       id: id ?? this.id,
       kind: kind ?? this.kind,
@@ -3933,7 +3901,6 @@ class OutboxCompanion extends UpdateCompanion<OutboxRow> {
       attempts: attempts ?? this.attempts,
       rejectReason: rejectReason ?? this.rejectReason,
       rejectErrors: rejectErrors ?? this.rejectErrors,
-      flags: flags ?? this.flags,
     );
   }
 
@@ -3968,9 +3935,6 @@ class OutboxCompanion extends UpdateCompanion<OutboxRow> {
     if (rejectErrors.present) {
       map['reject_errors'] = Variable<String>(rejectErrors.value);
     }
-    if (flags.present) {
-      map['flags'] = Variable<String>(flags.value);
-    }
     return map;
   }
 
@@ -3985,8 +3949,7 @@ class OutboxCompanion extends UpdateCompanion<OutboxRow> {
           ..write('state: $state, ')
           ..write('attempts: $attempts, ')
           ..write('rejectReason: $rejectReason, ')
-          ..write('rejectErrors: $rejectErrors, ')
-          ..write('flags: $flags')
+          ..write('rejectErrors: $rejectErrors')
           ..write(')'))
         .toString();
   }
@@ -5932,7 +5895,6 @@ typedef $$OutboxTableCreateCompanionBuilder = OutboxCompanion Function({
   Value<int> attempts,
   Value<String?> rejectReason,
   Value<String?> rejectErrors,
-  Value<String?> flags,
 });
 typedef $$OutboxTableUpdateCompanionBuilder = OutboxCompanion Function({
   Value<int> id,
@@ -5944,7 +5906,6 @@ typedef $$OutboxTableUpdateCompanionBuilder = OutboxCompanion Function({
   Value<int> attempts,
   Value<String?> rejectReason,
   Value<String?> rejectErrors,
-  Value<String?> flags,
 });
 
 class $$OutboxTableFilterComposer
@@ -5985,9 +5946,6 @@ class $$OutboxTableFilterComposer
 
   ColumnFilters<String> get rejectErrors => $composableBuilder(
       column: $table.rejectErrors, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get flags => $composableBuilder(
-      column: $table.flags, builder: (column) => ColumnFilters(column));
 }
 
 class $$OutboxTableOrderingComposer
@@ -6027,9 +5985,6 @@ class $$OutboxTableOrderingComposer
   ColumnOrderings<String> get rejectErrors => $composableBuilder(
       column: $table.rejectErrors,
       builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get flags => $composableBuilder(
-      column: $table.flags, builder: (column) => ColumnOrderings(column));
 }
 
 class $$OutboxTableAnnotationComposer
@@ -6067,9 +6022,6 @@ class $$OutboxTableAnnotationComposer
 
   GeneratedColumn<String> get rejectErrors => $composableBuilder(
       column: $table.rejectErrors, builder: (column) => column);
-
-  GeneratedColumn<String> get flags =>
-      $composableBuilder(column: $table.flags, builder: (column) => column);
 }
 
 class $$OutboxTableTableManager extends RootTableManager<
@@ -6104,7 +6056,6 @@ class $$OutboxTableTableManager extends RootTableManager<
             Value<int> attempts = const Value.absent(),
             Value<String?> rejectReason = const Value.absent(),
             Value<String?> rejectErrors = const Value.absent(),
-            Value<String?> flags = const Value.absent(),
           }) =>
               OutboxCompanion(
             id: id,
@@ -6116,7 +6067,6 @@ class $$OutboxTableTableManager extends RootTableManager<
             attempts: attempts,
             rejectReason: rejectReason,
             rejectErrors: rejectErrors,
-            flags: flags,
           ),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
@@ -6128,7 +6078,6 @@ class $$OutboxTableTableManager extends RootTableManager<
             Value<int> attempts = const Value.absent(),
             Value<String?> rejectReason = const Value.absent(),
             Value<String?> rejectErrors = const Value.absent(),
-            Value<String?> flags = const Value.absent(),
           }) =>
               OutboxCompanion.insert(
             id: id,
@@ -6140,7 +6089,6 @@ class $$OutboxTableTableManager extends RootTableManager<
             attempts: attempts,
             rejectReason: rejectReason,
             rejectErrors: rejectErrors,
-            flags: flags,
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (

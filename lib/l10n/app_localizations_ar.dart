@@ -209,4 +209,62 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cancel => 'إلغاء';
+
+  @override
+  String get setupTitle => 'إعداد دفترك';
+
+  @override
+  String get setupChooseType => 'ماذا تسجّل في دفترك؟';
+
+  @override
+  String get setupPayments => 'حوالات ومدفوعات';
+
+  @override
+  String get setupPaymentsHint => 'ما يصلك من الناس: حوالات، دفعات، قبض.';
+
+  @override
+  String get setupDebts => 'ديون';
+
+  @override
+  String get setupDebtsHint => 'ما يستدينه زبائنك منك، وما يسدّدونه.';
+
+  @override
+  String get setupColumnsTitle => 'أعمدة الدفتر';
+
+  @override
+  String get setupColumnsHint => 'غيّر الأسماء كما تحب، وأخفِ ما لا تحتاجه.';
+
+  @override
+  String get setupLockedColumn => 'أساسي';
+
+  @override
+  String get setupExtraTitle => 'أعمدة إضافية (نص)';
+
+  @override
+  String setupExtraHint(int max) {
+    return 'مثل: رقم الطاولة، اسم الموظف. حتى $max أعمدة.';
+  }
+
+  @override
+  String get setupExtraAdd => 'إضافة عمود';
+
+  @override
+  String get setupExtraLabel => 'اسم العمود';
+
+  @override
+  String get setupShowTime => 'إظهار وقت الإدخال';
+
+  @override
+  String get setupWarning =>
+      'بعد التأكيد لا يمكنك تعديل الأعمدة بنفسك. راجعها جيداً.';
+
+  @override
+  String get setupConfirm => 'تأكيد وبدء التسجيل';
+
+  @override
+  String get setupBack => 'تغيير النوع';
+
+  @override
+  String get errLedgerInvalid =>
+      'الأعمدة غير صالحة. راجع الأسماء وحاول مرة أخرى.';
 }

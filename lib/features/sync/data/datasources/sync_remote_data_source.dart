@@ -17,4 +17,15 @@ class SyncRemoteDataSource {
         EndPoints.syncPull,
         queryParameters: {'since': since, 'limit': limit},
       ) as Map);
+
+  /// Sends up to 100 facts. The answer holds one result per item, in the order sent. [items] are
+  /// `{kind, payload}`.
+  Future<Map<String, dynamic>> push(List<Map<String, dynamic>> items) async =>
+      Map<String, dynamic>.from(await _api.post(
+        EndPoints.syncPush,
+        data: {'schemaVersion': pushSchemaVersion, 'items': items},
+      ) as Map);
+
+  /// The protocol version the phone speaks (`mobile-sync-protocol.md`, section 6).
+  static const pushSchemaVersion = 1;
 }

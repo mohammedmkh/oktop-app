@@ -1,10 +1,9 @@
 import 'package:dartz/dartz.dart';
-import 'package:drift/drift.dart';
 import 'package:oktop_app/core/connection/network_info.dart';
-import 'package:oktop_app/core/database/local/app_database.dart';
 import 'package:oktop_app/core/errors/expentions.dart';
 import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/features/sync/data/datasources/changes_applier.dart';
+import 'package:oktop_app/features/sync/data/datasources/outbox_store.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_remote_data_source.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_state_store.dart';
 import 'package:oktop_app/features/sync/domain/repositories/sync_repository.dart';
@@ -15,7 +14,7 @@ class SyncRepositoryImpl extends SyncRepository {
     required this.remote,
     required this.applier,
     required this.state,
-    required this.db,
+    required this.outbox,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
@@ -23,7 +22,7 @@ class SyncRepositoryImpl extends SyncRepository {
   final SyncRemoteDataSource remote;
   final ChangesApplier applier;
   final SyncStateStore state;
-  final AppDatabase db;
+  final OutboxStore outbox;
   final DateTime Function() _clock;
 
   static const _pageSize = 500;
@@ -34,11 +33,11 @@ class SyncRepositoryImpl extends SyncRepository {
       return Left(Failure(code: 'NETWORK_ERROR'));
     }
     try {
-      if (await state.cursor == null) {
-        await _bootstrap();
-      } else {
-        await _pull();
-      }
+      final first = await state.cursor == null;
+      if (first) await _bootstrap();
+      // what the phone made goes first, so the pull that follows already brings the server's view of it
+      await _push();
+      if (!first) await _pull(); // a snapshot is already up to date
       await state.markSynced(_clock());
       return const Right(null);
     } on ServerException catch (e) {
@@ -62,6 +61,41 @@ class SyncRepositoryImpl extends SyncRepository {
     await state.setCursor((data['cursor'] as num).toInt());
   }
 
+  /// Sends the unsent facts, oldest first, a batch at a time. An item the server accepted (or already had) leaves the
+  /// queue; one it refused stays with its reason and is not sent again. A failed call leaves every item of its batch
+  /// where it was, so the next sync sends the same batch again (the ids make that harmless).
+  Future<void> _push() async {
+    while (true) {
+      final batch = await outbox.pending();
+      if (batch.isEmpty) return;
+      final Map<String, dynamic> answer;
+      try {
+        answer = await remote.push([
+          for (final row in batch) {'kind': row.kind, 'payload': row.payload},
+        ]);
+      } catch (_) {
+        await outbox.countAttempt(batch.map((r) => r.id));
+        rethrow;
+      }
+      final results = (answer['results'] as List).cast<Map<String, dynamic>>();
+      if (results.length != batch.length) {
+        throw StateError('push answered ${results.length} results for ${batch.length} items');
+      }
+      for (var i = 0; i < batch.length; i++) {
+        final r = results.firstWhere((x) => x['index'] == i, orElse: () => results[i]);
+        if (r['status'] == 'rejected') {
+          await outbox.markRejected(
+            batch[i].id,
+            reason: r['reason'] as String? ?? 'unknown',
+            errors: (r['errors'] as List?)?.cast<Map<String, dynamic>>(),
+          );
+        } else {
+          await outbox.markSent(batch[i].id);
+        }
+      }
+    }
+  }
+
   Future<void> _pull() async {
     var hasMore = true;
     while (hasMore) {
@@ -75,13 +109,7 @@ class SyncRepositoryImpl extends SyncRepository {
   }
 
   @override
-  Future<int> pendingCount() async {
-    final count = db.outbox.id.count();
-    final query = db.selectOnly(db.outbox)
-      ..addColumns([count])
-      ..where(db.outbox.state.equals('pending'));
-    return (await query.map((r) => r.read(count)).getSingle()) ?? 0;
-  }
+  Future<int> pendingCount() => outbox.pendingCount();
 
   @override
   Future<DateTime?> lastSyncAt() => state.lastSyncAt;

@@ -151,7 +151,6 @@ class Outbox extends Table {
   IntColumn get attempts => integer().withDefault(const Constant(0))();
   TextColumn get rejectReason => text().nullable()();
   TextColumn get rejectErrors => text().nullable()(); // the server's `errors[]` as JSON
-  TextColumn get flags => text().nullable()(); // warnings to show (`possible_duplicate`), as JSON
 }
 
 /// Small facts about the sync itself: the cursor, the window, the last sync time, the business, the user.
