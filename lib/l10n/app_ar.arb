@@ -174,7 +174,40 @@
   "reviewAmountInvalid": "اكتب مبلغاً صحيحاً",
   "reviewCustomerRequired": "اسم الزبون مطلوب",
 
-  "recentTitle": "آخر القيود",
-  "recentEmpty": "لا توجد قيود بعد",
-  "unknownName": "بدون اسم"
+  "unknownName": "بدون اسم",
+
+  "ledgerSearch": "بحث بالاسم أو الجوال",
+  "ledgerRange": "نطاق التاريخ",
+  "ledgerAllDays": "كل الأيام",
+  "ledgerEmpty": "لا توجد قيود",
+  "entryDuplicateBadge": "مشتبه بتكرار",
+  "entryKindDebt": "دين",
+  "entryKindRepayment": "سداد",
+
+  "entryNewTitle": "إضافة دفعة",
+  "entryNewDebt": "إضافة دين",
+  "entryNewRepayment": "تسجيل سداد",
+  "entryEditTitle": "تعديل القيد",
+  "entrySave": "حفظ",
+  "entryTime": "الوقت",
+  "entryCurrency": "العملة",
+  "entryAmountLabel": "المبلغ",
+
+  "entryDetailsTitle": "تفاصيل القيد",
+  "entryEdit": "تعديل",
+  "entryVoid": "إلغاء القيد",
+  "entryRestore": "استعادة القيد",
+  "entryVoidTitle": "إلغاء هذا القيد؟",
+  "entryVoidBody": "يمكنك استعادته لاحقاً.",
+  "entrySourceCapture": "من صفحة مصوّرة",
+  "entrySourceManual": "إدخال يدوي",
+  "entryDuplicateTitle": "قد يكون هذا القيد مكرراً",
+  "entryDuplicateKeep": "ليس مكرراً، أبقِه",
+  "entryDuplicateDiscard": "مكرر، احذفه",
+  "entryDuplicateMerge": "ادمجهما",
+  "entryStatusChange": "تغيير الحالة",
+
+  "settingsChannels": "القنوات",
+  "channelsTitle": "القنوات",
+  "channelsHint": "أخفِ القنوات التي لا تستخدمها، فلا تظهر عند التسجيل."
 }

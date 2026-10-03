@@ -8,6 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/core/utils/app_theme.dart';
+import 'package:oktop_app/features/entries/domain/entities/entry_form.dart';
+import 'package:oktop_app/features/entries/domain/repositories/entries_repository.dart';
+import 'package:oktop_app/features/entries/domain/usecases/entries_usecases.dart';
 import 'package:oktop_app/features/home/data/datasources/mock_dashboard_data_source.dart';
 import 'package:oktop_app/features/home/data/repositories/dashboard_repository_impl.dart';
 import 'package:oktop_app/features/home/domain/usecases/get_dashboard_usecase.dart';
@@ -32,13 +35,28 @@ class FakeSyncRepository extends SyncRepository {
   Future<DateTime?> lastSyncAt() async => last;
 }
 
+class FakeEntries implements EntriesRepository {
+  @override
+  Future<EntryFormContext> formContext() async => const EntryFormContext(
+      debts: false,
+      showTime: false,
+      columns: [],
+      channels: [],
+      currencies: [],
+      currency: 'ILS');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class FakeConnectivity extends Fake implements Connectivity {
   final changes = StreamController<List<ConnectivityResult>>.broadcast();
   @override
   Stream<List<ConnectivityResult>> get onConnectivityChanged => changes.stream;
 }
 
-SyncCubit syncCubit(FakeSyncRepository repo, [FakeConnectivity? connectivity]) =>
+SyncCubit syncCubit(FakeSyncRepository repo,
+        [FakeConnectivity? connectivity]) =>
     SyncCubit(
       syncNowUseCase: SyncNowUseCase(repository: repo),
       syncInfoUseCase: SyncInfoUseCase(repository: repo),
@@ -55,8 +73,11 @@ Widget app(SyncCubit sync) => MaterialApp(
           BlocProvider.value(value: sync),
           BlocProvider(
             create: (_) => DashboardCubit(
+              getEntryFormContextUseCase:
+                  GetEntryFormContextUseCase(repository: FakeEntries()),
               getDashboardUseCase: GetDashboardUseCase(
-                repository: DashboardRepositoryImpl(source: MockDashboardDataSource()),
+                repository:
+                    DashboardRepositoryImpl(source: MockDashboardDataSource()),
               ),
             )..load(),
           ),
@@ -66,7 +87,8 @@ Widget app(SyncCubit sync) => MaterialApp(
     );
 
 void main() {
-  testWidgets('home speaks Arabic, right to left, and shows the sync status', (tester) async {
+  testWidgets('home speaks Arabic, right to left, and shows the sync status',
+      (tester) async {
     final repo = FakeSyncRepository();
     final sync = syncCubit(repo);
     await sync.sync();
@@ -78,7 +100,8 @@ void main() {
     expect(direction, TextDirection.rtl);
   });
 
-  testWidgets('facts waiting to be sent show the orange status', (tester) async {
+  testWidgets('facts waiting to be sent show the orange status',
+      (tester) async {
     final repo = FakeSyncRepository()..pending = 3;
     final sync = syncCubit(repo);
     await sync.sync();
@@ -87,7 +110,9 @@ void main() {
     expect(find.text('3 بانتظار الرفع'), findsOneWidget);
   });
 
-  test('sync status: green, offline, failed, revoked (and a revoked phone stops syncing)', () async {
+  test(
+      'sync status: green, offline, failed, revoked (and a revoked phone stops syncing)',
+      () async {
     final repo = FakeSyncRepository();
     final sync = syncCubit(repo);
     await sync.sync();
@@ -112,7 +137,8 @@ void main() {
   });
 
   test('the connection coming back syncs again', () async {
-    final repo = FakeSyncRepository()..result = Left(Failure(code: 'NETWORK_ERROR'));
+    final repo = FakeSyncRepository()
+      ..result = Left(Failure(code: 'NETWORK_ERROR'));
     final connectivity = FakeConnectivity();
     final sync = syncCubit(repo, connectivity);
     await sync.start();

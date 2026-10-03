@@ -14,6 +14,13 @@ import 'package:oktop_app/features/capture/presentation/cubit/review_cubit.dart'
 import 'package:oktop_app/features/capture/presentation/views/capture_view.dart';
 import 'package:oktop_app/features/capture/presentation/views/captures_view.dart';
 import 'package:oktop_app/features/capture/presentation/views/review_view.dart';
+import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
+import 'package:oktop_app/features/entries/presentation/cubit/channels_cubit.dart';
+import 'package:oktop_app/features/entries/presentation/cubit/entry_details_cubit.dart';
+import 'package:oktop_app/features/entries/presentation/cubit/entry_form_cubit.dart';
+import 'package:oktop_app/features/entries/presentation/views/channels_view.dart';
+import 'package:oktop_app/features/entries/presentation/views/entry_details_view.dart';
+import 'package:oktop_app/features/entries/presentation/views/entry_form_view.dart';
 import 'package:oktop_app/features/home/presentation/views/home_shell.dart';
 import 'package:oktop_app/features/ledger_setup/presentation/cubit/ledger_setup_cubit.dart';
 import 'package:oktop_app/features/ledger_setup/presentation/views/ledger_setup_view.dart';
@@ -74,6 +81,38 @@ final GoRouter router = GoRouter(
         create: (context) =>
             getIt<ReviewCubit>()..load(state.pathParameters['id']!),
         child: const ReviewView(),
+      ),
+    ),
+    GoRoute(
+      path: "/entries/new",
+      builder: (context, state) => BlocProvider(
+        // `?kind=repayment` opens the repayment form of a debts ledger
+        create: (context) => getIt<EntryFormCubit>()
+          ..startNew(kind: state.uri.queryParameters['kind'] ?? 'payment'),
+        child: const EntryFormView(),
+      ),
+    ),
+    GoRoute(
+      path: "/entries/:id",
+      builder: (context, state) => BlocProvider(
+        create: (context) =>
+            getIt<EntryDetailsCubit>()..load(state.pathParameters['id']!),
+        child: const EntryDetailsView(),
+      ),
+    ),
+    GoRoute(
+      path: "/entries/:id/edit",
+      builder: (context, state) => BlocProvider(
+        create: (context) =>
+            getIt<EntryFormCubit>()..startEdit(state.extra as EntryRecord),
+        child: const EntryFormView(),
+      ),
+    ),
+    GoRoute(
+      path: "/channels",
+      builder: (context, state) => BlocProvider(
+        create: (context) => getIt<ChannelsCubit>(),
+        child: const ChannelsView(),
       ),
     ),
   ],

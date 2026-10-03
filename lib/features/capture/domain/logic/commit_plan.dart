@@ -1,13 +1,5 @@
 import 'package:oktop_app/features/capture/domain/entities/review_row.dart';
-
-/// A contact the phone already has, to reuse instead of creating a second one.
-class KnownContact {
-  const KnownContact({required this.id, required this.name, this.phone});
-
-  final String id;
-  final String name;
-  final String? phone;
-}
+import 'package:oktop_app/features/entries/domain/logic/contact_matcher.dart';
 
 /// What saving a page sends: the push items, in the order the server applies them anyway
 /// (contacts, then transactions, then the page's commit). Pure: nothing is written here.
@@ -49,14 +41,11 @@ class CommitPlan {
     String? contactFor(ReviewRow r) {
       if (r.contactId != null) return r.contactId;
       if (!debts) return null;
-      final phoneKey = _digits(r.phone);
+      final known =
+          ContactMatcher.find(knownContacts, name: r.name, phone: r.phone);
+      if (known != null) return known.id;
+      final phoneKey = ContactMatcher.digits(r.phone);
       final nameKey = r.name.trim().toLowerCase();
-      for (final c in knownContacts) {
-        if ((phoneKey.isNotEmpty && _digits(c.phone ?? '') == phoneKey) ||
-            c.name.trim().toLowerCase() == nameKey) {
-          return c.id;
-        }
-      }
       final key = phoneKey.isNotEmpty ? 'p$phoneKey' : 'n$nameKey';
       return created.putIfAbsent(key, () {
         final id = newId();
@@ -124,6 +113,4 @@ class CommitPlan {
       },
     );
   }
-
-  static String _digits(String s) => s.replaceAll(RegExp(r'\D'), '');
 }

@@ -14,6 +14,7 @@ import 'package:oktop_app/features/capture/domain/entities/capture_page.dart';
 import 'package:oktop_app/features/capture/domain/entities/capture_result.dart';
 import 'package:oktop_app/features/capture/domain/entities/review_row.dart';
 import 'package:oktop_app/features/capture/domain/logic/commit_plan.dart';
+import 'package:oktop_app/features/entries/domain/logic/contact_matcher.dart';
 import 'package:oktop_app/features/capture/domain/usecases/capture_pages_usecases.dart';
 import 'package:oktop_app/features/capture/presentation/cubit/review_cubit.dart';
 import 'package:oktop_app/features/sync/data/datasources/changes_applier.dart';
@@ -22,7 +23,12 @@ import 'package:oktop_app/features/sync/data/datasources/sync_state_store.dart';
 
 // ---- a result in the server's shape (capture-result.schema.json) ----------------------------------------------------
 
-Map<String, dynamic> cell(Object? value, {String? raw, bool uncertain = false, bool missing = false, Map<String, dynamic> extra = const {}}) => {
+Map<String, dynamic> cell(Object? value,
+        {String? raw,
+        bool uncertain = false,
+        bool missing = false,
+        Map<String, dynamic> extra = const {}}) =>
+    {
       'raw': raw ?? (value is String ? value : value?.toString()),
       'confidence': uncertain ? 0.4 : 0.95,
       'isUncertain': uncertain,
@@ -51,9 +57,13 @@ Map<String, dynamic> resultRow(
       'selected': selected,
       'crossedOut': state == 'crossed_out',
       'fields': {
-        'name': cell(name, missing: name == null, extra: {'contactId': contactId}),
+        'name':
+            cell(name, missing: name == null, extra: {'contactId': contactId}),
         'phone': cell(phone, missing: phone == null),
-        'amount': cell(amount, uncertain: amountUncertain, missing: amount == null, extra: {'currency': 'ILS'}),
+        'amount': cell(amount,
+            uncertain: amountUncertain,
+            missing: amount == null,
+            extra: {'currency': 'ILS'}),
         'channel': cell(channelId, missing: channelId == null),
         'status': cell(status),
         'note': cell(note, missing: note == null),
@@ -64,7 +74,11 @@ Map<String, dynamic> resultRow(
       'duplicateCandidates': <Object>[],
     };
 
-Map<String, dynamic> resultJson(List<Map<String, dynamic>> rows, {String kind = 'new', String? suggested, List<String> written = const []}) => {
+Map<String, dynamic> resultJson(List<Map<String, dynamic>> rows,
+        {String kind = 'new',
+        String? suggested,
+        List<String> written = const []}) =>
+    {
       'captureId': 'cap1',
       'businessDate': '2026-10-01',
       'status': 'ready',
@@ -72,7 +86,10 @@ Map<String, dynamic> resultJson(List<Map<String, dynamic>> rows, {String kind = 
       'page': {
         'kind': kind,
         'continuation': null,
-        'warnings': [for (final d in written) {'code': 'written_date_mismatch', 'writtenDate': d}],
+        'warnings': [
+          for (final d in written)
+            {'code': 'written_date_mismatch', 'writtenDate': d}
+        ],
         'suggestedDate': suggested,
         'total': null,
       },
@@ -93,26 +110,44 @@ class FakeApi implements ApiConsumer {
   final paths = <String>[];
 
   @override
-  Future post(String path, {data, Map<String, dynamic>? queryParameters, bool isFormData = false}) async {
+  Future post(String path,
+      {data,
+      Map<String, dynamic>? queryParameters,
+      bool isFormData = false}) async {
     paths.add(path);
     if (error != null) throw error!;
     return path.endsWith('retry') ? pageAnswer['capture'] : pageAnswer;
   }
 
   @override
-  Future get(String path, {Object? data, Map<String, dynamic>? queryParameters}) async {
+  Future get(String path,
+      {Object? data, Map<String, dynamic>? queryParameters}) async {
     paths.add(path);
     if (error != null) throw error!;
     return pageAnswer;
   }
 
   @override
-  Future patch(String path, {data, Map<String, dynamic>? queryParameters, bool isFormData = false}) => throw UnimplementedError();
+  Future patch(String path,
+          {data,
+          Map<String, dynamic>? queryParameters,
+          bool isFormData = false}) =>
+      throw UnimplementedError();
   @override
-  Future delete(String path, {Object? data, Map<String, dynamic>? queryParameters}) => throw UnimplementedError();
+  Future delete(String path,
+          {Object? data, Map<String, dynamic>? queryParameters}) =>
+      throw UnimplementedError();
 }
 
-ReviewRow row(int i, {bool selected = true, String name = 'أبو أحمد', int? amount = 5000, String phone = '', String? channelId, String? contactId, String date = '2026-10-01', String status = 'confirmed'}) =>
+ReviewRow row(int i,
+        {bool selected = true,
+        String name = 'أبو أحمد',
+        int? amount = 5000,
+        String phone = '',
+        String? channelId,
+        String? contactId,
+        String date = '2026-10-01',
+        String status = 'confirmed'}) =>
     ReviewRow(
       rowIndex: i,
       state: ResultRowState.fresh,
@@ -135,9 +170,17 @@ void main() {
     test('rows, doubts, page warnings and the matched contact are read', () {
       final result = CaptureResultModel.fromJson(resultJson(
         [
-          resultRow(0, name: 'أبو أحمد', contactId: 'c1', amount: 15050, channelId: 'ch1'),
+          resultRow(0,
+              name: 'أبو أحمد',
+              contactId: 'c1',
+              amount: 15050,
+              channelId: 'ch1'),
           resultRow(1, name: 'سعيد', amount: 9900, amountUncertain: true),
-          resultRow(2, state: 'already_recorded', selected: false, name: 'منى', amount: 100),
+          resultRow(2,
+              state: 'already_recorded',
+              selected: false,
+              name: 'منى',
+              amount: 100),
         ],
         kind: 'possible_wrong_date',
         suggested: '2026-09-30',
@@ -157,15 +200,25 @@ void main() {
 
     test('an empty cell and a missing amount are read without crashing', () {
       final result = CaptureResultModel.fromJson(resultJson([resultRow(0)]));
-      final r = ReviewRow.fromResult(result.rows.single, pageDate: '2026-10-01');
+      final r =
+          ReviewRow.fromResult(result.rows.single, pageDate: '2026-10-01');
       expect(r.amount, isNull);
       expect(r.name, '');
-      expect(r.doubtful, contains(ReviewField.amount)); // no amount is always in doubt
+      expect(r.doubtful,
+          contains(ReviewField.amount)); // no amount is always in doubt
       expect(r.canSave(debts: false), isFalse);
     });
 
-    test('an edited cell is no longer in doubt, and a new name drops the matched contact', () {
-      final result = CaptureResultModel.fromJson(resultJson([resultRow(0, name: 'أبو أحمد', contactId: 'c1', amount: 100, amountUncertain: true)]));
+    test(
+        'an edited cell is no longer in doubt, and a new name drops the matched contact',
+        () {
+      final result = CaptureResultModel.fromJson(resultJson([
+        resultRow(0,
+            name: 'أبو أحمد',
+            contactId: 'c1',
+            amount: 100,
+            amountUncertain: true)
+      ]));
       var r = ReviewRow.fromResult(result.rows.single, pageDate: '2026-10-01');
       expect(r.doubtful, contains(ReviewField.amount));
       r = r.edit(amount: 120);
@@ -182,7 +235,9 @@ void main() {
     setUp(() => n = 0);
     final now = DateTime.utc(2026, 10, 3, 9);
 
-    test('payments: one transaction per saved line, each with its own day; the page commit lists every line', () {
+    test(
+        'payments: one transaction per saved line, each with its own day; the page commit lists every line',
+        () {
       final plan = CommitPlan.build(
         captureId: 'cap1',
         rows: [
@@ -199,7 +254,8 @@ void main() {
       expect(plan.contacts, isEmpty);
       expect(plan.transactions.map((t) => t['captureRowIndex']), [0, 2]);
       expect(plan.transactions[0]['channelId'], 'ch1');
-      expect(plan.transactions[0].containsKey('entryKind'), isFalse); // a payments ledger takes none
+      expect(plan.transactions[0].containsKey('entryKind'),
+          isFalse); // a payments ledger takes none
       expect(plan.transactions[1]['businessDate'], '2026-09-30');
       expect(plan.transactions[1]['status'], 'unverified');
       expect(plan.transactions[0]['recordedAt'], '2026-10-03T09:00:00.000Z');
@@ -225,7 +281,9 @@ void main() {
       expect(plan.transactions, isEmpty);
     });
 
-    test('debts: a new customer is created once, even for two lines; an existing one is reused', () {
+    test(
+        'debts: a new customer is created once, even for two lines; an existing one is reused',
+        () {
       final plan = CommitPlan.build(
         captureId: 'cap1',
         rows: [
@@ -236,7 +294,9 @@ void main() {
         ],
         debts: true,
         defaultCurrency: 'ILS',
-        knownContacts: const [KnownContact(id: 'known', name: 'سلمى', phone: '0597')],
+        knownContacts: const [
+          KnownContact(id: 'known', name: 'سلمى', phone: '0597')
+        ],
         now: now,
         newId: id,
       );
@@ -246,9 +306,14 @@ void main() {
       expect(plan.transactions[0]['contactId'], newId);
       expect(plan.transactions[1]['contactId'], newId);
       expect(plan.transactions[2]['contactId'], 'known');
-      expect(plan.transactions[3]['contactId'], 'known'); // same name, no phone typed
-      expect(plan.transactions.every((t) => t['entryKind'] == 'debt' && t['status'] == 'confirmed'), isTrue);
-      expect(plan.transactions.every((t) => !t.containsKey('channelId')), isTrue);
+      expect(plan.transactions[3]['contactId'],
+          'known'); // same name, no phone typed
+      expect(
+          plan.transactions.every(
+              (t) => t['entryKind'] == 'debt' && t['status'] == 'confirmed'),
+          isTrue);
+      expect(
+          plan.transactions.every((t) => !t.containsKey('channelId')), isTrue);
     });
 
     test('debts: a line with no customer is not saved', () {
@@ -290,74 +355,139 @@ void main() {
       );
       await ChangesApplier(db).apply({
         'ledgers': [
-          {'id': 'l1', 'deleted': false, 'syncVersion': 1, 'type': 'payments', 'showTime': false, 'configured': true},
+          {
+            'id': 'l1',
+            'deleted': false,
+            'syncVersion': 1,
+            'type': 'payments',
+            'showTime': false,
+            'configured': true
+          },
         ],
         'ledgerColumns': [
-          for (final (i, k) in ['name', 'phone', 'amount', 'channel', 'note', 'date'].indexed)
+          for (final (i, k)
+              in ['name', 'phone', 'amount', 'channel', 'note', 'date'].indexed)
             {
-              'id': 'lc$i', 'deleted': false, 'syncVersion': 1, 'ledgerId': 'l1', 'key': k, 'systemKey': k,
-              'label': {'ar': k}, 'required': false, 'removable': true, 'hidden': k == 'note', 'sortOrder': i,
+              'id': 'lc$i',
+              'deleted': false,
+              'syncVersion': 1,
+              'ledgerId': 'l1',
+              'key': k,
+              'systemKey': k,
+              'label': {'ar': k},
+              'required': false,
+              'removable': true,
+              'hidden': k == 'note',
+              'sortOrder': i,
             },
         ],
         'channels': [
-          {'id': 'ch1', 'deleted': false, 'syncVersion': 1, 'key': 'jawwal', 'isGlobal': true, 'label': {'ar': 'جوال باي'}, 'kind': 'wallet', 'aliases': [], 'enabled': true, 'sortOrder': 1},
-          {'id': 'ch2', 'deleted': false, 'syncVersion': 1, 'key': 'bank', 'isGlobal': true, 'label': {'ar': 'بنك'}, 'kind': 'bank', 'aliases': [], 'enabled': true, 'sortOrder': 2},
+          {
+            'id': 'ch1',
+            'deleted': false,
+            'syncVersion': 1,
+            'key': 'jawwal',
+            'isGlobal': true,
+            'label': {'ar': 'جوال باي'},
+            'kind': 'wallet',
+            'aliases': [],
+            'enabled': true,
+            'sortOrder': 1
+          },
+          {
+            'id': 'ch2',
+            'deleted': false,
+            'syncVersion': 1,
+            'key': 'bank',
+            'isGlobal': true,
+            'label': {'ar': 'بنك'},
+            'kind': 'bank',
+            'aliases': [],
+            'enabled': true,
+            'sortOrder': 2
+          },
         ],
         'channelPreferences': [
           {'id': 'ch2', 'deleted': false, 'syncVersion': 1, 'hidden': true},
         ],
       });
       final state = SyncStateStore(db);
-      await state.writeJson(SyncStateStore.tenantKey, {'id': 't', 'currency': 'ILS'});
+      await state
+          .writeJson(SyncStateStore.tenantKey, {'id': 't', 'currency': 'ILS'});
       await state.writeJson(SyncStateStore.currenciesKey, [
         {'code': 'ILS', 'exponent': 2},
         {'code': 'JOD', 'exponent': 3},
       ]);
       await db.into(db.captures).insert(CapturesCompanion.insert(
-            id: 'cap1', businessDate: '2026-10-01', takenAt: '2026-10-01T08:00:00Z', status: 'ready'));
+          id: 'cap1',
+          businessDate: '2026-10-01',
+          takenAt: '2026-10-01T08:00:00Z',
+          status: 'ready'));
     });
     tearDown(() => db.close());
 
-    test('the review context follows the ledger: shown columns, visible channels, currencies', () async {
+    test(
+        'the review context follows the ledger: shown columns, visible channels, currencies',
+        () async {
       final c = await repo.reviewContext();
       expect(c.debts, isFalse);
       expect(c.showName, isTrue);
       expect(c.showNote, isFalse); // the vendor hid it
-      expect(c.channels.map((x) => x.id), ['ch1']); // ch2 is hidden by the vendor
+      expect(
+          c.channels.map((x) => x.id), ['ch1']); // ch2 is hidden by the vendor
       expect(c.exponents['JOD'], 3);
       expect(c.currency, 'ILS');
     });
 
-    test('saving writes the entries and the queue together, with the commit last', () async {
-      final result = await repo.save(captureId: 'cap1', rows: [row(0, channelId: 'ch1'), row(1, selected: false), row(2, name: 'سعيد', amount: 12345)]);
+    test(
+        'saving writes the entries and the queue together, with the commit last',
+        () async {
+      final result = await repo.save(captureId: 'cap1', rows: [
+        row(0, channelId: 'ch1'),
+        row(1, selected: false),
+        row(2, name: 'سعيد', amount: 12345)
+      ]);
       expect(result.isRight(), isTrue);
 
       final txs = await (db.select(db.transactions)..orderBy([])).get();
       expect(txs, hasLength(2));
-      expect(txs.every((t) => t.source == 'capture' && t.captureId == 'cap1'), isTrue);
+      expect(txs.every((t) => t.source == 'capture' && t.captureId == 'cap1'),
+          isTrue);
       expect(txs.map((t) => t.amount), containsAll([5000, 12345]));
 
       final queue = await db.select(db.outbox).get();
-      expect(queue.map((q) => q.kind), ['transaction', 'transaction', 'capture.commit']);
+      expect(queue.map((q) => q.kind),
+          ['transaction', 'transaction', 'capture.commit']);
       expect((await db.select(db.captures).getSingle()).status, 'committed');
     });
 
-    test('saving a debts page also queues the new customer before the entries', () async {
+    test('saving a debts page also queues the new customer before the entries',
+        () async {
       await ChangesApplier(db).apply({
         'ledgers': [
-          {'id': 'l1', 'deleted': false, 'syncVersion': 2, 'type': 'debts', 'showTime': false, 'configured': true},
+          {
+            'id': 'l1',
+            'deleted': false,
+            'syncVersion': 2,
+            'type': 'debts',
+            'showTime': false,
+            'configured': true
+          },
         ],
       });
-      await repo.save(captureId: 'cap1', rows: [row(0, name: 'جديد', phone: '0591')]);
+      await repo
+          .save(captureId: 'cap1', rows: [row(0, name: 'جديد', phone: '0591')]);
       final queue = await db.select(db.outbox).get();
-      expect(queue.map((q) => q.kind), ['contact', 'transaction', 'capture.commit']);
+      expect(queue.map((q) => q.kind),
+          ['contact', 'transaction', 'capture.commit']);
       expect((await db.select(db.contacts).getSingle()).name, 'جديد');
       final tx = await db.select(db.transactions).getSingle();
       expect(tx.entryKind, 'debt');
       expect(tx.contactId, queue.first.payload['id']);
     });
 
-    test('undo voids the page\'s entries on the phone and queues one undo', () async {
+    test('undo voids the page\'s entries on the phone and queues one undo',
+        () async {
       await repo.save(captureId: 'cap1', rows: [row(0), row(1)]);
       await repo.undo('cap1');
       final txs = await db.select(db.transactions).get();
@@ -366,16 +496,27 @@ void main() {
       expect((await db.select(db.outbox).get()).last.kind, 'capture.undo');
     });
 
-    test('upload keeps the page the server answered and needs internet', () async {
+    test('upload keeps the page the server answered and needs internet',
+        () async {
       api.pageAnswer = {
         'capture': {
-          'id': 'cap9', 'businessDate': '2026-10-02', 'takenAt': '2026-10-02T08:00:00.000Z', 'status': 'queued',
-          'pageKind': null, 'errorCode': null, 'imageDeleted': false, 'committedAt': null,
+          'id': 'cap9',
+          'businessDate': '2026-10-02',
+          'takenAt': '2026-10-02T08:00:00.000Z',
+          'status': 'queued',
+          'pageKind': null,
+          'errorCode': null,
+          'imageDeleted': false,
+          'committedAt': null,
         },
         'sameImage': false,
       };
       network.connected = false;
-      var result = await repo.upload(id: 'cap9', path: '/none.jpg', businessDate: '2026-10-02', takenAt: DateTime.utc(2026, 10, 2));
+      var result = await repo.upload(
+          id: 'cap9',
+          path: '/none.jpg',
+          businessDate: '2026-10-02',
+          takenAt: DateTime.utc(2026, 10, 2));
       expect(result.fold((f) => f.code, (_) => ''), 'NETWORK_ERROR');
 
       // the file does not exist in a test: only the failure path and the storing are checked through retry
@@ -383,18 +524,23 @@ void main() {
       api.pageAnswer = {'capture': api.pageAnswer['capture']};
       result = await repo.retry('cap9');
       expect(result.isRight(), isTrue);
-      final page = (await repo.watchPages().first).firstWhere((p) => p.id == 'cap9');
+      final page =
+          (await repo.watchPages().first).firstWhere((p) => p.id == 'cap9');
       expect(page.status, CaptureStatus.queued);
     });
 
     test('an upload refused by the plan comes back as its code', () async {
-      api.error = ServerException(const ErrorModel(code: 'LIMIT_EXCEEDED', status: 403));
+      api.error = ServerException(
+          const ErrorModel(code: 'LIMIT_EXCEEDED', status: 403));
       final result = await repo.retry('cap1');
       expect(result.fold((f) => f.code, (_) => ''), 'LIMIT_EXCEEDED');
     });
 
     test('the result is fetched once and then read from the phone', () async {
-      api.pageAnswer = {'id': 'cap1', 'result': resultJson([resultRow(0, name: 'أبو أحمد', amount: 100)])};
+      api.pageAnswer = {
+        'id': 'cap1',
+        'result': resultJson([resultRow(0, name: 'أبو أحمد', amount: 100)])
+      };
       var result = await repo.loadResult('cap1');
       expect(result.isRight(), isTrue);
       expect(api.paths, hasLength(1));
@@ -412,11 +558,26 @@ void main() {
     });
 
     test('a pull keeps the stored result of a page', () async {
-      api.pageAnswer = {'id': 'cap1', 'result': resultJson([resultRow(0, amount: 100)])};
+      api.pageAnswer = {
+        'id': 'cap1',
+        'result': resultJson([resultRow(0, amount: 100)])
+      };
       await repo.loadResult('cap1');
       await ChangesApplier(db).apply({
         'captures': [
-          {'id': 'cap1', 'deleted': false, 'syncVersion': 9, 'businessDate': '2026-10-01', 'takenAt': '2026-10-01T08:00:00Z', 'status': 'ready', 'pageKind': 'new', 'errorCode': null, 'hasResult': true, 'imageDeleted': false, 'committedAt': null},
+          {
+            'id': 'cap1',
+            'deleted': false,
+            'syncVersion': 9,
+            'businessDate': '2026-10-01',
+            'takenAt': '2026-10-01T08:00:00Z',
+            'status': 'ready',
+            'pageKind': 'new',
+            'errorCode': null,
+            'hasResult': true,
+            'imageDeleted': false,
+            'committedAt': null
+          },
         ],
       });
       expect((await db.select(db.captures).getSingle()).resultJson, isNotNull);
@@ -430,7 +591,11 @@ void main() {
           'result': resultJson([
             resultRow(0, name: 'أبو أحمد', amount: 15050, channelId: 'ch1'),
             resultRow(1, name: 'سعيد', amount: 9900, amountUncertain: true),
-            resultRow(2, state: 'already_recorded', selected: false, name: 'منى', amount: 100),
+            resultRow(2,
+                state: 'already_recorded',
+                selected: false,
+                name: 'منى',
+                amount: 100),
             resultRow(3, selected: true), // no amount at all
           ]),
         };
@@ -442,7 +607,9 @@ void main() {
       });
       tearDown(() => cubit.close());
 
-      test('loads the rows; only complete selected lines count; a faded line can be brought back', () async {
+      test(
+          'loads the rows; only complete selected lines count; a faded line can be brought back',
+          () async {
         await cubit.load('cap1');
         expect(cubit.state.phase, ReviewPhase.ready);
         expect(cubit.state.rows, hasLength(4));
@@ -453,7 +620,8 @@ void main() {
         expect(cubit.state.saveCount, 3);
       });
 
-      test('typing an amount uses the currency\'s decimals; garbage clears it', () async {
+      test('typing an amount uses the currency\'s decimals; garbage clears it',
+          () async {
         await cubit.load('cap1');
         cubit.setAmountText(3, '١٢٣٫٥٠');
         expect(cubit.state.rows[3].amount, 12350);
@@ -467,13 +635,15 @@ void main() {
       test('one date for all lines, or a different day for one line', () async {
         await cubit.load('cap1');
         cubit.setDateForAll('2026-09-30');
-        expect(cubit.state.rows.every((r) => r.businessDate == '2026-09-30'), isTrue);
+        expect(cubit.state.rows.every((r) => r.businessDate == '2026-09-30'),
+            isTrue);
         cubit.setDate(1, '2026-09-25');
         expect(cubit.state.rows[1].businessDate, '2026-09-25');
         expect(cubit.state.rows[0].businessDate, '2026-09-30');
       });
 
-      test('saving ends the review; nothing is saved when no line is complete', () async {
+      test('saving ends the review; nothing is saved when no line is complete',
+          () async {
         await cubit.load('cap1');
         await cubit.save();
         expect(cubit.state.phase, ReviewPhase.saved);
@@ -495,7 +665,9 @@ void main() {
 
       test('a result that cannot be loaded shows its code', () async {
         network.connected = false;
-        await db.update(db.captures).write(const CapturesCompanion(resultJson: Value(null)));
+        await db
+            .update(db.captures)
+            .write(const CapturesCompanion(resultJson: Value(null)));
         await cubit.load('cap1');
         expect(cubit.state.phase, ReviewPhase.failed);
         expect(cubit.state.failureCode, 'NETWORK_ERROR');
@@ -503,8 +675,13 @@ void main() {
     });
   });
 
-  test('the result JSON of the contract round-trips through jsonEncode (cached text)', () {
+  test(
+      'the result JSON of the contract round-trips through jsonEncode (cached text)',
+      () {
     final text = jsonEncode(resultJson([resultRow(0, amount: 1)]));
-    expect(CaptureResultModel.fromJson(jsonDecode(text) as Map<String, dynamic>).rows, hasLength(1));
+    expect(
+        CaptureResultModel.fromJson(jsonDecode(text) as Map<String, dynamic>)
+            .rows,
+        hasLength(1));
   });
 }

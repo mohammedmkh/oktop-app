@@ -47,6 +47,11 @@ class SettingsView extends StatelessWidget {
         builder: (context, state) => ListView(
           children: [
             ListTile(
+              leading: const Icon(Icons.account_balance_wallet_outlined),
+              title: Text(t.settingsChannels),
+              onTap: () => context.push('/channels'),
+            ),
+            ListTile(
               leading: const Icon(Icons.logout),
               title: Text(t.settingsLogout),
               enabled: state is! LoginLoadingState,

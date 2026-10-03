@@ -12,6 +12,9 @@ import 'package:oktop_app/features/capture/domain/entities/capture_page.dart';
 import 'package:oktop_app/features/capture/domain/entities/capture_result.dart';
 import 'package:oktop_app/features/capture/domain/entities/review_row.dart';
 import 'package:oktop_app/features/capture/domain/logic/commit_plan.dart';
+import 'package:oktop_app/features/entries/domain/entities/entry_form.dart'
+    show ChannelOption;
+import 'package:oktop_app/features/entries/domain/logic/contact_matcher.dart';
 import 'package:oktop_app/features/capture/domain/repositories/capture_pages_repository.dart';
 import 'package:oktop_app/features/sync/data/datasources/changes_applier.dart';
 import 'package:oktop_app/features/sync/data/datasources/outbox_store.dart';

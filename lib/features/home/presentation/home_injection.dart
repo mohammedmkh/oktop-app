@@ -17,5 +17,8 @@ void initHomeDependencies() {
   getIt.registerLazySingleton(() => GetDashboardUseCase(repository: getIt()));
 
   // 4. Cubit
-  getIt.registerFactory(() => DashboardCubit(getDashboardUseCase: getIt()));
+  getIt.registerFactory(() => DashboardCubit(
+        getDashboardUseCase: getIt(),
+        getEntryFormContextUseCase: getIt(),
+      ));
 }

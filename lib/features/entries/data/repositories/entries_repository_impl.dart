@@ -1,32 +1,386 @@
+import 'package:dartz/dartz.dart';
 import 'package:drift/drift.dart';
 import 'package:oktop_app/core/database/local/app_database.dart';
+import 'package:oktop_app/core/errors/failure.dart';
+import 'package:oktop_app/features/entries/domain/entities/channel_setting.dart';
+import 'package:oktop_app/features/entries/domain/entities/entry_form.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
+import 'package:oktop_app/features/entries/domain/logic/contact_matcher.dart';
+import 'package:oktop_app/features/entries/domain/logic/entry_payloads.dart';
 import 'package:oktop_app/features/entries/domain/repositories/entries_repository.dart';
+import 'package:oktop_app/features/sync/data/datasources/outbox_store.dart';
+import 'package:oktop_app/features/sync/data/datasources/sync_state_store.dart';
+import 'package:uuid/uuid.dart';
 
 class EntriesRepositoryImpl extends EntriesRepository {
-  EntriesRepositoryImpl({required this.db});
+  EntriesRepositoryImpl({
+    required this.db,
+    required this.outbox,
+    required this.state,
+    DateTime Function()? clock,
+    String Function()? newId,
+  })  : _clock = clock ?? DateTime.now,
+        _newId = newId ?? (() => const Uuid().v7());
 
   final AppDatabase db;
+  final OutboxStore outbox;
+  final SyncStateStore state;
+  final DateTime Function() _clock;
+  final String Function() _newId;
+
+  // ---- reading ----------------------------------------------------------------------------------------------------
 
   @override
-  Stream<List<EntryItem>> watchRecent({int limit = 50}) => (db.select(db.transactions)
-        ..where((t) => t.status.equals('void').not())
-        ..orderBy([
-          (t) => OrderingTerm.desc(t.businessDate),
-          (t) => OrderingTerm.desc(t.recordedAt),
-        ])
-        ..limit(limit))
-      .watch()
-      .map((rows) => [
-            for (final r in rows)
-              EntryItem(
+  Stream<List<EntryItem>> watchEntries(EntryQuery query) {
+    final select = db.select(db.transactions)
+      ..where((t) {
+        Expression<bool> cond = t.status.equals('void').not();
+        if (query.from != null) {
+          cond = cond & t.businessDate.isBiggerOrEqualValue(query.from!);
+        }
+        if (query.to != null) {
+          cond = cond & t.businessDate.isSmallerOrEqualValue(query.to!);
+        }
+        final q = query.search.trim();
+        if (q.isNotEmpty) {
+          cond = cond &
+              (t.counterpartyName.like('%$q%') |
+                  t.counterpartyPhone.like('%$q%'));
+        }
+        return cond;
+      })
+      ..orderBy([
+        (t) => OrderingTerm.desc(t.businessDate),
+        (t) => OrderingTerm.desc(t.recordedAt),
+      ])
+      ..limit(query.limit);
+    return select.watch().asyncMap((rows) async {
+      final exponents = await _exponents();
+      return [
+        for (final r in rows)
+          EntryItem(
+            id: r.id,
+            businessDate: r.businessDate,
+            name: r.counterpartyName ?? '',
+            phone: r.counterpartyPhone ?? '',
+            amount: r.amount,
+            currency: r.currency,
+            exponent: exponents[r.currency] ?? 2,
+            status: r.status,
+            entryKind: r.entryKind,
+            isDuplicateSuspected: r.duplicateState == 'suspected',
+          ),
+      ];
+    });
+  }
+
+  Future<Map<String, int>> _exponents() async {
+    final currencies = await state.readJson(SyncStateStore.currenciesKey);
+    return {
+      if (currencies is List)
+        for (final c in currencies.cast<Map<String, dynamic>>())
+          c['code'] as String: (c['exponent'] as num).toInt(),
+    };
+  }
+
+  @override
+  Future<int> localWindowDays() => state.localWindowDays;
+
+  @override
+  Stream<EntryRecord?> watchEntry(String id) => (db.select(db.transactions)
+        ..where((t) => t.id.equals(id)))
+      .watchSingleOrNull()
+      .map(
+        (r) => r == null
+            ? null
+            : EntryRecord(
                 id: r.id,
                 businessDate: r.businessDate,
+                occurredAt: r.occurredAt,
+                contactId: r.contactId,
                 name: r.counterpartyName ?? '',
+                phone: r.counterpartyPhone ?? '',
                 amount: r.amount,
                 currency: r.currency,
+                channelId: r.channelId,
                 status: r.status,
-                isDuplicateSuspected: r.duplicateState == 'suspected',
+                note: r.note ?? '',
+                fields: {
+                  for (final e in r.fields.entries) e.key: e.value.toString()
+                },
+                entryKind: r.entryKind,
+                source: r.source,
+                duplicateState: r.duplicateState,
+                duplicateOf: r.duplicateOf,
               ),
-          ]);
+      );
+
+  @override
+  Future<EntryFormContext> formContext() async {
+    final ledger = await (db.select(db.ledgers)..limit(1)).getSingleOrNull();
+    final columns = await (db.select(db.ledgerColumns)
+          ..where((t) => t.hidden.equals(false))
+          ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+        .get();
+    final tenant = await state.readJson(SyncStateStore.tenantKey);
+    final currencies = await state.readJson(SyncStateStore.currenciesKey);
+    return EntryFormContext(
+      debts: ledger?.type == 'debts',
+      showTime: ledger?.showTime ?? false,
+      columns: [
+        for (final c in columns)
+          FormColumn(
+            key: c.key,
+            systemKey: c.systemKey,
+            label: c.label['ar']?.toString() ?? c.key,
+            required: c.required,
+          ),
+      ],
+      channels: [
+        for (final c in await _channels())
+          if (!c.hidden) ChannelOption(id: c.id, label: c.label),
+      ],
+      currencies: [
+        if (currencies is List)
+          for (final c in currencies.cast<Map<String, dynamic>>())
+            if (c['enabled'] != false)
+              CurrencyOption(
+                code: c['code'] as String,
+                symbol: c['symbol'] as String? ?? c['code'] as String,
+                exponent: (c['exponent'] as num).toInt(),
+              ),
+      ],
+      currency: tenant is Map ? tenant['currency'] as String? ?? '' : '',
+    );
+  }
+
+  Future<List<ChannelSetting>> _channels() async {
+    final prefs = {
+      for (final p in await db.select(db.channelPreferences).get())
+        p.channelId: p.hidden,
+    };
+    return [
+      for (final c in await (db.select(db.channels)
+            ..where((t) => t.enabled.equals(true))
+            ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+          .get())
+        ChannelSetting(
+          id: c.id,
+          label: c.label['ar']?.toString() ?? c.key ?? '',
+          isGlobal: c.isGlobal,
+          hidden: prefs[c.id] == true,
+        ),
+    ];
+  }
+
+  @override
+  Stream<List<ChannelSetting>> watchChannels() =>
+      db.select(db.channels).watch().asyncMap((_) => _channels());
+
+  @override
+  Future<List<KnownContact>> findContacts(String query) async {
+    final q = query.trim();
+    if (q.isEmpty) return const [];
+    final rows = await (db.select(db.contacts)
+          ..where((t) => t.name.like('%$q%') | t.phone.like('%$q%'))
+          ..orderBy([(t) => OrderingTerm.asc(t.name)])
+          ..limit(8))
+        .get();
+    return [
+      for (final c in rows) KnownContact(id: c.id, name: c.name, phone: c.phone)
+    ];
+  }
+
+  // ---- writing (always on the phone first, then queued) -----------------------------------------------------------
+
+  @override
+  Future<Either<Failure, void>> addEntry(NewEntry entry) => _write(() async {
+        final context = await formContext();
+        final plan = EntryPayloads.create(
+          entry,
+          debts: context.debts,
+          knownContacts: [
+            for (final c in await db.select(db.contacts).get())
+              KnownContact(id: c.id, name: c.name, phone: c.phone),
+          ],
+          now: _clock(),
+          newId: _newId,
+        );
+        // the new customer, if any, is queued before the entry that uses it
+        await db.transaction(() async {
+          final contact = plan.contact;
+          if (contact != null) {
+            await outbox.record(
+              kind: 'contact',
+              payload: contact,
+              applyLocal: () => db.into(db.contacts).insertOnConflictUpdate(
+                    ContactsCompanion.insert(
+                      id: contact['id'] as String,
+                      name: contact['name'] as String? ?? '',
+                      phone: Value(contact['phone'] as String?),
+                    ),
+                  ),
+            );
+          }
+          final t = plan.transaction;
+          await outbox.record(
+            kind: 'transaction',
+            payload: t,
+            applyLocal: () => db.into(db.transactions).insertOnConflictUpdate(
+                  TransactionsCompanion.insert(
+                    id: t['id'] as String,
+                    businessDate: t['businessDate'] as String,
+                    occurredAt: Value(t['occurredAt'] as String?),
+                    recordedAt: t['recordedAt'] as String,
+                    contactId: Value(t['contactId'] as String?),
+                    counterpartyName: Value(t['counterpartyName'] as String?),
+                    counterpartyPhone: Value(t['counterpartyPhone'] as String?),
+                    amount: t['amount'] as int,
+                    currency: t['currency'] as String,
+                    channelId: Value(t['channelId'] as String?),
+                    status: t['status'] as String,
+                    note: Value(t['note'] as String?),
+                    fields: Value(Map<String, dynamic>.from(
+                        (t['fields'] as Map?) ?? const {})),
+                    entryKind: Value(t['entryKind'] as String? ?? 'payment'),
+                    source: const Value('manual'),
+                  ),
+                ),
+          );
+        });
+      });
+
+  @override
+  Future<Either<Failure, void>> editEntry(String id, EntryChanges changes) =>
+      _write(() async {
+        if (changes.isEmpty) return;
+        final payload = EntryPayloads.edit(
+            transactionId: id, changes: changes, now: _clock(), newId: _newId);
+        await outbox.record(
+          kind: 'transaction.edit',
+          payload: payload,
+          applyLocal: () async {
+            final row = await (db.select(db.transactions)
+                  ..where((t) => t.id.equals(id)))
+                .getSingle();
+            String? orNull(String? s) =>
+                s == null ? null : (s.trim().isEmpty ? null : s.trim());
+            final fields = {...row.fields};
+            for (final f
+                in (changes.fields ?? const <String, String>{}).entries) {
+              if (f.value.trim().isEmpty) {
+                fields.remove(f.key);
+              } else {
+                fields[f.key] = f.value.trim();
+              }
+            }
+            await (db.update(db.transactions)..where((t) => t.id.equals(id)))
+                .write(
+              TransactionsCompanion(
+                businessDate: changes.businessDate == null
+                    ? const Value.absent()
+                    : Value(changes.businessDate!),
+                amount: changes.amount == null
+                    ? const Value.absent()
+                    : Value(changes.amount!),
+                currency: changes.currency == null
+                    ? const Value.absent()
+                    : Value(changes.currency!),
+                counterpartyName: changes.name == null
+                    ? const Value.absent()
+                    : Value(orNull(changes.name)),
+                counterpartyPhone: changes.phone == null
+                    ? const Value.absent()
+                    : Value(orNull(changes.phone)),
+                contactId: changes.contactId != null || changes.clearContact
+                    ? Value(changes.contactId)
+                    : const Value.absent(),
+                channelId: changes.channelId != null || changes.clearChannel
+                    ? Value(changes.channelId)
+                    : const Value.absent(),
+                note: changes.note == null
+                    ? const Value.absent()
+                    : Value(orNull(changes.note)),
+                fields: changes.fields == null
+                    ? const Value.absent()
+                    : Value(fields),
+              ),
+            );
+          },
+        );
+      });
+
+  @override
+  Future<Either<Failure, void>> setStatus(String id, String status) =>
+      _write(() async {
+        await outbox.record(
+          kind: 'transaction.status',
+          payload: EntryPayloads.status(
+              transactionId: id, status: status, now: _clock(), newId: _newId),
+          applyLocal: () => (db.update(db.transactions)
+                ..where((t) => t.id.equals(id)))
+              .write(TransactionsCompanion(status: Value(status))),
+        );
+      });
+
+  @override
+  Future<Either<Failure, void>> resolveDuplicate(String id, String action,
+          {String? keepId}) =>
+      _write(() async {
+        final row = await (db.select(db.transactions)
+              ..where((t) => t.id.equals(id)))
+            .getSingle();
+        await outbox.record(
+          kind: 'transaction.duplicate',
+          payload: EntryPayloads.duplicate(
+              transactionId: id,
+              action: action,
+              keepId: keepId,
+              now: _clock(),
+              newId: _newId),
+          // the phone shows the likely outcome now; the next pull brings the server's exact one
+          applyLocal: () async {
+            // a merge keeps one of the two (the original unless told otherwise) and voids the other
+            final voidThis =
+                action == 'discard' || (action == 'merge' && keepId != id);
+            await (db.update(db.transactions)..where((t) => t.id.equals(id)))
+                .write(
+              TransactionsCompanion(
+                duplicateState: const Value('dismissed'),
+                status: voidThis ? const Value('void') : const Value.absent(),
+              ),
+            );
+            final original = row.duplicateOf;
+            if (action == 'merge' && keepId == id && original != null) {
+              await (db.update(db.transactions)
+                    ..where((t) => t.id.equals(original)))
+                  .write(const TransactionsCompanion(status: Value('void')));
+            }
+          },
+        );
+      });
+
+  @override
+  Future<Either<Failure, void>> setChannelHidden(
+          String channelId, bool hidden) =>
+      _write(() async {
+        await outbox.record(
+          kind: 'channel.preference',
+          payload: {'channelId': channelId, 'hidden': hidden},
+          applyLocal: () =>
+              db.into(db.channelPreferences).insertOnConflictUpdate(
+                    ChannelPreferencesCompanion.insert(
+                        channelId: channelId, hidden: hidden),
+                  ),
+        );
+      });
+
+  Future<Either<Failure, void>> _write(Future<void> Function() action) async {
+    try {
+      await action();
+      return const Right(null);
+    } catch (e) {
+      return Left(Failure(code: 'UNKNOWN', errMessage: e.toString()));
+    }
+  }
 }

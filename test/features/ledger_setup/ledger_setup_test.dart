@@ -24,19 +24,29 @@ class FakeApi implements ApiConsumer {
   Object? error;
   Map<String, dynamic>? body;
   @override
-  Future post(String path, {data, Map<String, dynamic>? queryParameters, bool isFormData = false}) async {
+  Future post(String path,
+      {data,
+      Map<String, dynamic>? queryParameters,
+      bool isFormData = false}) async {
     body = Map<String, dynamic>.from(data as Map);
     if (error != null) throw error!;
     return {};
   }
 
   @override
-  Future get(String path, {Object? data, Map<String, dynamic>? queryParameters}) => throw UnimplementedError();
-  @override
-  Future patch(String path, {data, Map<String, dynamic>? queryParameters, bool isFormData = false}) =>
+  Future get(String path,
+          {Object? data, Map<String, dynamic>? queryParameters}) =>
       throw UnimplementedError();
   @override
-  Future delete(String path, {Object? data, Map<String, dynamic>? queryParameters}) => throw UnimplementedError();
+  Future patch(String path,
+          {data,
+          Map<String, dynamic>? queryParameters,
+          bool isFormData = false}) =>
+      throw UnimplementedError();
+  @override
+  Future delete(String path,
+          {Object? data, Map<String, dynamic>? queryParameters}) =>
+      throw UnimplementedError();
 }
 
 /// A "pull" that brings the configured ledger, like the server would after a setup.
@@ -49,7 +59,14 @@ class FakeSync extends SyncRepository {
     calls++;
     await ChangesApplier(db).apply({
       'ledgers': [
-        {'id': 'l1', 'deleted': false, 'syncVersion': 9, 'type': 'payments', 'showTime': false, 'configured': true},
+        {
+          'id': 'l1',
+          'deleted': false,
+          'syncVersion': 9,
+          'type': 'payments',
+          'showTime': false,
+          'configured': true
+        },
       ],
     });
     return const Right(null);
@@ -82,13 +99,22 @@ void main() {
   });
   tearDown(() => db.close());
 
-  Future<void> storeLedger({required bool configured}) => ChangesApplier(db).apply({
+  Future<void> storeLedger({required bool configured}) =>
+      ChangesApplier(db).apply({
         'ledgers': [
-          {'id': 'l1', 'deleted': false, 'syncVersion': 1, 'type': null, 'showTime': false, 'configured': configured},
+          {
+            'id': 'l1',
+            'deleted': false,
+            'syncVersion': 1,
+            'type': null,
+            'showTime': false,
+            'configured': configured
+          },
         ],
       });
 
-  test('the gate: unknown before the first sync, needs setup, then ready', () async {
+  test('the gate: unknown before the first sync, needs setup, then ready',
+      () async {
     expect(await repo.gate(), LedgerGate.unknown);
     await storeLedger(configured: false);
     expect(await repo.gate(), LedgerGate.needsSetup);
@@ -96,7 +122,9 @@ void main() {
     expect(await repo.gate(), LedgerGate.ready);
   });
 
-  test('the request lists every default column, sends a label only for a renamed one', () {
+  test(
+      'the request lists every default column, sends a label only for a renamed one',
+      () {
     final body = LedgerSetupRemoteDataSource.toRequest(const SetupDraft(
       type: LedgerType.payments,
       showTime: true,
@@ -107,53 +135,80 @@ void main() {
     expect(body['type'], 'payments');
     expect(body['showTime'], true);
     final columns = body['columns'] as List;
-    expect(columns.map((c) => c['key']), ['name', 'phone', 'amount', 'channel', 'note', 'date']);
+    expect(columns.map((c) => c['key']),
+        ['name', 'phone', 'amount', 'channel', 'note', 'date']);
     expect(columns[0]['label'], {'ar': 'الزبون'});
     expect(columns[1].containsKey('label'), isFalse);
     expect(columns[1]['hidden'], true);
     expect(columns[2]['hidden'], false);
     expect(body['extra'], [
-      {'label': {'ar': 'رقم الطاولة'}},
+      {
+        'label': {'ar': 'رقم الطاولة'}
+      },
     ]);
   });
 
   test('a debts ledger has no channel column', () {
     final body = LedgerSetupRemoteDataSource.toRequest(const SetupDraft(
-        type: LedgerType.debts, showTime: false, renamed: {}, hidden: {}, extra: []));
-    expect((body['columns'] as List).map((c) => c['key']), isNot(contains('channel')));
+        type: LedgerType.debts,
+        showTime: false,
+        renamed: {},
+        hidden: {},
+        extra: []));
+    expect((body['columns'] as List).map((c) => c['key']),
+        isNot(contains('channel')));
   });
 
   test('setup sends, then pulls, and the ledger is ready', () async {
     await storeLedger(configured: false);
     final result = await repo.setup(const SetupDraft(
-        type: LedgerType.payments, showTime: false, renamed: {}, hidden: {}, extra: []));
+        type: LedgerType.payments,
+        showTime: false,
+        renamed: {},
+        hidden: {},
+        extra: []));
     expect(result.isRight(), isTrue);
     expect(api.body, isNotNull);
     expect(sync.calls, 1);
     expect(await repo.gate(), LedgerGate.ready);
   });
 
-  test('an already locked ledger is not a failure: the phone just catches up', () async {
-    api.error = ServerException(const ErrorModel(code: 'LEDGER_LOCKED', status: 409));
+  test('an already locked ledger is not a failure: the phone just catches up',
+      () async {
+    api.error =
+        ServerException(const ErrorModel(code: 'LEDGER_LOCKED', status: 409));
     final result = await repo.setup(const SetupDraft(
-        type: LedgerType.payments, showTime: false, renamed: {}, hidden: {}, extra: []));
+        type: LedgerType.payments,
+        showTime: false,
+        renamed: {},
+        hidden: {},
+        extra: []));
     expect(result.isRight(), isTrue);
     expect(sync.calls, 1);
   });
 
   test('invalid columns and no internet come back as codes', () async {
-    api.error = ServerException(const ErrorModel(code: 'LEDGER_COLUMN_INVALID', status: 422));
-    const draft = SetupDraft(type: LedgerType.payments, showTime: false, renamed: {}, hidden: {}, extra: []);
-    expect((await repo.setup(draft)).fold((f) => f.code, (_) => ''), 'LEDGER_COLUMN_INVALID');
+    api.error = ServerException(
+        const ErrorModel(code: 'LEDGER_COLUMN_INVALID', status: 422));
+    const draft = SetupDraft(
+        type: LedgerType.payments,
+        showTime: false,
+        renamed: {},
+        hidden: {},
+        extra: []);
+    expect((await repo.setup(draft)).fold((f) => f.code, (_) => ''),
+        'LEDGER_COLUMN_INVALID');
     expect(sync.calls, 0);
 
     network.connected = false;
-    expect((await repo.setup(draft)).fold((f) => f.code, (_) => ''), 'NETWORK_ERROR');
+    expect((await repo.setup(draft)).fold((f) => f.code, (_) => ''),
+        'NETWORK_ERROR');
   });
 
   group('the setup screen state', () {
     late LedgerSetupCubit cubit;
-    setUp(() => cubit = LedgerSetupCubit(setupLedgerUseCase: SetupLedgerUseCase(repository: repo)));
+    setUp(() => cubit = LedgerSetupCubit(
+        setupLedgerUseCase: SetupLedgerUseCase(repository: repo)));
     tearDown(() => cubit.close());
 
     test('choosing a type allows confirming; an empty name does not', () {
@@ -199,7 +254,8 @@ void main() {
     });
 
     test('a failure keeps the choices for another try', () async {
-      api.error = ServerException(const ErrorModel(code: 'LEDGER_COLUMN_INVALID', status: 422));
+      api.error = ServerException(
+          const ErrorModel(code: 'LEDGER_COLUMN_INVALID', status: 422));
       cubit.pickType(LedgerType.payments);
       cubit.rename('name', 'الزبون');
       await cubit.submit();

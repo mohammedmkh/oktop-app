@@ -3,14 +3,8 @@ import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/features/capture/domain/entities/capture_page.dart';
 import 'package:oktop_app/features/capture/domain/entities/capture_result.dart';
 import 'package:oktop_app/features/capture/domain/entities/review_row.dart';
-
-/// A channel the vendor can pick on a line.
-class ChannelOption {
-  const ChannelOption({required this.id, required this.label});
-
-  final String id;
-  final String label;
-}
+import 'package:oktop_app/features/entries/domain/entities/entry_form.dart'
+    show ChannelOption;
 
 /// What the review screen needs to know about the vendor's ledger. Read from the phone.
 class ReviewContext {

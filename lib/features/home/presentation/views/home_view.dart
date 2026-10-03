@@ -61,12 +61,21 @@ class HomeView extends StatelessWidget {
                 Text(t.homeSampleNote,
                     style: Theme.of(context).textTheme.bodySmall),
                 const SizedBox(height: 24),
-                // adding by hand arrives with the manual entry task
                 FilledButton.icon(
-                  onPressed: null,
+                  onPressed: () => customNavigate(context,
+                      '/entries/new${state.debts ? '?kind=debt' : ''}'),
                   icon: const Icon(Icons.add),
-                  label: Text(t.homeAdd),
+                  label: Text(state.debts ? t.entryNewDebt : t.homeAdd),
                 ),
+                if (state.debts) ...[
+                  const SizedBox(height: 12),
+                  FilledButton.tonalIcon(
+                    onPressed: () =>
+                        customNavigate(context, '/entries/new?kind=repayment'),
+                    icon: const Icon(Icons.payments_outlined),
+                    label: Text(t.entryNewRepayment),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 FilledButton.icon(
                   onPressed: () => customNavigate(context, '/capture'),

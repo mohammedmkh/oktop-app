@@ -166,19 +166,23 @@ void main() {
   });
 
   group('upload', () {
-    test('a ready page is uploaded with its own id and the chosen date', () async {
+    test('a ready page is uploaded with its own id and the chosen date',
+        () async {
       final repo = FakeRepository();
       final pages = FakePages();
       final cubit = cubitOn(repo, pages);
       await cubit.capture();
       await cubit.upload(businessDate: '2026-10-01');
       expect(cubit.state, isA<CaptureUploadedState>());
-      expect(pages.uploads.single, {'id': 'page-1', 'path': '/ready.jpg', 'date': '2026-10-01'});
+      expect(pages.uploads.single,
+          {'id': 'page-1', 'path': '/ready.jpg', 'date': '2026-10-01'});
     });
 
-    test('a failed upload keeps the page, and the retry sends the SAME id', () async {
+    test('a failed upload keeps the page, and the retry sends the SAME id',
+        () async {
       final repo = FakeRepository();
-      final pages = FakePages()..uploadResult = Left(Failure(code: 'NETWORK_ERROR'));
+      final pages = FakePages()
+        ..uploadResult = Left(Failure(code: 'NETWORK_ERROR'));
       final cubit = cubitOn(repo, pages);
       await cubit.capture();
       await cubit.upload(businessDate: '2026-10-01');

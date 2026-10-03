@@ -3,8 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oktop_app/core/services/service_locator.dart';
 import 'package:oktop_app/features/auth/presentation/cubit/logout_cubit.dart';
-import 'package:oktop_app/features/entries/presentation/cubit/recent_entries_cubit.dart';
-import 'package:oktop_app/features/entries/presentation/views/recent_entries_view.dart';
+import 'package:oktop_app/features/entries/presentation/cubit/entries_list_cubit.dart';
+import 'package:oktop_app/features/entries/presentation/views/ledger_view.dart';
 import 'package:oktop_app/features/home/presentation/cubit/dashboard_cubit.dart';
 import 'package:oktop_app/features/home/presentation/views/home_view.dart';
 import 'package:oktop_app/features/ledger_setup/domain/entities/ledger_setup_entities.dart';
@@ -69,8 +69,8 @@ class _HomeShellState extends State<HomeShell> {
             children: [
               const HomeView(),
               BlocProvider(
-                create: (_) => getIt<RecentEntriesCubit>(),
-                child: const RecentEntriesView(),
+                create: (_) => getIt<EntriesListCubit>(),
+                child: const LedgerView(),
               ),
               const SettingsView(),
             ],

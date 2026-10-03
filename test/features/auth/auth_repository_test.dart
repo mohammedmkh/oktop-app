@@ -23,7 +23,8 @@ class MemoryTokenStore implements TokenStore {
   @override
   Future<String?> get refreshToken async => refresh;
   @override
-  Future<void> save({required String accessToken, required String refreshToken}) async {
+  Future<void> save(
+      {required String accessToken, required String refreshToken}) async {
     access = accessToken;
     refresh = refreshToken;
   }
@@ -48,7 +49,10 @@ class FakeApi implements ApiConsumer {
   var logoutCalls = 0;
 
   @override
-  Future post(String path, {data, Map<String, dynamic>? queryParameters, bool isFormData = false}) async {
+  Future post(String path,
+      {data,
+      Map<String, dynamic>? queryParameters,
+      bool isFormData = false}) async {
     if (path.endsWith('login')) {
       lastLoginBody = Map<String, dynamic>.from(data as Map);
       if (loginError != null) throw loginError!;
@@ -59,12 +63,19 @@ class FakeApi implements ApiConsumer {
   }
 
   @override
-  Future get(String path, {Object? data, Map<String, dynamic>? queryParameters}) => throw UnimplementedError();
-  @override
-  Future patch(String path, {data, Map<String, dynamic>? queryParameters, bool isFormData = false}) =>
+  Future get(String path,
+          {Object? data, Map<String, dynamic>? queryParameters}) =>
       throw UnimplementedError();
   @override
-  Future delete(String path, {Object? data, Map<String, dynamic>? queryParameters}) => throw UnimplementedError();
+  Future patch(String path,
+          {data,
+          Map<String, dynamic>? queryParameters,
+          bool isFormData = false}) =>
+      throw UnimplementedError();
+  @override
+  Future delete(String path,
+          {Object? data, Map<String, dynamic>? queryParameters}) =>
+      throw UnimplementedError();
 }
 
 class FakeSync extends SyncRepository {
@@ -79,7 +90,12 @@ class FakeSync extends SyncRepository {
 
 Map<String, dynamic> loginOk(String tenantId) => {
       'status': 'authenticated',
-      'tokens': {'accessToken': 'A', 'refreshToken': 'R', 'tokenType': 'Bearer', 'expiresIn': 900},
+      'tokens': {
+        'accessToken': 'A',
+        'refreshToken': 'R',
+        'tokenType': 'Bearer',
+        'expiresIn': 900
+      },
       'tenant': {'id': tenantId},
       'user': {'id': 'u1'},
     };
@@ -114,7 +130,8 @@ void main() {
   });
   tearDown(() => db.close());
 
-  test('a good login saves the session and sends this phone as the device', () async {
+  test('a good login saves the session and sends this phone as the device',
+      () async {
     api.loginReply = loginOk('tn1');
     final result = await repo.login(email: 'a@b.c', password: 'x');
     expect(result.isRight(), isTrue);
@@ -126,7 +143,8 @@ void main() {
   });
 
   test('a wrong password returns the server code and saves nothing', () async {
-    api.loginError = ServerException(const ErrorModel(code: 'INVALID_CREDENTIALS', status: 401));
+    api.loginError = ServerException(
+        const ErrorModel(code: 'INVALID_CREDENTIALS', status: 401));
     final result = await repo.login(email: 'a@b.c', password: 'bad');
     expect(result.fold((f) => f.code, (_) => ''), 'INVALID_CREDENTIALS');
     expect(await repo.hasSession(), isFalse);
@@ -146,7 +164,9 @@ void main() {
     expect(await repo.hasSession(), isFalse);
   });
 
-  test('another business signing in erases the previous one\'s data, the same one keeps it', () async {
+  test(
+      'another business signing in erases the previous one\'s data, the same one keeps it',
+      () async {
     await state.writeJson(SyncStateStore.tenantKey, {'id': 'tn1'});
     await state.setCursor(5);
 
@@ -169,7 +189,8 @@ void main() {
     expect(api.logoutCalls, 1);
   });
 
-  test('logout is refused while facts are unsent, and nothing is lost', () async {
+  test('logout is refused while facts are unsent, and nothing is lost',
+      () async {
     tokens.refresh = 'R';
     await state.setCursor(5);
     sync.pending = 2;

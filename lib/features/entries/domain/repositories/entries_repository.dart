@@ -1,6 +1,39 @@
+import 'package:dartz/dartz.dart';
+import 'package:oktop_app/core/errors/failure.dart';
+import 'package:oktop_app/features/entries/domain/entities/channel_setting.dart';
+import 'package:oktop_app/features/entries/domain/entities/entry_form.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
+import 'package:oktop_app/features/entries/domain/logic/contact_matcher.dart';
 
+/// The vendor's entries. Everything is read from, and written to, the phone's own database; what is written is queued
+/// to be sent, so all of it works offline.
 abstract class EntriesRepository {
-  /// The latest entries (voided ones left out), newest day first. Read from the phone and kept current.
-  Stream<List<EntryItem>> watchRecent({int limit = 50});
+  /// Entries (voided ones left out), newest day first, matching [query]. Updates as data changes.
+  Stream<List<EntryItem>> watchEntries(EntryQuery query);
+
+  Stream<EntryRecord?> watchEntry(String id);
+
+  /// How many days back the phone keeps entries (the server's setting, from the first sync).
+  Future<int> localWindowDays();
+
+  /// The ledger as the entry form needs it.
+  Future<EntryFormContext> formContext();
+
+  /// Existing contacts matching a typed name or phone (for the suggestions).
+  Future<List<KnownContact>> findContacts(String query);
+
+  Future<Either<Failure, void>> addEntry(NewEntry entry);
+
+  Future<Either<Failure, void>> editEntry(String id, EntryChanges changes);
+
+  /// `unverified`, `confirmed`, `debt` or `void`.
+  Future<Either<Failure, void>> setStatus(String id, String status);
+
+  /// `keep`, `discard` or `merge` for an entry flagged as a possible duplicate.
+  Future<Either<Failure, void>> resolveDuplicate(String id, String action,
+      {String? keepId});
+
+  Stream<List<ChannelSetting>> watchChannels();
+
+  Future<Either<Failure, void>> setChannelHidden(String channelId, bool hidden);
 }

@@ -436,11 +436,99 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reviewCustomerRequired => 'اسم الزبون مطلوب';
 
   @override
-  String get recentTitle => 'آخر القيود';
-
-  @override
-  String get recentEmpty => 'لا توجد قيود بعد';
-
-  @override
   String get unknownName => 'بدون اسم';
+
+  @override
+  String get ledgerSearch => 'بحث بالاسم أو الجوال';
+
+  @override
+  String get ledgerRange => 'نطاق التاريخ';
+
+  @override
+  String get ledgerAllDays => 'كل الأيام';
+
+  @override
+  String get ledgerEmpty => 'لا توجد قيود';
+
+  @override
+  String get entryDuplicateBadge => 'مشتبه بتكرار';
+
+  @override
+  String get entryKindDebt => 'دين';
+
+  @override
+  String get entryKindRepayment => 'سداد';
+
+  @override
+  String get entryNewTitle => 'إضافة دفعة';
+
+  @override
+  String get entryNewDebt => 'إضافة دين';
+
+  @override
+  String get entryNewRepayment => 'تسجيل سداد';
+
+  @override
+  String get entryEditTitle => 'تعديل القيد';
+
+  @override
+  String get entrySave => 'حفظ';
+
+  @override
+  String get entryTime => 'الوقت';
+
+  @override
+  String get entryCurrency => 'العملة';
+
+  @override
+  String get entryAmountLabel => 'المبلغ';
+
+  @override
+  String get entryDetailsTitle => 'تفاصيل القيد';
+
+  @override
+  String get entryEdit => 'تعديل';
+
+  @override
+  String get entryVoid => 'إلغاء القيد';
+
+  @override
+  String get entryRestore => 'استعادة القيد';
+
+  @override
+  String get entryVoidTitle => 'إلغاء هذا القيد؟';
+
+  @override
+  String get entryVoidBody => 'يمكنك استعادته لاحقاً.';
+
+  @override
+  String get entrySourceCapture => 'من صفحة مصوّرة';
+
+  @override
+  String get entrySourceManual => 'إدخال يدوي';
+
+  @override
+  String get entryDuplicateTitle => 'قد يكون هذا القيد مكرراً';
+
+  @override
+  String get entryDuplicateKeep => 'ليس مكرراً، أبقِه';
+
+  @override
+  String get entryDuplicateDiscard => 'مكرر، احذفه';
+
+  @override
+  String get entryDuplicateMerge => 'ادمجهما';
+
+  @override
+  String get entryStatusChange => 'تغيير الحالة';
+
+  @override
+  String get settingsChannels => 'القنوات';
+
+  @override
+  String get channelsTitle => 'القنوات';
+
+  @override
+  String get channelsHint =>
+      'أخفِ القنوات التي لا تستخدمها، فلا تظهر عند التسجيل.';
 }

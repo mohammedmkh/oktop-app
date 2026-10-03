@@ -8,7 +8,8 @@ void main() {
   setUp(() => db = AppDatabase.inMemory());
   tearDown(() => db.close());
 
-  TransactionsCompanion tx(String id, {int amount = 15050, String date = '2026-10-01'}) =>
+  TransactionsCompanion tx(String id,
+          {int amount = 15050, String date = '2026-10-01'}) =>
       TransactionsCompanion.insert(
         id: id,
         businessDate: date,
@@ -18,7 +19,9 @@ void main() {
         status: 'confirmed',
       );
 
-  test('a transaction keeps its money as an integer and its extra fields as a map', () async {
+  test(
+      'a transaction keeps its money as an integer and its extra fields as a map',
+      () async {
     await db.into(db.transactions).insert(
           tx('t1').copyWith(fields: const Value({'col_ab12cd34': 'غرفة 3'})),
         );
@@ -54,9 +57,14 @@ void main() {
     expect(row.aliases, ['jawwal', 'جوال']);
   });
 
-  test('saving the same id twice replaces the row (a pull can repeat)', () async {
-    await db.into(db.transactions).insertOnConflictUpdate(tx('t1', amount: 100));
-    await db.into(db.transactions).insertOnConflictUpdate(tx('t1', amount: 200));
+  test('saving the same id twice replaces the row (a pull can repeat)',
+      () async {
+    await db
+        .into(db.transactions)
+        .insertOnConflictUpdate(tx('t1', amount: 100));
+    await db
+        .into(db.transactions)
+        .insertOnConflictUpdate(tx('t1', amount: 200));
     final rows = await db.select(db.transactions).get();
     expect(rows, hasLength(1));
     expect(rows.single.amount, 200);
@@ -70,8 +78,11 @@ void main() {
             createdAtMs: 1,
           ));
     }
-    final rows = await (db.select(db.outbox)..orderBy([(t) => OrderingTerm.asc(t.id)])).get();
-    expect(rows.map((r) => r.kind), ['transaction', 'contact', 'transaction.edit']);
+    final rows = await (db.select(db.outbox)
+          ..orderBy([(t) => OrderingTerm.asc(t.id)]))
+        .get();
+    expect(rows.map((r) => r.kind),
+        ['transaction', 'contact', 'transaction.edit']);
     expect(rows.first.state, 'pending');
     expect(rows.first.attempts, 0);
   });

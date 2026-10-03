@@ -1,0 +1,284 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:oktop_app/core/utils/money.dart';
+import 'package:oktop_app/features/entries/domain/entities/entry_form.dart';
+import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
+import 'package:oktop_app/features/entries/domain/logic/contact_matcher.dart';
+import 'package:oktop_app/features/entries/domain/usecases/entries_usecases.dart';
+
+enum EntryFormPhase { loading, ready, saving, saved }
+
+/// The longest text an extra column or a note may hold (the server's limits).
+const maxFieldText = 500;
+
+class EntryFormState {
+  const EntryFormState({
+    this.phase = EntryFormPhase.loading,
+    this.context,
+    this.editingId,
+    this.amount,
+    this.currency = '',
+    this.date = '',
+    this.time,
+    this.name = '',
+    this.phone = '',
+    this.contactId,
+    this.channelId,
+    this.status = 'confirmed',
+    this.note = '',
+    this.fields = const {},
+    this.entryKind = 'payment',
+    this.suggestions = const [],
+    this.failureCode,
+  });
+
+  final EntryFormPhase phase;
+  final EntryFormContext? context;
+
+  /// Set when an existing entry is being edited.
+  final String? editingId;
+
+  /// Minor units of [currency]; `null` while not a valid amount.
+  final int? amount;
+  final String currency;
+
+  /// `YYYY-MM-DD`
+  final String date;
+
+  /// Time of day, when the ledger records one.
+  final DateTime? time;
+  final String name;
+  final String phone;
+  final String? contactId;
+  final String? channelId;
+  final String status;
+  final String note;
+  final Map<String, String> fields;
+
+  /// `payment`, `debt` or `repayment`.
+  final String entryKind;
+  final List<KnownContact> suggestions;
+  final String? failureCode;
+
+  bool get _debts => context?.debts ?? false;
+
+  bool get isEditing => editingId != null;
+
+  /// The amount is a positive number, a debts entry has its customer, and no text is too long.
+  bool get canSubmit =>
+      phase == EntryFormPhase.ready &&
+      amount != null &&
+      amount! > 0 &&
+      date.isNotEmpty &&
+      (!_debts || name.trim().isNotEmpty) &&
+      note.length <= maxFieldText &&
+      fields.values.every((v) => v.length <= maxFieldText);
+
+  EntryFormState copyWith({
+    EntryFormPhase? phase,
+    EntryFormContext? context,
+    String? editingId,
+    int? amount,
+    bool clearAmount = false,
+    String? currency,
+    String? date,
+    DateTime? time,
+    String? name,
+    String? phone,
+    String? contactId,
+    bool clearContact = false,
+    String? channelId,
+    bool clearChannel = false,
+    String? status,
+    String? note,
+    Map<String, String>? fields,
+    String? entryKind,
+    List<KnownContact>? suggestions,
+    String? failureCode,
+    bool clearFailure = false,
+  }) =>
+      EntryFormState(
+        phase: phase ?? this.phase,
+        context: context ?? this.context,
+        editingId: editingId ?? this.editingId,
+        amount: clearAmount ? null : (amount ?? this.amount),
+        currency: currency ?? this.currency,
+        date: date ?? this.date,
+        time: time ?? this.time,
+        name: name ?? this.name,
+        phone: phone ?? this.phone,
+        contactId: clearContact ? null : (contactId ?? this.contactId),
+        channelId: clearChannel ? null : (channelId ?? this.channelId),
+        status: status ?? this.status,
+        note: note ?? this.note,
+        fields: fields ?? this.fields,
+        entryKind: entryKind ?? this.entryKind,
+        suggestions: suggestions ?? this.suggestions,
+        failureCode: clearFailure ? null : (failureCode ?? this.failureCode),
+      );
+}
+
+/// Adding an entry by hand, or editing one. The form is built from the ledger's columns.
+class EntryFormCubit extends Cubit<EntryFormState> {
+  final GetEntryFormContextUseCase getEntryFormContextUseCase;
+  final FindContactsUseCase findContactsUseCase;
+  final AddEntryUseCase addEntryUseCase;
+  final EditEntryUseCase editEntryUseCase;
+  final DateTime Function() _clock;
+
+  EntryFormCubit({
+    required this.getEntryFormContextUseCase,
+    required this.findContactsUseCase,
+    required this.addEntryUseCase,
+    required this.editEntryUseCase,
+    DateTime Function()? clock,
+  })  : _clock = clock ?? DateTime.now,
+        super(const EntryFormState());
+
+  EntryRecord? _original;
+
+  static String iso(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  /// A new entry. [kind] is `debt` or `repayment` in a debts ledger.
+  Future<void> startNew({String kind = 'payment'}) async {
+    final context = await getEntryFormContextUseCase();
+    emit(EntryFormState(
+      phase: EntryFormPhase.ready,
+      context: context,
+      currency: context.currency,
+      date: iso(_clock()),
+      time: context.showTime ? _clock() : null,
+      entryKind: context.debts
+          ? (kind == 'repayment' ? 'repayment' : 'debt')
+          : 'payment',
+    ));
+  }
+
+  /// An existing entry, to change.
+  Future<void> startEdit(EntryRecord entry) async {
+    _original = entry;
+    final context = await getEntryFormContextUseCase();
+    emit(EntryFormState(
+      phase: EntryFormPhase.ready,
+      context: context,
+      editingId: entry.id,
+      amount: entry.amount,
+      currency: entry.currency,
+      date: entry.businessDate,
+      name: entry.name,
+      phone: entry.phone,
+      contactId: entry.contactId,
+      channelId: entry.channelId,
+      status: entry.status,
+      note: entry.note,
+      fields: entry.fields,
+      entryKind: entry.entryKind,
+    ));
+  }
+
+  void setAmountText(String text) {
+    final exponent = state.context?.exponentOf(state.currency) ?? 2;
+    final minor = Money.parse(text, exponent: exponent);
+    emit(minor == null || minor <= 0
+        ? state.copyWith(clearAmount: true)
+        : state.copyWith(amount: minor));
+  }
+
+  void setCurrency(String code) =>
+      emit(state.copyWith(currency: code, clearAmount: true));
+
+  void setDate(String date) => emit(state.copyWith(date: date));
+
+  void setTime(DateTime time) => emit(state.copyWith(time: time));
+
+  void setPhone(String v) => emit(state.copyWith(phone: v));
+
+  void setChannel(String? id) => emit(id == null
+      ? state.copyWith(clearChannel: true)
+      : state.copyWith(channelId: id));
+
+  void setStatus(String v) => emit(state.copyWith(status: v));
+
+  void setNote(String v) => emit(state.copyWith(note: v));
+
+  void setEntryKind(String v) => emit(state.copyWith(entryKind: v));
+
+  void setField(String key, String v) =>
+      emit(state.copyWith(fields: {...state.fields, key: v}));
+
+  /// Typing a name: the contact picked before no longer applies, and matching contacts are suggested.
+  Future<void> setName(String v) async {
+    emit(state.copyWith(name: v, clearContact: true));
+    final found = await findContactsUseCase(v);
+    // an answer for text that is no longer there is dropped
+    if (state.name == v) emit(state.copyWith(suggestions: found));
+  }
+
+  void pickContact(KnownContact c) => emit(state.copyWith(
+        name: c.name,
+        phone: (c.phone ?? '').isEmpty ? state.phone : c.phone,
+        contactId: c.id,
+        suggestions: const [],
+      ));
+
+  Future<void> submit() async {
+    if (!state.canSubmit) return;
+    emit(state.copyWith(phase: EntryFormPhase.saving, clearFailure: true));
+    final result = state.isEditing ? await _edit() : await _add();
+    result.fold(
+      (f) => emit(
+          state.copyWith(phase: EntryFormPhase.ready, failureCode: f.code)),
+      (_) => emit(state.copyWith(phase: EntryFormPhase.saved)),
+    );
+  }
+
+  Future<dynamic> _add() {
+    final time = state.time;
+    DateTime? occurredAt;
+    if (time != null) {
+      final day = DateTime.parse(state.date);
+      occurredAt =
+          DateTime(day.year, day.month, day.day, time.hour, time.minute);
+    }
+    return addEntryUseCase(NewEntry(
+      businessDate: state.date,
+      amount: state.amount!,
+      currency: state.currency,
+      occurredAt: occurredAt,
+      name: state.name,
+      phone: state.phone,
+      contactId: state.contactId,
+      channelId: state.channelId,
+      status: state.status,
+      note: state.note,
+      fields: state.fields,
+      entryKind: state.entryKind,
+    ));
+  }
+
+  Future<dynamic> _edit() {
+    final o = _original!;
+    final changedFields = <String, String>{
+      for (final key in {...o.fields.keys, ...state.fields.keys})
+        if ((o.fields[key] ?? '').trim() != (state.fields[key] ?? '').trim())
+          key: state.fields[key] ?? '',
+    };
+    return editEntryUseCase(
+      o.id,
+      EntryChanges(
+        businessDate: state.date != o.businessDate ? state.date : null,
+        amount: state.amount != o.amount ? state.amount : null,
+        currency: state.currency != o.currency ? state.currency : null,
+        name: state.name.trim() != o.name.trim() ? state.name : null,
+        phone: state.phone.trim() != o.phone.trim() ? state.phone : null,
+        contactId: state.contactId != o.contactId && state.contactId != null
+            ? state.contactId
+            : null,
+        channelId: state.channelId != o.channelId ? state.channelId : null,
+        clearChannel: state.channelId == null && o.channelId != null,
+        note: state.note.trim() != o.note.trim() ? state.note : null,
+        fields: changedFields.isEmpty ? null : changedFields,
+      ),
+    );
+  }
+}

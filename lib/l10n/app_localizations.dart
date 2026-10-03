@@ -886,23 +886,197 @@ abstract class AppLocalizations {
   /// **'اسم الزبون مطلوب'**
   String get reviewCustomerRequired;
 
-  /// No description provided for @recentTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'آخر القيود'**
-  String get recentTitle;
-
-  /// No description provided for @recentEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا توجد قيود بعد'**
-  String get recentEmpty;
-
   /// No description provided for @unknownName.
   ///
   /// In ar, this message translates to:
   /// **'بدون اسم'**
   String get unknownName;
+
+  /// No description provided for @ledgerSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحث بالاسم أو الجوال'**
+  String get ledgerSearch;
+
+  /// No description provided for @ledgerRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'نطاق التاريخ'**
+  String get ledgerRange;
+
+  /// No description provided for @ledgerAllDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الأيام'**
+  String get ledgerAllDays;
+
+  /// No description provided for @ledgerEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد قيود'**
+  String get ledgerEmpty;
+
+  /// No description provided for @entryDuplicateBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشتبه بتكرار'**
+  String get entryDuplicateBadge;
+
+  /// No description provided for @entryKindDebt.
+  ///
+  /// In ar, this message translates to:
+  /// **'دين'**
+  String get entryKindDebt;
+
+  /// No description provided for @entryKindRepayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'سداد'**
+  String get entryKindRepayment;
+
+  /// No description provided for @entryNewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة دفعة'**
+  String get entryNewTitle;
+
+  /// No description provided for @entryNewDebt.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة دين'**
+  String get entryNewDebt;
+
+  /// No description provided for @entryNewRepayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل سداد'**
+  String get entryNewRepayment;
+
+  /// No description provided for @entryEditTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل القيد'**
+  String get entryEditTitle;
+
+  /// No description provided for @entrySave.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get entrySave;
+
+  /// No description provided for @entryTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت'**
+  String get entryTime;
+
+  /// No description provided for @entryCurrency.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة'**
+  String get entryCurrency;
+
+  /// No description provided for @entryAmountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get entryAmountLabel;
+
+  /// No description provided for @entryDetailsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل القيد'**
+  String get entryDetailsTitle;
+
+  /// No description provided for @entryEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get entryEdit;
+
+  /// No description provided for @entryVoid.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء القيد'**
+  String get entryVoid;
+
+  /// No description provided for @entryRestore.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة القيد'**
+  String get entryRestore;
+
+  /// No description provided for @entryVoidTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء هذا القيد؟'**
+  String get entryVoidTitle;
+
+  /// No description provided for @entryVoidBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك استعادته لاحقاً.'**
+  String get entryVoidBody;
+
+  /// No description provided for @entrySourceCapture.
+  ///
+  /// In ar, this message translates to:
+  /// **'من صفحة مصوّرة'**
+  String get entrySourceCapture;
+
+  /// No description provided for @entrySourceManual.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدخال يدوي'**
+  String get entrySourceManual;
+
+  /// No description provided for @entryDuplicateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قد يكون هذا القيد مكرراً'**
+  String get entryDuplicateTitle;
+
+  /// No description provided for @entryDuplicateKeep.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس مكرراً، أبقِه'**
+  String get entryDuplicateKeep;
+
+  /// No description provided for @entryDuplicateDiscard.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكرر، احذفه'**
+  String get entryDuplicateDiscard;
+
+  /// No description provided for @entryDuplicateMerge.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادمجهما'**
+  String get entryDuplicateMerge;
+
+  /// No description provided for @entryStatusChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الحالة'**
+  String get entryStatusChange;
+
+  /// No description provided for @settingsChannels.
+  ///
+  /// In ar, this message translates to:
+  /// **'القنوات'**
+  String get settingsChannels;
+
+  /// No description provided for @channelsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'القنوات'**
+  String get channelsTitle;
+
+  /// No description provided for @channelsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخفِ القنوات التي لا تستخدمها، فلا تظهر عند التسجيل.'**
+  String get channelsHint;
 }
 
 class _AppLocalizationsDelegate

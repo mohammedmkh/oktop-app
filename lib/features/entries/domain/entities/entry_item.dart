@@ -4,9 +4,12 @@ class EntryItem {
     required this.id,
     required this.businessDate,
     required this.name,
+    required this.phone,
     required this.amount,
     required this.currency,
+    required this.exponent,
     required this.status,
+    required this.entryKind,
     required this.isDuplicateSuspected,
   });
 
@@ -17,10 +20,91 @@ class EntryItem {
 
   /// The customer or payer; empty when none was written.
   final String name;
+  final String phone;
   final int amount;
   final String currency;
 
+  /// Decimals of [currency] (2 for ILS, 3 for JOD), to show the amount.
+  final int exponent;
+
   /// `unverified`, `confirmed` or `debt` (voided entries are not listed).
   final String status;
+
+  /// `payment`, `debt` or `repayment`.
+  final String entryKind;
   final bool isDuplicateSuspected;
+}
+
+/// What the list shows: a search text over name and phone, and an inclusive range of days.
+class EntryQuery {
+  const EntryQuery({this.search = '', this.from, this.to, this.limit = 50});
+
+  final String search;
+
+  /// `YYYY-MM-DD`, inclusive; `null` = no bound.
+  final String? from;
+  final String? to;
+
+  /// How many entries to read; the list asks for more as it scrolls.
+  final int limit;
+
+  EntryQuery copyWith(
+          {String? search,
+          String? from,
+          String? to,
+          bool clearRange = false,
+          int? limit}) =>
+      EntryQuery(
+        search: search ?? this.search,
+        from: clearRange ? null : (from ?? this.from),
+        to: clearRange ? null : (to ?? this.to),
+        limit: limit ?? this.limit,
+      );
+}
+
+/// A whole entry, for its details and for editing.
+class EntryRecord {
+  const EntryRecord({
+    required this.id,
+    required this.businessDate,
+    required this.occurredAt,
+    required this.contactId,
+    required this.name,
+    required this.phone,
+    required this.amount,
+    required this.currency,
+    required this.channelId,
+    required this.status,
+    required this.note,
+    required this.fields,
+    required this.entryKind,
+    required this.source,
+    required this.duplicateState,
+    required this.duplicateOf,
+  });
+
+  final String id;
+  final String businessDate;
+
+  /// When the vendor says it happened (a time of day), if the ledger records one.
+  final String? occurredAt;
+  final String? contactId;
+  final String name;
+  final String phone;
+  final int amount;
+  final String currency;
+  final String? channelId;
+  final String status;
+  final String note;
+
+  /// Values of the ledger's extra text columns by column key.
+  final Map<String, String> fields;
+  final String entryKind;
+
+  /// `manual` or `capture`.
+  final String source;
+
+  /// `none`, `suspected`, ...
+  final String duplicateState;
+  final String? duplicateOf;
 }
