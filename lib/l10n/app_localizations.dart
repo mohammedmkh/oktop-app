@@ -1167,6 +1167,78 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'قيود أقدم (من الإنترنت)'**
   String get customerOlderTitle;
+
+  /// No description provided for @settingsBusiness.
+  ///
+  /// In ar, this message translates to:
+  /// **'النشاط التجاري'**
+  String get settingsBusiness;
+
+  /// No description provided for @settingsLedgerType.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الدفتر'**
+  String get settingsLedgerType;
+
+  /// No description provided for @settingsLedgerPayments.
+  ///
+  /// In ar, this message translates to:
+  /// **'حوالات ومدفوعات'**
+  String get settingsLedgerPayments;
+
+  /// No description provided for @settingsLedgerDebts.
+  ///
+  /// In ar, this message translates to:
+  /// **'ديون'**
+  String get settingsLedgerDebts;
+
+  /// No description provided for @settingsLedgerNotSet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُعدّ بعد'**
+  String get settingsLedgerNotSet;
+
+  /// No description provided for @settingsCurrency.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة'**
+  String get settingsCurrency;
+
+  /// No description provided for @settingsLocalDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحفوظ على هاتفك'**
+  String get settingsLocalDays;
+
+  /// No description provided for @settingsLocalDaysValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر {days} يوماً'**
+  String settingsLocalDaysValue(int days);
+
+  /// No description provided for @settingsAppVersion.
+  ///
+  /// In ar, this message translates to:
+  /// **'إصدار التطبيق'**
+  String get settingsAppVersion;
+
+  /// No description provided for @syncSuspended.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إيقاف هذا النشاط التجاري. تواصل مع الدعم.'**
+  String get syncSuspended;
+
+  /// No description provided for @syncUpgrade.
+  ///
+  /// In ar, this message translates to:
+  /// **'يلزم تحديث التطبيق لمتابعة المزامنة.'**
+  String get syncUpgrade;
+
+  /// No description provided for @errSubscriptionInactive.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشتراكك غير فعّال. تستطيع قراءة بياناتك وتسجيل القيود، وتُرسل بعد التجديد.'**
+  String get errSubscriptionInactive;
 }
 
 class _AppLocalizationsDelegate

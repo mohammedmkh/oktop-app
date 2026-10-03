@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oktop_app/core/errors/failure_texts.dart';
 import 'package:oktop_app/features/auth/presentation/cubit/login_state.dart';
+import 'package:oktop_app/features/settings/domain/entities/business_info.dart';
+import 'package:oktop_app/features/settings/presentation/cubit/business_info_cubit.dart';
 import 'package:oktop_app/features/auth/presentation/cubit/logout_cubit.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
 
@@ -46,6 +48,42 @@ class SettingsView extends StatelessWidget {
         },
         builder: (context, state) => ListView(
           children: [
+            BlocBuilder<BusinessInfoCubit, BusinessInfo?>(
+              builder: (context, info) {
+                if (info == null) return const SizedBox.shrink();
+                final ledger = switch (info.ledgerType) {
+                  'payments' => t.settingsLedgerPayments,
+                  'debts' => t.settingsLedgerDebts,
+                  _ => t.settingsLedgerNotSet,
+                };
+                return Column(
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.storefront_outlined),
+                      title: Text(t.settingsBusiness),
+                      subtitle: Text(info.name),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.menu_book_outlined),
+                      title: Text(t.settingsLedgerType),
+                      subtitle: Text('$ledger  •  ${info.currency}'),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.phone_android),
+                      title: Text(t.settingsLocalDays),
+                      subtitle:
+                          Text(t.settingsLocalDaysValue(info.localWindowDays)),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.info_outline),
+                      title: Text(t.settingsAppVersion),
+                      subtitle: Text(info.appVersion),
+                    ),
+                    const Divider(),
+                  ],
+                );
+              },
+            ),
             ListTile(
               leading: const Icon(Icons.account_balance_wallet_outlined),
               title: Text(t.settingsChannels),

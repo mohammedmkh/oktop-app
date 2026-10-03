@@ -136,6 +136,41 @@ void main() {
     expect(sync.state.phase.name, 'revoked'); // no sync is tried any more
   });
 
+  test(
+      'a suspended business and an app that is too old stop syncing; signing in again clears it',
+      () async {
+    final repo = FakeSyncRepository()
+      ..result = Left(Failure(code: 'TENANT_SUSPENDED'));
+    final sync = syncCubit(repo);
+    await sync.sync();
+    expect(sync.state.phase.name, 'suspended');
+    repo.result = const Right(null);
+    await sync.sync();
+    expect(sync.state.phase.name, 'suspended'); // not tried
+
+    await sync.start(); // opened again
+    expect(sync.state.isGreen, isTrue);
+    sync.stop();
+
+    repo.result = Left(Failure(code: 'CLIENT_UPGRADE_REQUIRED'));
+    await sync.sync();
+    expect(sync.state.phase.name, 'upgradeRequired');
+  });
+
+  test('too many requests: a failure now, one more try after the wait',
+      () async {
+    final repo = FakeSyncRepository()
+      ..result = Left(Failure(code: 'RATE_LIMITED'));
+    final sync = syncCubit(repo);
+    await sync.sync();
+    expect(sync.state.phase.name, 'failed');
+    expect(sync.state.failureCode, 'RATE_LIMITED');
+    repo.result = const Right(null);
+    await sync.sync(); // the user taps; the timer is cancelled on stop
+    expect(sync.state.isGreen, isTrue);
+    sync.stop();
+  });
+
   test('the connection coming back syncs again', () async {
     final repo = FakeSyncRepository()
       ..result = Left(Failure(code: 'NETWORK_ERROR'));

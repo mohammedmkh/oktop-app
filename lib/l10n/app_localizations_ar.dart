@@ -582,4 +582,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get customerOlderTitle => 'قيود أقدم (من الإنترنت)';
+
+  @override
+  String get settingsBusiness => 'النشاط التجاري';
+
+  @override
+  String get settingsLedgerType => 'نوع الدفتر';
+
+  @override
+  String get settingsLedgerPayments => 'حوالات ومدفوعات';
+
+  @override
+  String get settingsLedgerDebts => 'ديون';
+
+  @override
+  String get settingsLedgerNotSet => 'لم يُعدّ بعد';
+
+  @override
+  String get settingsCurrency => 'العملة';
+
+  @override
+  String get settingsLocalDays => 'المحفوظ على هاتفك';
+
+  @override
+  String settingsLocalDaysValue(int days) {
+    return 'آخر $days يوماً';
+  }
+
+  @override
+  String get settingsAppVersion => 'إصدار التطبيق';
+
+  @override
+  String get syncSuspended => 'تم إيقاف هذا النشاط التجاري. تواصل مع الدعم.';
+
+  @override
+  String get syncUpgrade => 'يلزم تحديث التطبيق لمتابعة المزامنة.';
+
+  @override
+  String get errSubscriptionInactive =>
+      'اشتراكك غير فعّال. تستطيع قراءة بياناتك وتسجيل القيود، وتُرسل بعد التجديد.';
 }

@@ -36,6 +36,12 @@ class SyncStatusChip extends StatelessWidget {
               Icons.phonelink_erase,
               t.syncRevoked
             ),
+          SyncPhase.suspended => (AppColors.debt, Icons.block, t.syncSuspended),
+          SyncPhase.upgradeRequired => (
+              AppColors.debt,
+              Icons.system_update,
+              t.syncUpgrade
+            ),
           SyncPhase.idle when state.pending > 0 => (
               AppColors.unconfirmed,
               Icons.cloud_upload_outlined,

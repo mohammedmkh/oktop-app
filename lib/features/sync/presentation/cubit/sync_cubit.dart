@@ -20,10 +20,23 @@ class SyncCubit extends Cubit<SyncState> {
   final Connectivity connectivity;
 
   StreamSubscription<List<ConnectivityResult>>? _subscription;
+  Timer? _backoff;
   var _running = false;
+
+  /// A phone removed from the account, a suspended business, or an app that is too old must not sync any more.
+  bool get _blocked => const {
+        SyncPhase.revoked,
+        SyncPhase.suspended,
+        SyncPhase.upgradeRequired
+      }.contains(state.phase);
+
+  /// How long to wait after the server says "too many requests".
+  static const rateLimitedWait = Duration(seconds: 60);
 
   /// Syncs now and again every time the connection comes back. Safe to call twice.
   Future<void> start() async {
+    // opened again (after signing in anew, say): a block from before no longer holds
+    if (_blocked) emit(const SyncState());
     _subscription ??= connectivity.onConnectivityChanged.listen((results) {
       if (!results.contains(ConnectivityResult.none)) sync();
     });
@@ -33,11 +46,13 @@ class SyncCubit extends Cubit<SyncState> {
   void stop() {
     _subscription?.cancel();
     _subscription = null;
+    _backoff?.cancel();
+    _backoff = null;
   }
 
   Future<void> sync() async {
-    // a removed phone is not allowed to sync any more; one sync at a time
-    if (_running || state.phase == SyncPhase.revoked) return;
+    // one sync at a time, and none for a phone that is blocked
+    if (_running || _blocked) return;
     _running = true;
     try {
       emit(state.copyWith(phase: SyncPhase.syncing));
@@ -49,6 +64,8 @@ class SyncCubit extends Cubit<SyncState> {
           phase: switch (failure.code) {
             'NETWORK_ERROR' || 'TIMEOUT' => SyncPhase.offline,
             'DEVICE_REVOKED' => SyncPhase.revoked,
+            'TENANT_SUSPENDED' => SyncPhase.suspended,
+            'CLIENT_UPGRADE_REQUIRED' => SyncPhase.upgradeRequired,
             _ => SyncPhase.failed,
           },
           pending: info.pending,
@@ -60,6 +77,11 @@ class SyncCubit extends Cubit<SyncState> {
           lastSyncAt: info.lastSyncAt,
         )),
       );
+      if (state.failureCode == 'RATE_LIMITED') {
+        // back off, then try again once
+        _backoff?.cancel();
+        _backoff = Timer(rateLimitedWait, sync);
+      }
     } finally {
       _running = false;
     }

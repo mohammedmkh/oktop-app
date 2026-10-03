@@ -139,7 +139,11 @@ void main() {
       ],
     });
     final entries = EntriesRepositoryImpl(
-        db: db, outbox: OutboxStore(db), state: SyncStateStore(db), api: _NoApi(), networkInfo: _Online());
+        db: db,
+        outbox: OutboxStore(db),
+        state: SyncStateStore(db),
+        api: _NoApi(),
+        networkInfo: _Online());
     final list =
         await entries.watchEntries(const EntryQuery(contactId: 'a')).first;
     expect(list.map((e) => e.id), ['t2', 't1']);

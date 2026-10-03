@@ -9,6 +9,7 @@ import 'package:oktop_app/features/home/presentation/cubit/dashboard_cubit.dart'
 import 'package:oktop_app/features/home/presentation/views/home_view.dart';
 import 'package:oktop_app/features/ledger_setup/domain/entities/ledger_setup_entities.dart';
 import 'package:oktop_app/features/ledger_setup/presentation/cubit/ledger_gate_cubit.dart';
+import 'package:oktop_app/features/settings/presentation/cubit/business_info_cubit.dart';
 import 'package:oktop_app/features/settings/presentation/views/settings_view.dart';
 import 'package:oktop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:oktop_app/features/sync/presentation/cubit/sync_state.dart';
@@ -49,6 +50,7 @@ class _HomeShellState extends State<HomeShell> {
         BlocProvider.value(value: _gate),
         BlocProvider(create: (_) => getIt<DashboardCubit>()..load()),
         BlocProvider(create: (_) => getIt<LogoutCubit>()),
+        BlocProvider(create: (_) => getIt<BusinessInfoCubit>()..load()),
       ],
       // a new business sets up its ledger first; look again after every sync, which may have brought the ledger
       child: MultiBlocListener(

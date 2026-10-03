@@ -27,39 +27,79 @@ class FakeApi implements ApiConsumer {
   int total = 0;
 
   @override
-  Future get(String path, {Object? data, Map<String, dynamic>? queryParameters}) async {
+  Future get(String path,
+      {Object? data, Map<String, dynamic>? queryParameters}) async {
     calls.add(queryParameters ?? {});
     if (error != null) throw error!;
     return {
       'data': this.data,
-      'meta': {'page': queryParameters!['page'], 'pageSize': 50, 'total': total},
+      'meta': {
+        'page': queryParameters!['page'],
+        'pageSize': 50,
+        'total': total
+      },
     };
   }
 
   @override
-  Future post(String path, {data, Map<String, dynamic>? queryParameters, bool isFormData = false}) => throw UnimplementedError();
+  Future post(String path,
+          {data,
+          Map<String, dynamic>? queryParameters,
+          bool isFormData = false}) =>
+      throw UnimplementedError();
   @override
-  Future patch(String path, {data, Map<String, dynamic>? queryParameters, bool isFormData = false}) => throw UnimplementedError();
+  Future patch(String path,
+          {data,
+          Map<String, dynamic>? queryParameters,
+          bool isFormData = false}) =>
+      throw UnimplementedError();
   @override
-  Future delete(String path, {Object? data, Map<String, dynamic>? queryParameters}) => throw UnimplementedError();
+  Future delete(String path,
+          {Object? data, Map<String, dynamic>? queryParameters}) =>
+      throw UnimplementedError();
 }
 
 Map<String, dynamic> serverTx(String id, String date) => {
-      'id': id, 'businessDate': date, 'counterpartyName': 'قديم', 'counterpartyPhone': null, 'amount': 12345, 'currency': 'JOD',
-      'status': 'confirmed', 'entryKind': 'payment', 'duplicateState': 'none',
+      'id': id,
+      'businessDate': date,
+      'counterpartyName': 'قديم',
+      'counterpartyPhone': null,
+      'amount': 12345,
+      'currency': 'JOD',
+      'status': 'confirmed',
+      'entryKind': 'payment',
+      'duplicateState': 'none',
     };
 
-Map<String, dynamic> localTx(String id, String date, {String status = 'confirmed', int v = 5, String? captureId, String dup = 'none'}) => {
-      'id': id, 'deleted': false, 'syncVersion': v, 'businessDate': date, 'recordedAt': '${date}T10:00:00Z', 'amount': 100,
-      'currency': 'ILS', 'status': status, 'fields': {}, 'entryKind': 'payment', 'source': 'manual', 'captureId': captureId,
-      'duplicateState': dup, 'version': 1,
+Map<String, dynamic> localTx(String id, String date,
+        {String status = 'confirmed',
+        int v = 5,
+        String? captureId,
+        String dup = 'none'}) =>
+    {
+      'id': id,
+      'deleted': false,
+      'syncVersion': v,
+      'businessDate': date,
+      'recordedAt': '${date}T10:00:00Z',
+      'amount': 100,
+      'currency': 'ILS',
+      'status': status,
+      'fields': {},
+      'entryKind': 'payment',
+      'source': 'manual',
+      'captureId': captureId,
+      'duplicateState': dup,
+      'version': 1,
     };
 
 void main() {
   final today = DateTime(2026, 10, 3);
 
   group('the local window', () {
-    test('the first day is today minus the window; that day is on the phone, the day before is not', () {
+    test(
+        'the first day is today minus the window; that day is on the phone, the day before is not',
+        () {
       final w = LocalWindow(days: 90, today: today);
       expect(w.firstDay, '2026-07-05');
       expect(w.isWithin('2026-07-05'), isTrue);
@@ -89,14 +129,27 @@ void main() {
       await state.writeJson(SyncStateStore.currenciesKey, [
         {'code': 'JOD', 'exponent': 3, 'enabled': true},
       ]);
-      repo = EntriesRepositoryImpl(db: db, outbox: OutboxStore(db), state: state, api: api, networkInfo: network);
+      repo = EntriesRepositoryImpl(
+          db: db,
+          outbox: OutboxStore(db),
+          state: state,
+          api: api,
+          networkInfo: network);
     });
     tearDown(() => db.close());
 
-    test('the request carries the range, the customer and the search; voided ones are left out', () async {
+    test(
+        'the request carries the range, the customer and the search; voided ones are left out',
+        () async {
       api.data = [serverTx('o1', '2026-05-01')];
       api.total = 1;
-      final r = await repo.fetchOnline(const EntryQuery(search: 'قديم', from: '2026-05-01', to: '2026-05-31', contactId: 'c1'), page: 2);
+      final r = await repo.fetchOnline(
+          const EntryQuery(
+              search: 'قديم',
+              from: '2026-05-01',
+              to: '2026-05-31',
+              contactId: 'c1'),
+          page: 2);
       final q = api.calls.single;
       expect(q['page'], 2);
       expect(q['sort'], '-businessDate');
@@ -125,7 +178,8 @@ void main() {
     });
 
     test('a server error comes back as its code', () async {
-      api.error = ServerException(const ErrorModel(code: 'RATE_LIMITED', status: 429));
+      api.error =
+          ServerException(const ErrorModel(code: 'RATE_LIMITED', status: 429));
       final r = await repo.fetchOnline(const EntryQuery(from: '2026-05-01'));
       expect(r.fold((f) => f.code, (_) => ''), 'RATE_LIMITED');
     });
@@ -135,14 +189,17 @@ void main() {
       setUp(() {
         cubit = EntriesListCubit(
           watchEntriesUseCase: WatchEntriesUseCase(repository: repo),
-          getLocalWindowDaysUseCase: GetLocalWindowDaysUseCase(repository: repo),
-          fetchOnlineEntriesUseCase: FetchOnlineEntriesUseCase(repository: repo),
+          getLocalWindowDaysUseCase:
+              GetLocalWindowDaysUseCase(repository: repo),
+          fetchOnlineEntriesUseCase:
+              FetchOnlineEntriesUseCase(repository: repo),
           clock: () => today,
         );
       });
       tearDown(() => cubit.close());
 
-      Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 50));
+      Future<void> settle() =>
+          Future<void>.delayed(const Duration(milliseconds: 50));
 
       test('a range inside the window never touches the server', () async {
         await settle();
@@ -152,7 +209,8 @@ void main() {
         expect(api.calls, isEmpty);
       });
 
-      test('a range that starts before the window is read online and not kept', () async {
+      test('a range that starts before the window is read online and not kept',
+          () async {
         await settle();
         api.data = [serverTx('o1', '2026-05-01'), serverTx('o2', '2026-05-02')];
         api.total = 2;
@@ -164,7 +222,9 @@ void main() {
         expect(await db.select(db.transactions).get(), isEmpty);
       });
 
-      test('offline and out of the window: it says so, with an empty list, never a partial one', () async {
+      test(
+          'offline and out of the window: it says so, with an empty list, never a partial one',
+          () async {
         await settle();
         network.connected = false;
         cubit.setRange('2026-05-01', '2026-05-31');
@@ -182,7 +242,9 @@ void main() {
         expect(cubit.state.entries, hasLength(1));
       });
 
-      test('the next online page is added, and clearing the range goes back to the phone', () async {
+      test(
+          'the next online page is added, and clearing the range goes back to the phone',
+          () async {
         await settle();
         api.data = [serverTx('o1', '2026-05-01')];
         api.total = 2;
@@ -213,31 +275,45 @@ void main() {
       state = SyncStateStore(db);
       clock = DateTime(2026, 10, 3, 12);
       pruner = Pruner(db, state, clock: () => clock);
-      await state.write(SyncStateStore.localWindowDaysKey, '90'); // the first day on the phone is 2026-07-05
+      await state.write(SyncStateStore.localWindowDaysKey,
+          '90'); // the first day on the phone is 2026-07-05
     });
     tearDown(() => db.close());
 
-    Future<List<String>> left() async => [for (final t in await db.select(db.transactions).get()) t.id]..sort();
+    Future<List<String>> left() async =>
+        [for (final t in await db.select(db.transactions).get()) t.id]..sort();
 
-    test('removes old, settled, synced entries and keeps everything else', () async {
+    test('removes old, settled, synced entries and keeps everything else',
+        () async {
       await ChangesApplier(db).apply({
         'transactions': [
           localTx('old-confirmed', '2026-06-01'),
           localTx('old-void', '2026-06-01', status: 'void'),
           localTx('old-debt', '2026-06-01', status: 'debt'), // unsettled
-          localTx('old-unverified', '2026-06-01', status: 'unverified'), // unsettled
-          localTx('old-suspected', '2026-06-01', dup: 'suspected'), // waiting for an answer
-          localTx('old-unsynced', '2026-06-01', v: 0), // the server may not have it
+          localTx('old-unverified', '2026-06-01',
+              status: 'unverified'), // unsettled
+          localTx('old-suspected', '2026-06-01',
+              dup: 'suspected'), // waiting for an answer
+          localTx('old-unsynced', '2026-06-01',
+              v: 0), // the server may not have it
           localTx('edge', '2026-07-05'), // the first day of the window stays
           localTx('recent', '2026-10-01'),
         ],
       });
       final removed = await pruner.prune();
       expect(removed, 2);
-      expect(await left(), ['edge', 'old-debt', 'old-suspected', 'old-unsynced', 'old-unverified', 'recent']);
+      expect(await left(), [
+        'edge',
+        'old-debt',
+        'old-suspected',
+        'old-unsynced',
+        'old-unverified',
+        'recent'
+      ]);
     });
 
-    test('never removes what is in the send queue, whatever its state', () async {
+    test('never removes what is in the send queue, whatever its state',
+        () async {
       await ChangesApplier(db).apply({
         'transactions': [
           localTx('queued-tx', '2026-06-01'),
@@ -248,25 +324,63 @@ void main() {
         ],
       });
       final outbox = OutboxStore(db);
-      await outbox.record(kind: 'transaction', payload: {'id': 'queued-tx'}, applyLocal: () async {});
-      await outbox.record(kind: 'transaction.edit', payload: {'eventId': 'e1', 'transactionId': 'edited', 'changes': {}}, applyLocal: () async {});
+      await outbox.record(
+          kind: 'transaction',
+          payload: {'id': 'queued-tx'},
+          applyLocal: () async {});
+      await outbox.record(
+          kind: 'transaction.edit',
+          payload: {'eventId': 'e1', 'transactionId': 'edited', 'changes': {}},
+          applyLocal: () async {});
       await outbox.record(
         kind: 'capture.commit',
-        payload: {'captureId': 'p', 'rows': [{'rowIndex': 0, 'transactionId': 'committed', 'final': {}}]},
+        payload: {
+          'captureId': 'p',
+          'rows': [
+            {'rowIndex': 0, 'transactionId': 'committed', 'final': {}}
+          ]
+        },
         applyLocal: () async {},
       );
-      await outbox.record(kind: 'transaction.status', payload: {'eventId': 'e2', 'transactionId': 'refused', 'status': 'void'}, applyLocal: () async {});
-      await outbox.markRejected((await outbox.pending()).last.id, reason: 'invalid_status');
+      await outbox.record(
+          kind: 'transaction.status',
+          payload: {
+            'eventId': 'e2',
+            'transactionId': 'refused',
+            'status': 'void'
+          },
+          applyLocal: () async {});
+      await outbox.markRejected((await outbox.pending()).last.id,
+          reason: 'invalid_status');
 
       await pruner.prune();
       expect(await left(), ['committed', 'edited', 'queued-tx', 'refused']);
     });
 
-    test('keeps the entries of a page that is still being read or reviewed', () async {
+    test('keeps the entries of a page that is still being read or reviewed',
+        () async {
       await ChangesApplier(db).apply({
         'captures': [
-          {'id': 'p-ready', 'deleted': false, 'syncVersion': 1, 'businessDate': '2026-06-01', 'takenAt': '2026-06-01T08:00:00Z', 'status': 'ready', 'hasResult': true, 'imageDeleted': false},
-          {'id': 'p-done', 'deleted': false, 'syncVersion': 1, 'businessDate': '2026-06-01', 'takenAt': '2026-06-01T08:00:00Z', 'status': 'committed', 'hasResult': true, 'imageDeleted': false},
+          {
+            'id': 'p-ready',
+            'deleted': false,
+            'syncVersion': 1,
+            'businessDate': '2026-06-01',
+            'takenAt': '2026-06-01T08:00:00Z',
+            'status': 'ready',
+            'hasResult': true,
+            'imageDeleted': false
+          },
+          {
+            'id': 'p-done',
+            'deleted': false,
+            'syncVersion': 1,
+            'businessDate': '2026-06-01',
+            'takenAt': '2026-06-01T08:00:00Z',
+            'status': 'committed',
+            'hasResult': true,
+            'imageDeleted': false
+          },
         ],
         'transactions': [
           localTx('of-ready', '2026-06-01', captureId: 'p-ready'),
@@ -277,13 +391,30 @@ void main() {
       expect(await left(), ['of-ready']);
     });
 
-    test('customers, their balances and the ledger are never touched', () async {
+    test('customers, their balances and the ledger are never touched',
+        () async {
       await ChangesApplier(db).apply({
         'contacts': [
-          {'id': 'c1', 'deleted': false, 'syncVersion': 1, 'name': 'x', 'phone': null, 'notes': null, 'balances': {'ILS': 500}, 'lastEntryAt': '2026-01-01T00:00:00Z'},
+          {
+            'id': 'c1',
+            'deleted': false,
+            'syncVersion': 1,
+            'name': 'x',
+            'phone': null,
+            'notes': null,
+            'balances': {'ILS': 500},
+            'lastEntryAt': '2026-01-01T00:00:00Z'
+          },
         ],
         'ledgers': [
-          {'id': 'l1', 'deleted': false, 'syncVersion': 1, 'type': 'debts', 'showTime': false, 'configured': true},
+          {
+            'id': 'l1',
+            'deleted': false,
+            'syncVersion': 1,
+            'type': 'debts',
+            'showTime': false,
+            'configured': true
+          },
         ],
         'transactions': [localTx('old', '2026-01-01')],
       });
@@ -294,10 +425,14 @@ void main() {
     });
 
     test('runs at most once a day', () async {
-      await ChangesApplier(db).apply({'transactions': [localTx('old1', '2026-06-01')]});
+      await ChangesApplier(db).apply({
+        'transactions': [localTx('old1', '2026-06-01')]
+      });
       expect(await pruner.pruneIfDue(), 1);
 
-      await ChangesApplier(db).apply({'transactions': [localTx('old2', '2026-06-01')]});
+      await ChangesApplier(db).apply({
+        'transactions': [localTx('old2', '2026-06-01')]
+      });
       clock = clock.add(const Duration(hours: 5));
       expect(await pruner.pruneIfDue(), 0); // too soon
       expect(await left(), ['old2']);
@@ -307,8 +442,11 @@ void main() {
     });
 
     test('a smaller window from the server prunes more', () async {
-      await state.write(SyncStateStore.localWindowDaysKey, '30'); // first day 2026-09-03
-      await ChangesApplier(db).apply({'transactions': [localTx('a', '2026-09-02'), localTx('b', '2026-09-03')]});
+      await state.write(
+          SyncStateStore.localWindowDaysKey, '30'); // first day 2026-09-03
+      await ChangesApplier(db).apply({
+        'transactions': [localTx('a', '2026-09-02'), localTx('b', '2026-09-03')]
+      });
       await pruner.prune();
       expect(await left(), ['b']);
     });

@@ -235,5 +235,22 @@
   "ledgerRetry": "أعد المحاولة",
   "ledgerFromServer": "من الإنترنت، ولا تُحفظ على هاتفك",
   "customerOlder": "عرض القيود الأقدم",
-  "customerOlderTitle": "قيود أقدم (من الإنترنت)"
+  "customerOlderTitle": "قيود أقدم (من الإنترنت)",
+
+  "settingsBusiness": "النشاط التجاري",
+  "settingsLedgerType": "نوع الدفتر",
+  "settingsLedgerPayments": "حوالات ومدفوعات",
+  "settingsLedgerDebts": "ديون",
+  "settingsLedgerNotSet": "لم يُعدّ بعد",
+  "settingsCurrency": "العملة",
+  "settingsLocalDays": "المحفوظ على هاتفك",
+  "settingsLocalDaysValue": "آخر {days} يوماً",
+  "@settingsLocalDaysValue": {
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "settingsAppVersion": "إصدار التطبيق",
+
+  "syncSuspended": "تم إيقاف هذا النشاط التجاري. تواصل مع الدعم.",
+  "syncUpgrade": "يلزم تحديث التطبيق لمتابعة المزامنة.",
+  "errSubscriptionInactive": "اشتراكك غير فعّال. تستطيع قراءة بياناتك وتسجيل القيود، وتُرسل بعد التجديد."
 }

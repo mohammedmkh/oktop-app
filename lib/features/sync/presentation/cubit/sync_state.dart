@@ -1,4 +1,12 @@
-enum SyncPhase { idle, syncing, offline, failed, revoked }
+enum SyncPhase {
+  idle,
+  syncing,
+  offline,
+  failed,
+  revoked,
+  suspended,
+  upgradeRequired
+}
 
 /// What the vendor is told about the sync: green when everything is up to date and sent, orange otherwise.
 class SyncState {

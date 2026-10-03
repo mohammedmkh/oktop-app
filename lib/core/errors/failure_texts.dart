@@ -14,6 +14,7 @@ extension FailureTexts on AppLocalizations {
         'RATE_LIMITED' => errRateLimited,
         'TENANT_SELECTION_REQUIRED' => errTenantSelection,
         'UNSENT_DATA' => errUnsentData,
+        'SUBSCRIPTION_INACTIVE' => errSubscriptionInactive,
         'CLIENT_UPGRADE_REQUIRED' => errUpgradeRequired,
         _ => errGeneric,
       };
