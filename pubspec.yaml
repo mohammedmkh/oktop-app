@@ -1,0 +1,54 @@
+name: oktop_app
+description: Oktop mobile app.
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.1.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  firebase_core: ^3.6.0
+  firebase_auth: ^5.3.1
+  cloud_firestore: ^5.4.0
+  flutter_bloc: ^8.1.6
+  get_it: ^8.0.2
+  go_router: ^14.3.0
+  shared_preferences: ^2.3.2
+  cached_network_image: ^3.4.1
+  flutter_svg: ^2.0.14
+  fluttertoast: ^8.2.8
+  shimmer: ^3.0.0
+  smooth_page_indicator: ^1.2.0
+  persistent_bottom_nav_bar: ^6.2.1
+  dio: ^5.11.1
+  dartz: ^0.10.1
+  connectivity_plus: ^7.3.1
+  cunning_document_scanner: ^3.0.3
+  google_mlkit_image_labeling: ^0.16.1
+  flutter_image_compress: ^2.5.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+
+  fonts:
+    - family: Pacifico
+      fonts:
+        - asset: assets/fonts/Pacifico-Regular.ttf
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+    - family: Saira
+      fonts:
+        - asset: assets/fonts/Saira_Condensed-Regular.ttf

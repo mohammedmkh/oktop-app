@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "321467548609",
+    "project_id": "dalel-50474",
+    "storage_bucket": "dalel-50474.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:321467548609:android:7a767b5263743487572540",
+        "android_client_info": {
+          "package_name": "com.example.dalel"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCGVRwsPZ_2Zydjdoz_yxKrmFkGCm3Dc6I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
