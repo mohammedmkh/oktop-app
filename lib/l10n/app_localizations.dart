@@ -213,6 +213,258 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذّر تصوير الصفحة. حاول مرة أخرى.'**
   String get failureGeneric;
+
+  /// No description provided for @errNetwork.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال بالإنترنت. تأكد من الشبكة وحاول مرة أخرى.'**
+  String get errNetwork;
+
+  /// No description provided for @errTimeout.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاتصال بطيء وانتهت المهلة. حاول مرة أخرى.'**
+  String get errTimeout;
+
+  /// No description provided for @errInvalidCredentials.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني أو كلمة السر غير صحيحة.'**
+  String get errInvalidCredentials;
+
+  /// No description provided for @errTenantSuspended.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إيقاف هذا النشاط التجاري. تواصل مع الدعم.'**
+  String get errTenantSuspended;
+
+  /// No description provided for @errDeviceLimit.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت إلى الحد الأقصى من الأجهزة في اشتراكك.'**
+  String get errDeviceLimit;
+
+  /// No description provided for @errDeviceRevoked.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إزالة هذا الهاتف من حسابك. سجّل الدخول من جديد.'**
+  String get errDeviceRevoked;
+
+  /// No description provided for @errRateLimited.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.'**
+  String get errRateLimited;
+
+  /// No description provided for @errTenantSelection.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك مرتبط بأكثر من نشاط تجاري، وهذا غير مدعوم في التطبيق بعد.'**
+  String get errTenantSelection;
+
+  /// No description provided for @errUnsentData.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك بيانات لم تُرسل بعد. اتصل بالإنترنت وانتظر المزامنة ثم سجّل الخروج.'**
+  String get errUnsentData;
+
+  /// No description provided for @errUpgradeRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'يلزم تحديث التطبيق للمتابعة.'**
+  String get errUpgradeRequired;
+
+  /// No description provided for @errGeneric.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ غير متوقع. حاول مرة أخرى.'**
+  String get errGeneric;
+
+  /// No description provided for @loginTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول'**
+  String get loginTitle;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادخل بحساب نشاطك التجاري'**
+  String get loginSubtitle;
+
+  /// No description provided for @loginEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get loginEmail;
+
+  /// No description provided for @loginPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر'**
+  String get loginPassword;
+
+  /// No description provided for @loginButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخول'**
+  String get loginButton;
+
+  /// No description provided for @loginFieldRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الحقل مطلوب'**
+  String get loginFieldRequired;
+
+  /// No description provided for @loginNeedsInternet.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدخول يحتاج إنترنت أول مرة، وبعدها يعمل التطبيق بدونه.'**
+  String get loginNeedsInternet;
+
+  /// No description provided for @navHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرئيسية'**
+  String get navHome;
+
+  /// No description provided for @navRecords.
+  ///
+  /// In ar, this message translates to:
+  /// **'السجل'**
+  String get navRecords;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get navSettings;
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In ar, this message translates to:
+  /// **'قريباً'**
+  String get comingSoon;
+
+  /// No description provided for @syncUpToDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'محدّث'**
+  String get syncUpToDate;
+
+  /// No description provided for @syncSyncing.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري المزامنة...'**
+  String get syncSyncing;
+
+  /// No description provided for @syncOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال'**
+  String get syncOffline;
+
+  /// No description provided for @syncPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} بانتظار الرفع'**
+  String syncPending(int count);
+
+  /// No description provided for @syncFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت المزامنة'**
+  String get syncFailed;
+
+  /// No description provided for @syncRevoked.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إزالة هذا الهاتف. بياناتك محفوظة للقراءة فقط.'**
+  String get syncRevoked;
+
+  /// No description provided for @syncLastAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر مزامنة {time}'**
+  String syncLastAt(String time);
+
+  /// No description provided for @syncNever.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تتم المزامنة بعد'**
+  String get syncNever;
+
+  /// No description provided for @homeToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get homeToday;
+
+  /// No description provided for @homeTodayCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} حوالة'**
+  String homeTodayCount(int count);
+
+  /// No description provided for @homeUnconfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مؤكدة'**
+  String get homeUnconfirmed;
+
+  /// No description provided for @homeDebts.
+  ///
+  /// In ar, this message translates to:
+  /// **'الديون'**
+  String get homeDebts;
+
+  /// No description provided for @homeAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get homeAdd;
+
+  /// No description provided for @homeCapture.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصوير'**
+  String get homeCapture;
+
+  /// No description provided for @homeSampleNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرقام تجريبية، سنربطها بسجلّك قريباً.'**
+  String get homeSampleNote;
+
+  /// No description provided for @settingsAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب'**
+  String get settingsAccount;
+
+  /// No description provided for @settingsLogout.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج'**
+  String get settingsLogout;
+
+  /// No description provided for @settingsLogoutTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج؟'**
+  String get settingsLogoutTitle;
+
+  /// No description provided for @settingsLogoutBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُمسح بيانات هذا الهاتف وتحتاج إنترنت للدخول مرة أخرى.'**
+  String get settingsLogoutBody;
+
+  /// No description provided for @cancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get cancel;
 }
 
 class _AppLocalizationsDelegate

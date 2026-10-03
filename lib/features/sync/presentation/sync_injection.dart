@@ -1,0 +1,41 @@
+import 'package:oktop_app/core/database/local/app_database.dart';
+import 'package:oktop_app/core/services/service_locator.dart';
+import 'package:oktop_app/features/sync/data/datasources/changes_applier.dart';
+import 'package:oktop_app/features/sync/data/datasources/sync_remote_data_source.dart';
+import 'package:oktop_app/features/sync/data/datasources/sync_state_store.dart';
+import 'package:oktop_app/features/sync/data/repositories/sync_repository_impl.dart';
+import 'package:oktop_app/features/sync/domain/repositories/sync_repository.dart';
+import 'package:oktop_app/features/sync/domain/usecases/sync_info_usecase.dart';
+import 'package:oktop_app/features/sync/domain/usecases/sync_now_usecase.dart';
+import 'package:oktop_app/features/sync/presentation/cubit/sync_cubit.dart';
+
+void initSyncDependencies() {
+  // 1. Data Sources
+  getIt.registerLazySingleton(() => SyncRemoteDataSource(getIt()));
+  getIt.registerLazySingleton(() => ChangesApplier(getIt<AppDatabase>()));
+  getIt.registerLazySingleton(() => SyncStateStore(getIt<AppDatabase>()));
+
+  // 2. Repository
+  getIt.registerLazySingleton<SyncRepository>(
+    () => SyncRepositoryImpl(
+      networkInfo: getIt(),
+      remote: getIt(),
+      applier: getIt(),
+      state: getIt(),
+      db: getIt(),
+    ),
+  );
+
+  // 3. Use Cases
+  getIt.registerLazySingleton(() => SyncNowUseCase(repository: getIt()));
+  getIt.registerLazySingleton(() => SyncInfoUseCase(repository: getIt()));
+
+  // 4. Cubit: one for the whole app, the status is the same on every screen
+  getIt.registerLazySingleton<SyncCubit>(
+    () => SyncCubit(
+      syncNowUseCase: getIt(),
+      syncInfoUseCase: getIt(),
+      connectivity: getIt(),
+    ),
+  );
+}

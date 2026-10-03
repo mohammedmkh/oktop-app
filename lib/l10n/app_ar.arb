@@ -23,5 +23,62 @@
 
   "failurePermissionDenied": "نحتاج إذن الكاميرا لتصوير الصفحة. فعّله من إعدادات الهاتف.",
   "failureImageTooLarge": "تعذّر تصغير الصورة. جرّب صفحة أخرى.",
-  "failureGeneric": "تعذّر تصوير الصفحة. حاول مرة أخرى."
+  "failureGeneric": "تعذّر تصوير الصفحة. حاول مرة أخرى.",
+
+  "errNetwork": "لا يوجد اتصال بالإنترنت. تأكد من الشبكة وحاول مرة أخرى.",
+  "errTimeout": "الاتصال بطيء وانتهت المهلة. حاول مرة أخرى.",
+  "errInvalidCredentials": "البريد الإلكتروني أو كلمة السر غير صحيحة.",
+  "errTenantSuspended": "تم إيقاف هذا النشاط التجاري. تواصل مع الدعم.",
+  "errDeviceLimit": "وصلت إلى الحد الأقصى من الأجهزة في اشتراكك.",
+  "errDeviceRevoked": "تم إزالة هذا الهاتف من حسابك. سجّل الدخول من جديد.",
+  "errRateLimited": "محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.",
+  "errTenantSelection": "حسابك مرتبط بأكثر من نشاط تجاري، وهذا غير مدعوم في التطبيق بعد.",
+  "errUnsentData": "لديك بيانات لم تُرسل بعد. اتصل بالإنترنت وانتظر المزامنة ثم سجّل الخروج.",
+  "errUpgradeRequired": "يلزم تحديث التطبيق للمتابعة.",
+  "errGeneric": "حدث خطأ غير متوقع. حاول مرة أخرى.",
+
+  "loginTitle": "تسجيل الدخول",
+  "loginSubtitle": "ادخل بحساب نشاطك التجاري",
+  "loginEmail": "البريد الإلكتروني",
+  "loginPassword": "كلمة السر",
+  "loginButton": "دخول",
+  "loginFieldRequired": "هذا الحقل مطلوب",
+  "loginNeedsInternet": "الدخول يحتاج إنترنت أول مرة، وبعدها يعمل التطبيق بدونه.",
+
+  "navHome": "الرئيسية",
+  "navRecords": "السجل",
+  "navSettings": "الإعدادات",
+  "comingSoon": "قريباً",
+
+  "syncUpToDate": "محدّث",
+  "syncSyncing": "جاري المزامنة...",
+  "syncOffline": "لا يوجد اتصال",
+  "syncPending": "{count} بانتظار الرفع",
+  "@syncPending": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "syncFailed": "تعذّرت المزامنة",
+  "syncRevoked": "تم إزالة هذا الهاتف. بياناتك محفوظة للقراءة فقط.",
+  "syncLastAt": "آخر مزامنة {time}",
+  "@syncLastAt": {
+    "placeholders": { "time": { "type": "String" } }
+  },
+  "syncNever": "لم تتم المزامنة بعد",
+
+  "homeToday": "اليوم",
+  "homeTodayCount": "{count} حوالة",
+  "@homeTodayCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "homeUnconfirmed": "غير مؤكدة",
+  "homeDebts": "الديون",
+  "homeAdd": "إضافة",
+  "homeCapture": "تصوير",
+  "homeSampleNote": "أرقام تجريبية، سنربطها بسجلّك قريباً.",
+
+  "settingsAccount": "الحساب",
+  "settingsLogout": "تسجيل الخروج",
+  "settingsLogoutTitle": "تسجيل الخروج؟",
+  "settingsLogoutBody": "ستُمسح بيانات هذا الهاتف وتحتاج إنترنت للدخول مرة أخرى.",
+  "cancel": "إلغاء"
 }

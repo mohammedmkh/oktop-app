@@ -8,9 +8,13 @@ import 'package:oktop_app/core/database/api/auth_interceptor.dart';
 import 'package:oktop_app/core/database/api/dio_consumer.dart';
 import 'package:oktop_app/core/database/api/token_store.dart';
 import 'package:oktop_app/core/database/cache/cache_helper.dart';
+import 'package:oktop_app/core/database/local/app_database.dart';
 import 'package:oktop_app/core/services/device_id_provider.dart';
 import 'package:oktop_app/core/services/session_events.dart';
+import 'package:oktop_app/features/auth/presentation/auth_injection.dart';
 import 'package:oktop_app/features/capture/presentation/capture_injection.dart';
+import 'package:oktop_app/features/home/presentation/home_injection.dart';
+import 'package:oktop_app/features/sync/presentation/sync_injection.dart';
 
 final getIt = GetIt.instance;
 
@@ -26,6 +30,7 @@ void setupServiceLocator() {
       .registerLazySingleton<DeviceIdProvider>(() => DeviceIdProvider(getIt()));
   getIt.registerLazySingleton<TokenStore>(() => SecureTokenStore());
   getIt.registerLazySingleton<SessionEvents>(() => SessionEvents());
+  getIt.registerLazySingleton<AppDatabase>(() => AppDatabase.onDevice());
 
   // 2. HTTP: one Dio with the session interceptor, one plain Dio for the interceptor itself
   getIt.registerLazySingleton<Dio>(
@@ -43,5 +48,8 @@ void setupServiceLocator() {
   getIt.registerLazySingleton<ApiConsumer>(() => DioConsumer(dio: getIt()));
 
   // 3. Features Injections: add each new feature's function here
+  initSyncDependencies();
+  initAuthDependencies();
+  initHomeDependencies();
   initCaptureDependencies();
 }

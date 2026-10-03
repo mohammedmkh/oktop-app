@@ -5,6 +5,9 @@ import 'package:dio/dio.dart';
 /// The default reaches a backend on the computer from the Android *emulator*; a real phone needs the computer's
 /// address on the same Wi-Fi.
 abstract class ApiConfig {
+  /// Sent at login with the device (`device.appVersion`); keep in step with `version:` in pubspec.yaml.
+  static const String appVersion = '1.0.0';
+
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: 'http://10.0.2.2:3000/',

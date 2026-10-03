@@ -1,25 +1,128 @@
+import 'dart:async';
+
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/core/utils/app_theme.dart';
+import 'package:oktop_app/features/home/data/datasources/mock_dashboard_data_source.dart';
+import 'package:oktop_app/features/home/data/repositories/dashboard_repository_impl.dart';
+import 'package:oktop_app/features/home/domain/usecases/get_dashboard_usecase.dart';
+import 'package:oktop_app/features/home/presentation/cubit/dashboard_cubit.dart';
 import 'package:oktop_app/features/home/presentation/views/home_view.dart';
+import 'package:oktop_app/features/sync/domain/repositories/sync_repository.dart';
+import 'package:oktop_app/features/sync/domain/usecases/sync_info_usecase.dart';
+import 'package:oktop_app/features/sync/domain/usecases/sync_now_usecase.dart';
+import 'package:oktop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
 
-Widget app() => MaterialApp(
+class FakeSyncRepository extends SyncRepository {
+  Either<Failure, void> result = const Right(null);
+  int pending = 0;
+  DateTime? last = DateTime(2026, 10, 3);
+
+  @override
+  Future<Either<Failure, void>> sync() async => result;
+  @override
+  Future<int> pendingCount() async => pending;
+  @override
+  Future<DateTime?> lastSyncAt() async => last;
+}
+
+class FakeConnectivity extends Fake implements Connectivity {
+  final changes = StreamController<List<ConnectivityResult>>.broadcast();
+  @override
+  Stream<List<ConnectivityResult>> get onConnectivityChanged => changes.stream;
+}
+
+SyncCubit syncCubit(FakeSyncRepository repo, [FakeConnectivity? connectivity]) =>
+    SyncCubit(
+      syncNowUseCase: SyncNowUseCase(repository: repo),
+      syncInfoUseCase: SyncInfoUseCase(repository: repo),
+      connectivity: connectivity ?? FakeConnectivity(),
+    );
+
+Widget app(SyncCubit sync) => MaterialApp(
       theme: AppTheme.light(),
       locale: const Locale('ar'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const HomeView(),
+      home: MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: sync),
+          BlocProvider(
+            create: (_) => DashboardCubit(
+              getDashboardUseCase: GetDashboardUseCase(
+                repository: DashboardRepositoryImpl(source: MockDashboardDataSource()),
+              ),
+            )..load(),
+          ),
+        ],
+        child: const HomeView(),
+      ),
     );
 
 void main() {
-  testWidgets('the shell speaks Arabic, right to left', (tester) async {
-    await tester.pumpWidget(app());
+  testWidgets('home speaks Arabic, right to left, and shows the sync status', (tester) async {
+    final repo = FakeSyncRepository();
+    final sync = syncCubit(repo);
+    await sync.sync();
+    await tester.pumpWidget(app(sync));
     await tester.pumpAndSettle();
-    expect(find.text('تصوير صفحة'), findsOneWidget);
+    expect(find.text('تصوير'), findsOneWidget);
+    expect(find.text('محدّث'), findsOneWidget);
     final direction = Directionality.of(tester.element(find.byType(Scaffold)));
     expect(direction, TextDirection.rtl);
+  });
+
+  testWidgets('facts waiting to be sent show the orange status', (tester) async {
+    final repo = FakeSyncRepository()..pending = 3;
+    final sync = syncCubit(repo);
+    await sync.sync();
+    await tester.pumpWidget(app(sync));
+    await tester.pumpAndSettle();
+    expect(find.text('3 بانتظار الرفع'), findsOneWidget);
+  });
+
+  test('sync status: green, offline, failed, revoked (and a revoked phone stops syncing)', () async {
+    final repo = FakeSyncRepository();
+    final sync = syncCubit(repo);
+    await sync.sync();
+    expect(sync.state.isGreen, isTrue);
+
+    repo.result = Left(Failure(code: 'NETWORK_ERROR'));
+    await sync.sync();
+    expect(sync.state.phase.name, 'offline');
+    expect(sync.state.isGreen, isFalse);
+
+    repo.result = Left(Failure(code: 'INTERNAL'));
+    await sync.sync();
+    expect(sync.state.phase.name, 'failed');
+
+    repo.result = Left(Failure(code: 'DEVICE_REVOKED'));
+    await sync.sync();
+    expect(sync.state.phase.name, 'revoked');
+
+    repo.result = const Right(null);
+    await sync.sync();
+    expect(sync.state.phase.name, 'revoked'); // no sync is tried any more
+  });
+
+  test('the connection coming back syncs again', () async {
+    final repo = FakeSyncRepository()..result = Left(Failure(code: 'NETWORK_ERROR'));
+    final connectivity = FakeConnectivity();
+    final sync = syncCubit(repo, connectivity);
+    await sync.start();
+    expect(sync.state.phase.name, 'offline');
+
+    repo.result = const Right(null);
+    connectivity.changes.add([ConnectivityResult.wifi]);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(sync.state.isGreen, isTrue);
+    sync.stop();
   });
 
   test('the whole color scheme follows one seed color', () {

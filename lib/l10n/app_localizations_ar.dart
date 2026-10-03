@@ -69,4 +69,144 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get failureGeneric => 'تعذّر تصوير الصفحة. حاول مرة أخرى.';
+
+  @override
+  String get errNetwork =>
+      'لا يوجد اتصال بالإنترنت. تأكد من الشبكة وحاول مرة أخرى.';
+
+  @override
+  String get errTimeout => 'الاتصال بطيء وانتهت المهلة. حاول مرة أخرى.';
+
+  @override
+  String get errInvalidCredentials =>
+      'البريد الإلكتروني أو كلمة السر غير صحيحة.';
+
+  @override
+  String get errTenantSuspended =>
+      'تم إيقاف هذا النشاط التجاري. تواصل مع الدعم.';
+
+  @override
+  String get errDeviceLimit => 'وصلت إلى الحد الأقصى من الأجهزة في اشتراكك.';
+
+  @override
+  String get errDeviceRevoked =>
+      'تم إزالة هذا الهاتف من حسابك. سجّل الدخول من جديد.';
+
+  @override
+  String get errRateLimited => 'محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.';
+
+  @override
+  String get errTenantSelection =>
+      'حسابك مرتبط بأكثر من نشاط تجاري، وهذا غير مدعوم في التطبيق بعد.';
+
+  @override
+  String get errUnsentData =>
+      'لديك بيانات لم تُرسل بعد. اتصل بالإنترنت وانتظر المزامنة ثم سجّل الخروج.';
+
+  @override
+  String get errUpgradeRequired => 'يلزم تحديث التطبيق للمتابعة.';
+
+  @override
+  String get errGeneric => 'حدث خطأ غير متوقع. حاول مرة أخرى.';
+
+  @override
+  String get loginTitle => 'تسجيل الدخول';
+
+  @override
+  String get loginSubtitle => 'ادخل بحساب نشاطك التجاري';
+
+  @override
+  String get loginEmail => 'البريد الإلكتروني';
+
+  @override
+  String get loginPassword => 'كلمة السر';
+
+  @override
+  String get loginButton => 'دخول';
+
+  @override
+  String get loginFieldRequired => 'هذا الحقل مطلوب';
+
+  @override
+  String get loginNeedsInternet =>
+      'الدخول يحتاج إنترنت أول مرة، وبعدها يعمل التطبيق بدونه.';
+
+  @override
+  String get navHome => 'الرئيسية';
+
+  @override
+  String get navRecords => 'السجل';
+
+  @override
+  String get navSettings => 'الإعدادات';
+
+  @override
+  String get comingSoon => 'قريباً';
+
+  @override
+  String get syncUpToDate => 'محدّث';
+
+  @override
+  String get syncSyncing => 'جاري المزامنة...';
+
+  @override
+  String get syncOffline => 'لا يوجد اتصال';
+
+  @override
+  String syncPending(int count) {
+    return '$count بانتظار الرفع';
+  }
+
+  @override
+  String get syncFailed => 'تعذّرت المزامنة';
+
+  @override
+  String get syncRevoked => 'تم إزالة هذا الهاتف. بياناتك محفوظة للقراءة فقط.';
+
+  @override
+  String syncLastAt(String time) {
+    return 'آخر مزامنة $time';
+  }
+
+  @override
+  String get syncNever => 'لم تتم المزامنة بعد';
+
+  @override
+  String get homeToday => 'اليوم';
+
+  @override
+  String homeTodayCount(int count) {
+    return '$count حوالة';
+  }
+
+  @override
+  String get homeUnconfirmed => 'غير مؤكدة';
+
+  @override
+  String get homeDebts => 'الديون';
+
+  @override
+  String get homeAdd => 'إضافة';
+
+  @override
+  String get homeCapture => 'تصوير';
+
+  @override
+  String get homeSampleNote => 'أرقام تجريبية، سنربطها بسجلّك قريباً.';
+
+  @override
+  String get settingsAccount => 'الحساب';
+
+  @override
+  String get settingsLogout => 'تسجيل الخروج';
+
+  @override
+  String get settingsLogoutTitle => 'تسجيل الخروج؟';
+
+  @override
+  String get settingsLogoutBody =>
+      'ستُمسح بيانات هذا الهاتف وتحتاج إنترنت للدخول مرة أخرى.';
+
+  @override
+  String get cancel => 'إلغاء';
 }
