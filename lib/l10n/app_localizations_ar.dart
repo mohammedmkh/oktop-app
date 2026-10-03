@@ -267,4 +267,180 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get errLedgerInvalid =>
       'الأعمدة غير صالحة. راجع الأسماء وحاول مرة أخرى.';
+
+  @override
+  String get captureDate => 'تاريخ الصفحة';
+
+  @override
+  String get captureDateToday => 'اليوم';
+
+  @override
+  String get captureUpload => 'إرسال الصفحة للقراءة';
+
+  @override
+  String get captureUploading => 'جاري إرسال الصفحة...';
+
+  @override
+  String get captureUploaded => 'أُرسلت الصفحة وسنقرأها الآن';
+
+  @override
+  String get captureUploadRetry => 'أعد المحاولة';
+
+  @override
+  String get errCaptureLimit =>
+      'وصلت إلى حد الصفحات لهذا الشهر. الإدخال اليدوي يعمل كالمعتاد.';
+
+  @override
+  String get errCaptureNotInPlan => 'قراءة الصفحات غير متاحة في اشتراكك.';
+
+  @override
+  String get errNotReady => 'الصفحة غير جاهزة بعد.';
+
+  @override
+  String get homePages => 'صفحاتي';
+
+  @override
+  String get pagesTitle => 'صفحاتي';
+
+  @override
+  String get pagesEmpty => 'لم تصوّر أي صفحة بعد';
+
+  @override
+  String pageOf(String date) {
+    return 'صفحة $date';
+  }
+
+  @override
+  String get pageStatusQueued => 'بانتظار القراءة';
+
+  @override
+  String get pageStatusProcessing => 'جاري القراءة...';
+
+  @override
+  String get pageStatusReady => 'جاهزة للمراجعة';
+
+  @override
+  String get pageStatusFailed => 'تعذّرت القراءة';
+
+  @override
+  String get pageStatusCommitted => 'محفوظة';
+
+  @override
+  String get pageStatusUndone => 'ملغاة';
+
+  @override
+  String get pageStatusDiscarded => 'مُهملة';
+
+  @override
+  String get pageReview => 'مراجعة';
+
+  @override
+  String get pageRetry => 'إعادة القراءة';
+
+  @override
+  String get pageUndo => 'تراجع';
+
+  @override
+  String get pageUndoTitle => 'التراجع عن هذه الصفحة؟';
+
+  @override
+  String get pageUndoBody => 'ستُلغى كل القيود التي أنشأتها هذه الصفحة.';
+
+  @override
+  String get reviewTitle => 'مراجعة الصفحة';
+
+  @override
+  String get reviewLoading => 'جاري تحميل نتيجة القراءة...';
+
+  @override
+  String reviewSave(int count) {
+    return 'حفظ $count قيد';
+  }
+
+  @override
+  String get reviewNothingSelected => 'اختر قيداً واحداً على الأقل';
+
+  @override
+  String reviewRowNumber(int n) {
+    return 'سطر $n';
+  }
+
+  @override
+  String get reviewFieldName => 'الاسم';
+
+  @override
+  String get reviewFieldCustomer => 'الزبون';
+
+  @override
+  String get reviewFieldPhone => 'الجوال';
+
+  @override
+  String get reviewFieldAmount => 'المبلغ';
+
+  @override
+  String get reviewFieldChannel => 'القناة';
+
+  @override
+  String get reviewFieldNote => 'ملاحظة';
+
+  @override
+  String get reviewFieldStatus => 'الحالة';
+
+  @override
+  String get reviewFieldDate => 'التاريخ';
+
+  @override
+  String get reviewNoChannel => 'بدون قناة';
+
+  @override
+  String get reviewStatusConfirmed => 'مؤكد';
+
+  @override
+  String get reviewStatusUnverified => 'غير مؤكد';
+
+  @override
+  String get reviewStatusDebt => 'دين';
+
+  @override
+  String get reviewRowAlready => 'مسجّل سابقاً';
+
+  @override
+  String get reviewRowCrossed => 'مشطوب في الدفتر';
+
+  @override
+  String get reviewRowRestore => 'أعده';
+
+  @override
+  String get reviewWarnRepeat => 'هذه الصفحة تبدو مكررة لصفحة سبق تصويرها.';
+
+  @override
+  String reviewWarnWrongDate(String date) {
+    return 'قد تكون الصفحة ليوم $date.';
+  }
+
+  @override
+  String get reviewUseDate => 'استخدم هذا التاريخ لكل الأسطر';
+
+  @override
+  String reviewWarnWritten(String date) {
+    return 'مكتوب في الصفحة تاريخ $date.';
+  }
+
+  @override
+  String get reviewContinuation => 'هذه تكملة لصفحة سابقة.';
+
+  @override
+  String get reviewAmountInvalid => 'اكتب مبلغاً صحيحاً';
+
+  @override
+  String get reviewCustomerRequired => 'اسم الزبون مطلوب';
+
+  @override
+  String get recentTitle => 'آخر القيود';
+
+  @override
+  String get recentEmpty => 'لا توجد قيود بعد';
+
+  @override
+  String get unknownName => 'بدون اسم';
 }

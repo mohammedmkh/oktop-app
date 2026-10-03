@@ -41,8 +41,11 @@ class AuthRepositoryImpl extends AuthRepository {
         password: password,
         device: {
           'id': await deviceId.get(),
-          'name': '${Platform.isAndroid ? 'Android' : Platform.operatingSystem} phone',
-          'platform': Platform.isAndroid ? 'android' : (Platform.isIOS ? 'ios' : 'other'),
+          'name':
+              '${Platform.isAndroid ? 'Android' : Platform.operatingSystem} phone',
+          'platform': Platform.isAndroid
+              ? 'android'
+              : (Platform.isIOS ? 'ios' : 'other'),
           'appVersion': ApiConfig.appVersion,
         },
       );

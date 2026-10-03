@@ -1,3 +1,6 @@
+import 'package:oktop_app/core/errors/failure.dart';
+import 'package:oktop_app/core/errors/failure_texts.dart';
+import 'package:oktop_app/features/capture/domain/entities/capture_page.dart';
 import 'package:oktop_app/features/capture/domain/entities/page_check.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
 
@@ -16,5 +19,23 @@ extension CaptureTexts on AppLocalizations {
         'permission_denied' => failurePermissionDenied,
         'image_too_large' => failureImageTooLarge,
         _ => failureGeneric,
+      };
+
+  /// The message for a failed upload or a failed page action (a server code, or a network one).
+  String pageFailure(String code) => switch (code) {
+        'LIMIT_EXCEEDED' => errCaptureLimit,
+        'FEATURE_NOT_IN_PLAN' => errCaptureNotInPlan,
+        'capture_not_ready' => errNotReady,
+        _ => failureText(Failure(code: code)),
+      };
+
+  String pageStatus(CaptureStatus s) => switch (s) {
+        CaptureStatus.queued => pageStatusQueued,
+        CaptureStatus.processing => pageStatusProcessing,
+        CaptureStatus.ready => pageStatusReady,
+        CaptureStatus.failed => pageStatusFailed,
+        CaptureStatus.committed => pageStatusCommitted,
+        CaptureStatus.undone => pageStatusUndone,
+        CaptureStatus.discarded => pageStatusDiscarded,
       };
 }

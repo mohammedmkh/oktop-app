@@ -10,6 +10,11 @@ abstract class EndPoints {
   // ledger
   static const String ledgerSetup = 'v1/ledger/setup';
 
+  // captures (photographed notebook pages)
+  static const String captures = 'v1/captures';
+  static String capture(String id) => 'v1/captures/$id';
+  static String captureRetry(String id) => 'v1/captures/$id/retry';
+
   // mobile sync
   static const String bootstrap = 'v1/app/bootstrap';
   static const String syncPull = 'v1/app/sync/pull';

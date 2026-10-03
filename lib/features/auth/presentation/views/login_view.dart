@@ -72,8 +72,7 @@ class _LoginViewState extends State<LoginView> {
                           keyboardType: TextInputType.emailAddress,
                           textDirection: TextDirection.ltr,
                           autofillHints: const [AutofillHints.email],
-                          decoration:
-                              InputDecoration(labelText: t.loginEmail),
+                          decoration: InputDecoration(labelText: t.loginEmail),
                           validator: (v) => (v == null || v.trim().isEmpty)
                               ? t.loginFieldRequired
                               : null,
@@ -105,8 +104,8 @@ class _LoginViewState extends State<LoginView> {
                           Padding(
                             padding: const EdgeInsets.only(bottom: 16),
                             child: Text(t.failureText(state.failure),
-                                style: TextStyle(
-                                    color: theme.colorScheme.error)),
+                                style:
+                                    TextStyle(color: theme.colorScheme.error)),
                           ),
                         FilledButton(
                           onPressed: loading ? null : _submit,

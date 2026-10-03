@@ -11,7 +11,8 @@ import 'package:oktop_app/core/database/local/converters.dart';
 @DataClassName('LedgerRow')
 class Ledgers extends Table {
   TextColumn get id => text()();
-  TextColumn get type => text().nullable()(); // payments | debts | null until set up
+  TextColumn get type =>
+      text().nullable()(); // payments | debts | null until set up
   BoolColumn get showTime => boolean().withDefault(const Constant(false))();
   BoolColumn get configured => boolean().withDefault(const Constant(false))();
   IntColumn get syncVersion => integer().withDefault(const Constant(0))();
@@ -26,7 +27,8 @@ class LedgerColumns extends Table {
   TextColumn get id => text()();
   TextColumn get ledgerId => text()();
   TextColumn get key => text()(); // stable: the system key or `col_xxxxxxxx`
-  TextColumn get systemKey => text().nullable()(); // name | phone | amount | date | channel | note | null (extra)
+  TextColumn get systemKey => text()
+      .nullable()(); // name | phone | amount | date | channel | note | null (extra)
   TextColumn get label => text().map(const JsonMapConverter())(); // {ar, en?}
   BoolColumn get required => boolean()();
   BoolColumn get removable => boolean()();
@@ -62,8 +64,9 @@ class Channels extends Table {
   BoolColumn get isGlobal => boolean()();
   TextColumn get label => text().map(const JsonMapConverter())();
   TextColumn get kind => text()(); // wallet | bank | cash | other
-  TextColumn get aliases =>
-      text().map(const JsonStringListConverter()).withDefault(const Constant('[]'))();
+  TextColumn get aliases => text()
+      .map(const JsonStringListConverter())
+      .withDefault(const Constant('[]'))();
   BoolColumn get enabled => boolean()();
   IntColumn get sortOrder => integer()();
   IntColumn get syncVersion => integer().withDefault(const Constant(0))();
@@ -102,11 +105,14 @@ class Transactions extends Table {
   TextColumn get channelId => text().nullable()();
   TextColumn get status => text()(); // unverified | confirmed | debt | void
   TextColumn get note => text().nullable()();
+
   /// Values of the ledger's extra text columns, by column key.
   TextColumn get fields =>
       text().map(const JsonMapConverter()).withDefault(const Constant('{}'))();
-  TextColumn get entryKind => text().withDefault(const Constant('payment'))(); // payment | debt | repayment
-  TextColumn get source => text().withDefault(const Constant('manual'))(); // manual | capture
+  TextColumn get entryKind => text()
+      .withDefault(const Constant('payment'))(); // payment | debt | repayment
+  TextColumn get source =>
+      text().withDefault(const Constant('manual'))(); // manual | capture
   TextColumn get captureId => text().nullable()();
   IntColumn get captureRowIndex => integer().nullable()();
   TextColumn get duplicateState => text().withDefault(const Constant('none'))();
@@ -124,7 +130,8 @@ class Captures extends Table {
   TextColumn get id => text()();
   TextColumn get businessDate => text()();
   TextColumn get takenAt => text()();
-  TextColumn get status => text()(); // queued | processing | ready | failed | committed | discarded | undone
+  TextColumn get status =>
+      text()(); // queued | processing | ready | failed | committed | discarded | undone
   TextColumn get pageKind => text().nullable()();
   TextColumn get errorCode => text().nullable()();
   BoolColumn get hasResult => boolean().withDefault(const Constant(false))();
@@ -142,15 +149,19 @@ class Captures extends Table {
 @DataClassName('OutboxRow')
 class Outbox extends Table {
   IntColumn get id => integer().autoIncrement()();
-  TextColumn get kind => text()(); // transaction | transaction.edit | contact | capture.commit ...
+  TextColumn get kind =>
+      text()(); // transaction | transaction.edit | contact | capture.commit ...
   TextColumn get payload => text().map(const JsonMapConverter())();
+
   /// The id inside the payload (`id`, `eventId`, `channelId`), for matching the server's answer.
   TextColumn get itemId => text().nullable()();
   IntColumn get createdAtMs => integer()();
-  TextColumn get state => text().withDefault(const Constant('pending'))(); // pending | rejected
+  TextColumn get state =>
+      text().withDefault(const Constant('pending'))(); // pending | rejected
   IntColumn get attempts => integer().withDefault(const Constant(0))();
   TextColumn get rejectReason => text().nullable()();
-  TextColumn get rejectErrors => text().nullable()(); // the server's `errors[]` as JSON
+  TextColumn get rejectErrors =>
+      text().nullable()(); // the server's `errors[]` as JSON
 }
 
 /// Small facts about the sync itself: the cursor, the window, the last sync time, the business, the user.

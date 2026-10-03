@@ -1,0 +1,130 @@
+import 'package:oktop_app/features/capture/domain/entities/capture_result.dart';
+
+/// The cells of a row the vendor sees and can correct.
+enum ReviewField { name, phone, amount, channel, status, note }
+
+/// One line of the page while the vendor reviews it: what was read, with the vendor's corrections.
+class ReviewRow {
+  const ReviewRow({
+    required this.rowIndex,
+    required this.state,
+    required this.matchedTransactionId,
+    required this.selected,
+    required this.name,
+    required this.contactId,
+    required this.phone,
+    required this.amount,
+    required this.currency,
+    required this.channelId,
+    required this.status,
+    required this.note,
+    required this.businessDate,
+    required this.doubtful,
+  });
+
+  factory ReviewRow.fromResult(ResultRow r, {required String pageDate}) =>
+      ReviewRow(
+        rowIndex: r.rowIndex,
+        state: r.state,
+        matchedTransactionId: r.matchedTransactionId,
+        selected: r.selected,
+        name: r.name.value ?? r.name.raw ?? '',
+        contactId: r.contactId,
+        phone: r.phone.value ?? r.phone.raw ?? '',
+        amount: r.amount.value,
+        currency: r.currency,
+        channelId: r.channel.value,
+        status: r.status.value ?? 'unverified',
+        note: r.note.value ?? r.note.raw ?? '',
+        businessDate: pageDate,
+        doubtful: {
+          if (r.name.isUncertain) ReviewField.name,
+          if (r.phone.isUncertain) ReviewField.phone,
+          if (r.amount.isUncertain || r.amount.value == null)
+            ReviewField.amount,
+          if (r.channel.isUncertain) ReviewField.channel,
+          if (r.status.isUncertain) ReviewField.status,
+          if (r.note.isUncertain) ReviewField.note,
+        },
+      );
+
+  final int rowIndex;
+  final ResultRowState state;
+  final String? matchedTransactionId;
+
+  /// Will this line be saved?
+  final bool selected;
+  final String name;
+
+  /// The existing customer or contact the name was matched to.
+  final String? contactId;
+  final String phone;
+
+  /// In minor units of [currency]; `null` while no usable amount.
+  final int? amount;
+  final String currency;
+  final String? channelId;
+
+  /// `confirmed`, `debt` or `unverified`.
+  final String status;
+  final String note;
+
+  /// The day this line belongs to (`YYYY-MM-DD`): the page's, unless the vendor moves it.
+  final String businessDate;
+
+  /// Cells the reading was unsure about and the vendor has not touched yet.
+  final Set<ReviewField> doubtful;
+
+  /// The server saw this line is already in the ledger, or it is crossed out in the notebook: shown faded, off.
+  bool get isFaded =>
+      state == ResultRowState.alreadyRecorded ||
+      state == ResultRowState.crossedOut;
+
+  /// Can this line be saved? An amount is always needed; a debts ledger also needs the customer.
+  bool canSave({required bool debts}) =>
+      amount != null &&
+      amount! > 0 &&
+      currency.isNotEmpty &&
+      (!debts || name.trim().isNotEmpty);
+
+  /// A change made by the vendor: that cell is no longer in doubt.
+  ReviewRow edit({
+    bool? selected,
+    String? name,
+    String? phone,
+    int? amount,
+    bool clearAmount = false,
+    String? channelId,
+    bool clearChannel = false,
+    String? status,
+    String? note,
+    String? businessDate,
+  }) =>
+      ReviewRow(
+        rowIndex: rowIndex,
+        state: state,
+        matchedTransactionId: matchedTransactionId,
+        selected: selected ?? this.selected,
+        name: name ?? this.name,
+        // a different name is no longer the matched contact
+        contactId: name != null && name != this.name ? null : contactId,
+        phone: phone ?? this.phone,
+        amount: clearAmount ? null : (amount ?? this.amount),
+        currency: currency,
+        channelId: clearChannel ? null : (channelId ?? this.channelId),
+        status: status ?? this.status,
+        note: note ?? this.note,
+        businessDate: businessDate ?? this.businessDate,
+        doubtful: {
+          for (final f in doubtful)
+            if (!((f == ReviewField.name && name != null) ||
+                (f == ReviewField.phone && phone != null) ||
+                (f == ReviewField.amount && (amount != null || clearAmount)) ||
+                (f == ReviewField.channel &&
+                    (channelId != null || clearChannel)) ||
+                (f == ReviewField.status && status != null) ||
+                (f == ReviewField.note && note != null)))
+              f,
+        },
+      );
+}

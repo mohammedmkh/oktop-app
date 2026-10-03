@@ -7,6 +7,7 @@ class LoginUseCase {
 
   final AuthRepository repository;
 
-  Future<Either<Failure, void>> call({required String email, required String password}) =>
+  Future<Either<Failure, void>> call(
+          {required String email, required String password}) =>
       repository.login(email: email.trim(), password: password);
 }

@@ -85,7 +85,8 @@ class OutboxStore {
   }
 
   /// The id inside the payload that the server's answer is matched by.
-  static String? _itemId(Map<String, dynamic> payload) =>
-      (payload['id'] ?? payload['eventId'] ?? payload['channelId'] ?? payload['captureId'])
-          as String?;
+  static String? _itemId(Map<String, dynamic> payload) => (payload['id'] ??
+      payload['eventId'] ??
+      payload['channelId'] ??
+      payload['captureId']) as String?;
 }

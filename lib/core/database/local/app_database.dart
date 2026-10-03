@@ -32,7 +32,8 @@ class AppDatabase extends _$AppDatabase {
       : super(
           LazyDatabase(() async {
             final dir = await getApplicationDocumentsDirectory();
-            return NativeDatabase.createInBackground(File(p.join(dir.path, 'oktop.sqlite')));
+            return NativeDatabase.createInBackground(
+                File(p.join(dir.path, 'oktop.sqlite')));
           }),
         );
 

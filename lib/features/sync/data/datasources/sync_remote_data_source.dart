@@ -12,7 +12,8 @@ class SyncRemoteDataSource {
       Map<String, dynamic>.from(await _api.get(EndPoints.bootstrap) as Map);
 
   /// The changes after [since]: `changes`, `currencies`, `nextCursor`, `hasMore`.
-  Future<Map<String, dynamic>> pull({required int since, int limit = 500}) async =>
+  Future<Map<String, dynamic>> pull(
+          {required int since, int limit = 500}) async =>
       Map<String, dynamic>.from(await _api.get(
         EndPoints.syncPull,
         queryParameters: {'since': since, 'limit': limit},

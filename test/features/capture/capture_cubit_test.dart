@@ -2,7 +2,9 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/features/capture/domain/entities/page_check.dart';
+import 'package:oktop_app/features/capture/domain/repositories/capture_pages_repository.dart';
 import 'package:oktop_app/features/capture/domain/repositories/capture_repository.dart';
+import 'package:oktop_app/features/capture/domain/usecases/capture_pages_usecases.dart';
 import 'package:oktop_app/features/capture/domain/usecases/check_page_usecase.dart';
 import 'package:oktop_app/features/capture/domain/usecases/prepare_page_usecase.dart';
 import 'package:oktop_app/features/capture/domain/usecases/scan_page_usecase.dart';
@@ -38,11 +40,36 @@ class FakeRepository extends CaptureRepository {
   }
 }
 
-CaptureCubit cubitOn(FakeRepository repo) => CaptureCubit(
-      scanPageUseCase: ScanPageUseCase(repository: repo),
-      checkPageUseCase: CheckPageUseCase(repository: repo),
-      preparePageUseCase: PreparePageUseCase(repository: repo),
-    );
+/// The server side of pages: only the upload matters to the capture screen.
+class FakePages implements CapturePagesRepository {
+  Either<Failure, void> uploadResult = const Right(null);
+  final uploads = <Map<String, Object?>>[];
+
+  @override
+  Future<Either<Failure, void>> upload({
+    required String id,
+    required String path,
+    required String businessDate,
+    required DateTime takenAt,
+  }) async {
+    uploads.add({'id': id, 'path': path, 'date': businessDate});
+    return uploadResult;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+CaptureCubit cubitOn(FakeRepository repo, [FakePages? pages]) {
+  var n = 0;
+  return CaptureCubit(
+    scanPageUseCase: ScanPageUseCase(repository: repo),
+    checkPageUseCase: CheckPageUseCase(repository: repo),
+    preparePageUseCase: PreparePageUseCase(repository: repo),
+    uploadPageUseCase: UploadPageUseCase(repository: pages ?? FakePages()),
+    newId: () => 'page-${++n}',
+  );
+}
 
 Future<List<Type>> run(
     CaptureCubit cubit, Future<void> Function() action) async {
@@ -136,5 +163,50 @@ void main() {
     final b = cubitOn(failingPrepare);
     await b.capture();
     expect((b.state as CaptureFailureState).code, 'image_too_large');
+  });
+
+  group('upload', () {
+    test('a ready page is uploaded with its own id and the chosen date', () async {
+      final repo = FakeRepository();
+      final pages = FakePages();
+      final cubit = cubitOn(repo, pages);
+      await cubit.capture();
+      await cubit.upload(businessDate: '2026-10-01');
+      expect(cubit.state, isA<CaptureUploadedState>());
+      expect(pages.uploads.single, {'id': 'page-1', 'path': '/ready.jpg', 'date': '2026-10-01'});
+    });
+
+    test('a failed upload keeps the page, and the retry sends the SAME id', () async {
+      final repo = FakeRepository();
+      final pages = FakePages()..uploadResult = Left(Failure(code: 'NETWORK_ERROR'));
+      final cubit = cubitOn(repo, pages);
+      await cubit.capture();
+      await cubit.upload(businessDate: '2026-10-01');
+      expect(cubit.state, isA<CaptureUploadFailedState>());
+      expect((cubit.state as CaptureUploadFailedState).code, 'NETWORK_ERROR');
+
+      pages.uploadResult = const Right(null);
+      await cubit.upload(businessDate: '2026-10-01');
+      expect(cubit.state, isA<CaptureUploadedState>());
+      expect(pages.uploads.map((u) => u['id']), ['page-1', 'page-1']);
+    });
+
+    test('a new page gets a new id', () async {
+      final repo = FakeRepository();
+      final pages = FakePages();
+      final cubit = cubitOn(repo, pages);
+      await cubit.capture();
+      await cubit.upload(businessDate: '2026-10-01');
+      await cubit.capture();
+      await cubit.upload(businessDate: '2026-10-02');
+      expect(pages.uploads.map((u) => u['id']), ['page-1', 'page-2']);
+    });
+
+    test('nothing is uploaded before a page is ready', () async {
+      final pages = FakePages();
+      final cubit = cubitOn(FakeRepository(), pages);
+      await cubit.upload(businessDate: '2026-10-01');
+      expect(pages.uploads, isEmpty);
+    });
   });
 }

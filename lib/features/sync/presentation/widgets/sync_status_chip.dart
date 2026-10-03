@@ -68,8 +68,8 @@ class SyncStatusChip extends StatelessWidget {
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(label,
-                      style: TextStyle(
-                          color: color, fontWeight: FontWeight.w600)),
+                      style:
+                          TextStyle(color: color, fontWeight: FontWeight.w600)),
                 ),
               ],
             ),

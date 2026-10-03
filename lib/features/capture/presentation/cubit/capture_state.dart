@@ -34,3 +34,21 @@ final class CaptureFailureState extends CaptureState {
 
   CaptureFailureState({required this.code});
 }
+
+/// The page is being uploaded.
+final class CaptureUploadingState extends CaptureState {
+  final PreparedPage page;
+
+  CaptureUploadingState({required this.page});
+}
+
+/// The upload did not go through; the page is kept so the vendor can try again.
+final class CaptureUploadFailedState extends CaptureState {
+  final PreparedPage page;
+  final String code;
+
+  CaptureUploadFailedState({required this.page, required this.code});
+}
+
+/// The server has the page and will read it.
+final class CaptureUploadedState extends CaptureState {}

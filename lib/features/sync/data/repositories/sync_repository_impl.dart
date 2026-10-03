@@ -79,10 +79,12 @@ class SyncRepositoryImpl extends SyncRepository {
       }
       final results = (answer['results'] as List).cast<Map<String, dynamic>>();
       if (results.length != batch.length) {
-        throw StateError('push answered ${results.length} results for ${batch.length} items');
+        throw StateError(
+            'push answered ${results.length} results for ${batch.length} items');
       }
       for (var i = 0; i < batch.length; i++) {
-        final r = results.firstWhere((x) => x['index'] == i, orElse: () => results[i]);
+        final r = results.firstWhere((x) => x['index'] == i,
+            orElse: () => results[i]);
         if (r['status'] == 'rejected') {
           await outbox.markRejected(
             batch[i].id,

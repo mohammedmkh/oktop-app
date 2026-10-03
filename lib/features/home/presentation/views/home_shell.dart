@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oktop_app/core/services/service_locator.dart';
 import 'package:oktop_app/features/auth/presentation/cubit/logout_cubit.dart';
+import 'package:oktop_app/features/entries/presentation/cubit/recent_entries_cubit.dart';
+import 'package:oktop_app/features/entries/presentation/views/recent_entries_view.dart';
 import 'package:oktop_app/features/home/presentation/cubit/dashboard_cubit.dart';
 import 'package:oktop_app/features/home/presentation/views/home_view.dart';
 import 'package:oktop_app/features/ledger_setup/domain/entities/ledger_setup_entities.dart';
@@ -44,7 +46,6 @@ class _HomeShellState extends State<HomeShell> {
     final t = AppLocalizations.of(context)!;
     return MultiBlocProvider(
       providers: [
-        BlocProvider.value(value: _sync),
         BlocProvider.value(value: _gate),
         BlocProvider(create: (_) => getIt<DashboardCubit>()..load()),
         BlocProvider(create: (_) => getIt<LogoutCubit>()),
@@ -67,8 +68,10 @@ class _HomeShellState extends State<HomeShell> {
             index: _index,
             children: [
               const HomeView(),
-              // the entries list arrives with the manual entry task
-              Center(child: Text(t.comingSoon)),
+              BlocProvider(
+                create: (_) => getIt<RecentEntriesCubit>(),
+                child: const RecentEntriesView(),
+              ),
               const SettingsView(),
             ],
           ),

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oktop_app/core/routes/app_router.dart';
+import 'package:oktop_app/core/services/service_locator.dart';
 import 'package:oktop_app/core/utils/app_theme.dart';
+import 'package:oktop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
 
 class OktopApp extends StatelessWidget {
@@ -8,15 +11,19 @@ class OktopApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      onGenerateTitle: (context) => AppLocalizations.of(context)!.appName,
-      theme: AppTheme.light(),
-      // Arabic only for now; a second language is a new .arb file and one more locale here.
-      locale: const Locale('ar'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      debugShowCheckedModeBanner: false,
-      routerConfig: router,
+    // the sync status is the same on every screen: one cubit for the whole app
+    return BlocProvider.value(
+      value: getIt<SyncCubit>(),
+      child: MaterialApp.router(
+        onGenerateTitle: (context) => AppLocalizations.of(context)!.appName,
+        theme: AppTheme.light(),
+        // Arabic only for now; a second language is a new .arb file and one more locale here.
+        locale: const Locale('ar'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        debugShowCheckedModeBanner: false,
+        routerConfig: router,
+      ),
     );
   }
 }

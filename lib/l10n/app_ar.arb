@@ -102,5 +102,79 @@
   "setupWarning": "بعد التأكيد لا يمكنك تعديل الأعمدة بنفسك. راجعها جيداً.",
   "setupConfirm": "تأكيد وبدء التسجيل",
   "setupBack": "تغيير النوع",
-  "errLedgerInvalid": "الأعمدة غير صالحة. راجع الأسماء وحاول مرة أخرى."
+  "errLedgerInvalid": "الأعمدة غير صالحة. راجع الأسماء وحاول مرة أخرى.",
+
+  "captureDate": "تاريخ الصفحة",
+  "captureDateToday": "اليوم",
+  "captureUpload": "إرسال الصفحة للقراءة",
+  "captureUploading": "جاري إرسال الصفحة...",
+  "captureUploaded": "أُرسلت الصفحة وسنقرأها الآن",
+  "captureUploadRetry": "أعد المحاولة",
+  "errCaptureLimit": "وصلت إلى حد الصفحات لهذا الشهر. الإدخال اليدوي يعمل كالمعتاد.",
+  "errCaptureNotInPlan": "قراءة الصفحات غير متاحة في اشتراكك.",
+  "errNotReady": "الصفحة غير جاهزة بعد.",
+
+  "homePages": "صفحاتي",
+  "pagesTitle": "صفحاتي",
+  "pagesEmpty": "لم تصوّر أي صفحة بعد",
+  "pageOf": "صفحة {date}",
+  "@pageOf": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "pageStatusQueued": "بانتظار القراءة",
+  "pageStatusProcessing": "جاري القراءة...",
+  "pageStatusReady": "جاهزة للمراجعة",
+  "pageStatusFailed": "تعذّرت القراءة",
+  "pageStatusCommitted": "محفوظة",
+  "pageStatusUndone": "ملغاة",
+  "pageStatusDiscarded": "مُهملة",
+  "pageReview": "مراجعة",
+  "pageRetry": "إعادة القراءة",
+  "pageUndo": "تراجع",
+  "pageUndoTitle": "التراجع عن هذه الصفحة؟",
+  "pageUndoBody": "ستُلغى كل القيود التي أنشأتها هذه الصفحة.",
+
+  "reviewTitle": "مراجعة الصفحة",
+  "reviewLoading": "جاري تحميل نتيجة القراءة...",
+  "reviewSave": "حفظ {count} قيد",
+  "@reviewSave": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "reviewNothingSelected": "اختر قيداً واحداً على الأقل",
+  "reviewRowNumber": "سطر {n}",
+  "@reviewRowNumber": {
+    "placeholders": { "n": { "type": "int" } }
+  },
+  "reviewFieldName": "الاسم",
+  "reviewFieldCustomer": "الزبون",
+  "reviewFieldPhone": "الجوال",
+  "reviewFieldAmount": "المبلغ",
+  "reviewFieldChannel": "القناة",
+  "reviewFieldNote": "ملاحظة",
+  "reviewFieldStatus": "الحالة",
+  "reviewFieldDate": "التاريخ",
+  "reviewNoChannel": "بدون قناة",
+  "reviewStatusConfirmed": "مؤكد",
+  "reviewStatusUnverified": "غير مؤكد",
+  "reviewStatusDebt": "دين",
+  "reviewRowAlready": "مسجّل سابقاً",
+  "reviewRowCrossed": "مشطوب في الدفتر",
+  "reviewRowRestore": "أعده",
+  "reviewWarnRepeat": "هذه الصفحة تبدو مكررة لصفحة سبق تصويرها.",
+  "reviewWarnWrongDate": "قد تكون الصفحة ليوم {date}.",
+  "@reviewWarnWrongDate": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "reviewUseDate": "استخدم هذا التاريخ لكل الأسطر",
+  "reviewWarnWritten": "مكتوب في الصفحة تاريخ {date}.",
+  "@reviewWarnWritten": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "reviewContinuation": "هذه تكملة لصفحة سابقة.",
+  "reviewAmountInvalid": "اكتب مبلغاً صحيحاً",
+  "reviewCustomerRequired": "اسم الزبون مطلوب",
+
+  "recentTitle": "آخر القيود",
+  "recentEmpty": "لا توجد قيود بعد",
+  "unknownName": "بدون اسم"
 }

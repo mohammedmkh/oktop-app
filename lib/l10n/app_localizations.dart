@@ -573,6 +573,336 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الأعمدة غير صالحة. راجع الأسماء وحاول مرة أخرى.'**
   String get errLedgerInvalid;
+
+  /// No description provided for @captureDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الصفحة'**
+  String get captureDate;
+
+  /// No description provided for @captureDateToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get captureDateToday;
+
+  /// No description provided for @captureUpload.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الصفحة للقراءة'**
+  String get captureUpload;
+
+  /// No description provided for @captureUploading.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري إرسال الصفحة...'**
+  String get captureUploading;
+
+  /// No description provided for @captureUploaded.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُرسلت الصفحة وسنقرأها الآن'**
+  String get captureUploaded;
+
+  /// No description provided for @captureUploadRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد المحاولة'**
+  String get captureUploadRetry;
+
+  /// No description provided for @errCaptureLimit.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت إلى حد الصفحات لهذا الشهر. الإدخال اليدوي يعمل كالمعتاد.'**
+  String get errCaptureLimit;
+
+  /// No description provided for @errCaptureNotInPlan.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة الصفحات غير متاحة في اشتراكك.'**
+  String get errCaptureNotInPlan;
+
+  /// No description provided for @errNotReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحة غير جاهزة بعد.'**
+  String get errNotReady;
+
+  /// No description provided for @homePages.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحاتي'**
+  String get homePages;
+
+  /// No description provided for @pagesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحاتي'**
+  String get pagesTitle;
+
+  /// No description provided for @pagesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تصوّر أي صفحة بعد'**
+  String get pagesEmpty;
+
+  /// No description provided for @pageOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة {date}'**
+  String pageOf(String date);
+
+  /// No description provided for @pageStatusQueued.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار القراءة'**
+  String get pageStatusQueued;
+
+  /// No description provided for @pageStatusProcessing.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري القراءة...'**
+  String get pageStatusProcessing;
+
+  /// No description provided for @pageStatusReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهزة للمراجعة'**
+  String get pageStatusReady;
+
+  /// No description provided for @pageStatusFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت القراءة'**
+  String get pageStatusFailed;
+
+  /// No description provided for @pageStatusCommitted.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفوظة'**
+  String get pageStatusCommitted;
+
+  /// No description provided for @pageStatusUndone.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغاة'**
+  String get pageStatusUndone;
+
+  /// No description provided for @pageStatusDiscarded.
+  ///
+  /// In ar, this message translates to:
+  /// **'مُهملة'**
+  String get pageStatusDiscarded;
+
+  /// No description provided for @pageReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة'**
+  String get pageReview;
+
+  /// No description provided for @pageRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة القراءة'**
+  String get pageRetry;
+
+  /// No description provided for @pageUndo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get pageUndo;
+
+  /// No description provided for @pageUndoTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التراجع عن هذه الصفحة؟'**
+  String get pageUndoTitle;
+
+  /// No description provided for @pageUndoBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُلغى كل القيود التي أنشأتها هذه الصفحة.'**
+  String get pageUndoBody;
+
+  /// No description provided for @reviewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة الصفحة'**
+  String get reviewTitle;
+
+  /// No description provided for @reviewLoading.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري تحميل نتيجة القراءة...'**
+  String get reviewLoading;
+
+  /// No description provided for @reviewSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ {count} قيد'**
+  String reviewSave(int count);
+
+  /// No description provided for @reviewNothingSelected.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر قيداً واحداً على الأقل'**
+  String get reviewNothingSelected;
+
+  /// No description provided for @reviewRowNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'سطر {n}'**
+  String reviewRowNumber(int n);
+
+  /// No description provided for @reviewFieldName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get reviewFieldName;
+
+  /// No description provided for @reviewFieldCustomer.
+  ///
+  /// In ar, this message translates to:
+  /// **'الزبون'**
+  String get reviewFieldCustomer;
+
+  /// No description provided for @reviewFieldPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجوال'**
+  String get reviewFieldPhone;
+
+  /// No description provided for @reviewFieldAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get reviewFieldAmount;
+
+  /// No description provided for @reviewFieldChannel.
+  ///
+  /// In ar, this message translates to:
+  /// **'القناة'**
+  String get reviewFieldChannel;
+
+  /// No description provided for @reviewFieldNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get reviewFieldNote;
+
+  /// No description provided for @reviewFieldStatus.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالة'**
+  String get reviewFieldStatus;
+
+  /// No description provided for @reviewFieldDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get reviewFieldDate;
+
+  /// No description provided for @reviewNoChannel.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون قناة'**
+  String get reviewNoChannel;
+
+  /// No description provided for @reviewStatusConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤكد'**
+  String get reviewStatusConfirmed;
+
+  /// No description provided for @reviewStatusUnverified.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مؤكد'**
+  String get reviewStatusUnverified;
+
+  /// No description provided for @reviewStatusDebt.
+  ///
+  /// In ar, this message translates to:
+  /// **'دين'**
+  String get reviewStatusDebt;
+
+  /// No description provided for @reviewRowAlready.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسجّل سابقاً'**
+  String get reviewRowAlready;
+
+  /// No description provided for @reviewRowCrossed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشطوب في الدفتر'**
+  String get reviewRowCrossed;
+
+  /// No description provided for @reviewRowRestore.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعده'**
+  String get reviewRowRestore;
+
+  /// No description provided for @reviewWarnRepeat.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه الصفحة تبدو مكررة لصفحة سبق تصويرها.'**
+  String get reviewWarnRepeat;
+
+  /// No description provided for @reviewWarnWrongDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'قد تكون الصفحة ليوم {date}.'**
+  String reviewWarnWrongDate(String date);
+
+  /// No description provided for @reviewUseDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم هذا التاريخ لكل الأسطر'**
+  String get reviewUseDate;
+
+  /// No description provided for @reviewWarnWritten.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتوب في الصفحة تاريخ {date}.'**
+  String reviewWarnWritten(String date);
+
+  /// No description provided for @reviewContinuation.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه تكملة لصفحة سابقة.'**
+  String get reviewContinuation;
+
+  /// No description provided for @reviewAmountInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب مبلغاً صحيحاً'**
+  String get reviewAmountInvalid;
+
+  /// No description provided for @reviewCustomerRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الزبون مطلوب'**
+  String get reviewCustomerRequired;
+
+  /// No description provided for @recentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر القيود'**
+  String get recentTitle;
+
+  /// No description provided for @recentEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد قيود بعد'**
+  String get recentEmpty;
+
+  /// No description provided for @unknownName.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون اسم'**
+  String get unknownName;
 }
 
 class _AppLocalizationsDelegate
