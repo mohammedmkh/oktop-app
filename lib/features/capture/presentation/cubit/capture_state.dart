@@ -29,7 +29,8 @@ final class CaptureReadyState extends CaptureState {
 }
 
 final class CaptureFailureState extends CaptureState {
-  final String errMessage;
+  /// The failure's code (see `CaptureTexts.failure`).
+  final String code;
 
-  CaptureFailureState({required this.errMessage});
+  CaptureFailureState({required this.code});
 }

@@ -3,9 +3,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oktop_app/core/functions/custom_toast.dart';
-import 'package:oktop_app/features/capture/presentation/capture_messages.dart';
+import 'package:oktop_app/features/capture/presentation/capture_texts.dart';
 import 'package:oktop_app/features/capture/presentation/cubit/capture_cubit.dart';
 import 'package:oktop_app/features/capture/presentation/cubit/capture_state.dart';
+import 'package:oktop_app/l10n/app_localizations.dart';
 
 /// Photograph a notebook page: the phone checks it is a page before anything is sent anywhere.
 class CaptureView extends StatelessWidget {
@@ -13,21 +14,22 @@ class CaptureView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: const Text(CaptureMessages.title)),
+      appBar: AppBar(title: Text(t.captureTitle)),
       body: BlocConsumer<CaptureCubit, CaptureState>(
         listener: (context, state) {
           if (state is CaptureNeedsDecisionState) _askUser(context, state);
           if (state is CaptureFailureState) {
-            showToast(CaptureMessages.failure(state.errMessage));
+            showToast(t.failure(state.code));
           }
         },
         builder: (context, state) {
           final cubit = context.read<CaptureCubit>();
           final busy = switch (state) {
-            CaptureScanningState() => CaptureMessages.scanning,
-            CaptureCheckingState() => CaptureMessages.checking,
-            CapturePreparingState() => CaptureMessages.preparing,
+            CaptureScanningState() => t.captureScanning,
+            CaptureCheckingState() => t.captureChecking,
+            CapturePreparingState() => t.capturePreparing,
             _ => null,
           };
           return ListView(
@@ -36,7 +38,7 @@ class CaptureView extends StatelessWidget {
               FilledButton.icon(
                 onPressed: busy == null ? () => cubit.capture() : null,
                 icon: const Icon(Icons.document_scanner),
-                label: const Text(CaptureMessages.scan),
+                label: Text(t.captureScan),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
@@ -44,7 +46,7 @@ class CaptureView extends StatelessWidget {
                     ? () => cubit.capture(fromGallery: true)
                     : null,
                 icon: const Icon(Icons.photo_library),
-                label: const Text(CaptureMessages.fromGallery),
+                label: Text(t.captureFromGallery),
               ),
               if (busy != null) ...[
                 const SizedBox(height: 24),
@@ -55,7 +57,7 @@ class CaptureView extends StatelessWidget {
               if (state is CaptureReadyState) ...[
                 const SizedBox(height: 24),
                 Text(
-                  CaptureMessages.ready,
+                  t.captureReady,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
@@ -80,11 +82,12 @@ class CaptureView extends StatelessWidget {
 
   Future<void> _askUser(BuildContext context, CaptureNeedsDecisionState state) {
     final cubit = context.read<CaptureCubit>();
+    final t = AppLocalizations.of(context)!;
     return showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (dialog) => AlertDialog(
-        title: const Text(CaptureMessages.doubtTitle),
+        title: Text(t.captureDoubtTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -95,8 +98,7 @@ class CaptureView extends StatelessWidget {
                   height: 160, fit: BoxFit.contain),
             ),
             const SizedBox(height: 12),
-            for (final d in state.check.doubts)
-              Text('• ${CaptureMessages.doubt(d)}'),
+            for (final d in state.check.doubts) Text('• ${t.doubt(d)}'),
           ],
         ),
         actions: [
@@ -105,14 +107,14 @@ class CaptureView extends StatelessWidget {
               Navigator.of(dialog).pop();
               cubit.useAnyway();
             },
-            child: const Text(CaptureMessages.useAnyway),
+            child: Text(t.captureUseAnyway),
           ),
           FilledButton(
             onPressed: () {
               Navigator.of(dialog).pop();
               cubit.capture();
             },
-            child: const Text(CaptureMessages.retake),
+            child: Text(t.captureRetake),
           ),
         ],
       ),

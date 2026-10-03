@@ -1,0 +1,27 @@
+{
+  "@@locale": "ar",
+
+  "appName": "Oktop",
+  "capturePageButton": "تصوير صفحة",
+
+  "captureTitle": "تصوير صفحة الدفتر",
+  "captureScan": "تصوير صفحة",
+  "captureFromGallery": "من المعرض",
+  "captureRetake": "أعد التصوير",
+  "captureUseAnyway": "استخدمها على أي حال",
+  "captureDoubtTitle": "هل هذه صفحة دفتر؟",
+  "captureScanning": "جاري فتح الكاميرا...",
+  "captureChecking": "نتأكد من الصورة...",
+  "capturePreparing": "نجهّز الصفحة للرفع...",
+  "captureReady": "الصفحة جاهزة للرفع",
+
+  "doubtNotAPage": "لا نرى صفحة دفتر في هذه الصورة. وجّه الكاميرا نحو الصفحة.",
+  "doubtMaybeNotAPage": "لسنا متأكدين أن هذه صفحة دفتر.",
+  "doubtBlurry": "الصورة ضبابية. ثبّت الهاتف وأعد التصوير.",
+  "doubtDark": "الإضاءة ضعيفة. صوّر في مكان أكثر إضاءة.",
+  "doubtTooSmall": "الصورة صغيرة. قرّب الهاتف من الصفحة.",
+
+  "failurePermissionDenied": "نحتاج إذن الكاميرا لتصوير الصفحة. فعّله من إعدادات الهاتف.",
+  "failureImageTooLarge": "تعذّر تصغير الصورة. جرّب صفحة أخرى.",
+  "failureGeneric": "تعذّر تصوير الصفحة. حاول مرة أخرى."
+}

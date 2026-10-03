@@ -115,26 +115,26 @@ void main() {
       'a scanner failure (permission) is reported with its code, and nothing else runs',
       () async {
     final repo = FakeRepository()
-      ..scanned = Left(Failure(errMessage: 'permission_denied'));
+      ..scanned = Left(Failure(code: 'permission_denied'));
     final cubit = cubitOn(repo);
     await cubit.capture();
     final state = cubit.state as CaptureFailureState;
-    expect(state.errMessage, 'permission_denied');
+    expect(state.code, 'permission_denied');
     expect(repo.calls, ['scan:camera']);
   });
 
   test('a check failure and a prepare failure end in a failure state',
       () async {
     final failingCheck = FakeRepository()
-      ..checked = Left(Failure(errMessage: 'boom'));
+      ..checked = Left(Failure(code: 'boom'));
     final a = cubitOn(failingCheck);
     await a.capture();
     expect(a.state, isA<CaptureFailureState>());
 
     final failingPrepare = FakeRepository()
-      ..prepared = Left(Failure(errMessage: 'image_too_large'));
+      ..prepared = Left(Failure(code: 'image_too_large'));
     final b = cubitOn(failingPrepare);
     await b.capture();
-    expect((b.state as CaptureFailureState).errMessage, 'image_too_large');
+    expect((b.state as CaptureFailureState).code, 'image_too_large');
   });
 }

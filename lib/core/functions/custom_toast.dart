@@ -10,7 +10,7 @@ showToast(
     toastLength: Toast.LENGTH_SHORT,
     gravity: ToastGravity.CENTER,
     timeInSecForIosWeb: 1,
-    backgroundColor: AppColors.primaryColor,
+    backgroundColor: AppColors.seed,
     textColor: Colors.white,
     fontSize: 16.0,
   );

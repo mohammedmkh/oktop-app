@@ -21,8 +21,7 @@ class CaptureCubit extends Cubit<CaptureState> {
     emit(CaptureScanningState());
     final scanned = await scanPageUseCase(fromGallery: fromGallery);
     if (scanned.isLeft()) {
-      scanned.fold(
-          (f) => emit(CaptureFailureState(errMessage: f.errMessage)), (_) {});
+      scanned.fold((f) => emit(CaptureFailureState(code: f.code)), (_) {});
       return;
     }
     final path = scanned.getOrElse(() => null);
@@ -31,8 +30,7 @@ class CaptureCubit extends Cubit<CaptureState> {
     emit(CaptureCheckingState());
     final checked = await checkPageUseCase(path: path);
     await checked.fold(
-      (failure) async =>
-          emit(CaptureFailureState(errMessage: failure.errMessage)),
+      (failure) async => emit(CaptureFailureState(code: failure.code)),
       (check) async {
         if (check.isClear) return _prepare(path);
         emit(CaptureNeedsDecisionState(path: path, check: check));
@@ -50,7 +48,7 @@ class CaptureCubit extends Cubit<CaptureState> {
     emit(CapturePreparingState());
     final prepared = await preparePageUseCase(path: path);
     prepared.fold(
-      (failure) => emit(CaptureFailureState(errMessage: failure.errMessage)),
+      (failure) => emit(CaptureFailureState(code: failure.code)),
       (page) => emit(CaptureReadyState(page: page)),
     );
   }

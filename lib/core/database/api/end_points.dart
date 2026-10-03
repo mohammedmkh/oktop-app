@@ -1,32 +1,7 @@
-class EndPoints {
-  static const String baserUrl = "http://localhost:3000/api/";
-  static const String template = "template/";
-  static const String user = "user/";
-  static const String login = "user/signin";
-  static const String signup = "user/signup";
-  static const String resetPassword = "resetpassword";
-
-  static const String post = "posts/";
-}
-
-class ApiKey {
-  static String id = "id";
-  static String name = "name";
-  static String lastname = "lastname";
-  static String password = "password";
-  static String username = "username";
-  static String email = "email";
-  static String address = "address";
-  static String street = "street";
-  static String suite = "suite";
-  static String city = "city";
-  static String zipcode = "zipcode";
-  static String geo = "geo";
-  static String lat = "lat";
-  static String lng = "lng";
-  static String phone = "phone";
-  static String website = "website";
-  static String company = "company";
-  static String catchPhrase = "catchPhrase";
-  static String bs = "bs";
+/// Paths of the backend API (`../backend/contracts/openapi.json`), relative to `ApiConfig.baseUrl`.
+/// Add a path here in the task that first uses it.
+abstract class EndPoints {
+  // auth
+  static const String login = 'v1/auth/login';
+  static const String refresh = 'v1/auth/refresh';
 }

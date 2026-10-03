@@ -29,9 +29,9 @@ class CaptureRepositoryImpl extends CaptureRepository {
     try {
       return Right(await scanner.scanOnePage(fromGallery: fromGallery));
     } on CaptureDeviceException catch (e) {
-      return Left(Failure(errMessage: e.code));
+      return Left(Failure(code: e.code));
     } catch (e) {
-      return Left(Failure(errMessage: e.toString()));
+      return Left(Failure(code: 'unknown', errMessage: e.toString()));
     }
   }
 
@@ -48,7 +48,7 @@ class CaptureRepositoryImpl extends CaptureRepository {
       ];
       return Right(PageCheck(doubts));
     } catch (e) {
-      return Left(Failure(errMessage: e.toString()));
+      return Left(Failure(code: 'unknown', errMessage: e.toString()));
     }
   }
 
@@ -59,9 +59,9 @@ class CaptureRepositoryImpl extends CaptureRepository {
       return Right(await compressor.prepare(path,
           width: image.width, height: image.height));
     } on CaptureDeviceException catch (e) {
-      return Left(Failure(errMessage: e.code));
+      return Left(Failure(code: e.code));
     } catch (e) {
-      return Left(Failure(errMessage: e.toString()));
+      return Left(Failure(code: 'unknown', errMessage: e.toString()));
     }
   }
 }
