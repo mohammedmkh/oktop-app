@@ -226,5 +226,14 @@
   "customerBalance": "الرصيد",
   "customerEntries": "القيود",
   "customerPayAll": "سداد كامل",
-  "homeCustomers": "الزبائن"
+  "homeCustomers": "الزبائن",
+
+  "ledgerNeedsInternet": "هذا العرض يحتاج إنترنت، لأن بياناته أقدم من آخر {days} يوماً المحفوظة على هاتفك.",
+  "@ledgerNeedsInternet": {
+    "placeholders": { "days": { "type": "int" } }
+  },
+  "ledgerRetry": "أعد المحاولة",
+  "ledgerFromServer": "من الإنترنت، ولا تُحفظ على هاتفك",
+  "customerOlder": "عرض القيود الأقدم",
+  "customerOlderTitle": "قيود أقدم (من الإنترنت)"
 }

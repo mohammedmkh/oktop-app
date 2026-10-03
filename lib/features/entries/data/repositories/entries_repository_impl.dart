@@ -1,6 +1,10 @@
 import 'package:dartz/dartz.dart';
 import 'package:drift/drift.dart';
+import 'package:oktop_app/core/connection/network_info.dart';
+import 'package:oktop_app/core/database/api/api_consumer.dart';
+import 'package:oktop_app/core/database/api/end_points.dart';
 import 'package:oktop_app/core/database/local/app_database.dart';
+import 'package:oktop_app/core/errors/expentions.dart';
 import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/features/entries/domain/entities/channel_setting.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_form.dart';
@@ -17,6 +21,8 @@ class EntriesRepositoryImpl extends EntriesRepository {
     required this.db,
     required this.outbox,
     required this.state,
+    required this.api,
+    required this.networkInfo,
     DateTime Function()? clock,
     String Function()? newId,
   })  : _clock = clock ?? DateTime.now,
@@ -25,6 +31,8 @@ class EntriesRepositoryImpl extends EntriesRepository {
   final AppDatabase db;
   final OutboxStore outbox;
   final SyncStateStore state;
+  final ApiConsumer api;
+  final NetworkInfo networkInfo;
   final DateTime Function() _clock;
   final String Function() _newId;
 
@@ -84,6 +92,51 @@ class EntriesRepositoryImpl extends EntriesRepository {
         for (final c in currencies.cast<Map<String, dynamic>>())
           c['code'] as String: (c['exponent'] as num).toInt(),
     };
+  }
+
+  @override
+  Future<Either<Failure, OnlineEntries>> fetchOnline(EntryQuery query,
+      {int page = 1}) async {
+    if (!await networkInfo.isConnected) {
+      return Left(Failure(code: 'NETWORK_ERROR'));
+    }
+    try {
+      final q = query.search.trim();
+      final answer = await api.get(EndPoints.transactions, queryParameters: {
+        'page': page,
+        'pageSize': EntryQuery.onlinePageSize,
+        'sort': '-businessDate',
+        if (q.isNotEmpty) 'q': q,
+        if (query.from != null) 'filter[businessDate][gte]': query.from,
+        if (query.to != null) 'filter[businessDate][lte]': query.to,
+        if (query.contactId != null) 'filter[contactId]': query.contactId,
+        // voided entries are left out, as on the phone
+        'filter[status][in]': 'unverified,confirmed,debt',
+      }) as Map;
+      final exponents = await _exponents();
+      return Right(OnlineEntries(
+        items: [
+          for (final r in (answer['data'] as List).cast<Map<String, dynamic>>())
+            EntryItem(
+              id: r['id'] as String,
+              businessDate: r['businessDate'] as String,
+              name: r['counterpartyName'] as String? ?? '',
+              phone: r['counterpartyPhone'] as String? ?? '',
+              amount: (r['amount'] as num).toInt(),
+              currency: r['currency'] as String,
+              exponent: exponents[r['currency']] ?? 2,
+              status: r['status'] as String,
+              entryKind: r['entryKind'] as String? ?? 'payment',
+              isDuplicateSuspected: r['duplicateState'] == 'suspected',
+            ),
+        ],
+        total: ((answer['meta'] as Map?)?['total'] as num?)?.toInt() ?? 0,
+      ));
+    } on ServerException catch (e) {
+      return Left(e.errorModel.toFailure());
+    } catch (e) {
+      return Left(Failure(code: 'UNKNOWN', errMessage: e.toString()));
+    }
   }
 
   @override

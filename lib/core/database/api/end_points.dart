@@ -10,6 +10,9 @@ abstract class EndPoints {
   // ledger
   static const String ledgerSetup = 'v1/ledger/setup';
 
+  // entries older than the phone keeps, read online
+  static const String transactions = 'v1/transactions';
+
   // captures (photographed notebook pages)
   static const String captures = 'v1/captures';
   static String capture(String id) => 'v1/captures/$id';

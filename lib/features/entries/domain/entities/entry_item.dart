@@ -40,6 +40,9 @@ class EntryQuery {
   const EntryQuery(
       {this.search = '', this.from, this.to, this.contactId, this.limit = 50});
 
+  /// How many entries one online page holds.
+  static const onlinePageSize = 50;
+
   final String search;
 
   /// `YYYY-MM-DD`, inclusive; `null` = no bound.
@@ -112,4 +115,14 @@ class EntryRecord {
   /// `none`, `suspected`, ...
   final String duplicateState;
   final String? duplicateOf;
+}
+
+/// A page of entries read from the server (not kept on the phone).
+class OnlineEntries {
+  const OnlineEntries({required this.items, required this.total});
+
+  final List<EntryItem> items;
+
+  /// How many entries match in all.
+  final int total;
 }

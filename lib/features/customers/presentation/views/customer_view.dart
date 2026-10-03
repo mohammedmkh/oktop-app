@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oktop_app/core/errors/failure.dart';
+import 'package:oktop_app/core/errors/failure_texts.dart';
 import 'package:oktop_app/core/utils/money.dart';
 import 'package:oktop_app/features/customers/domain/entities/customer_item.dart';
 import 'package:oktop_app/features/customers/presentation/cubit/customers_cubits.dart';
@@ -96,6 +98,47 @@ class CustomerView extends StatelessWidget {
                   subtitle:
                       Text('${e.businessDate}  •  ${t.entryKind(e.entryKind)}'),
                   onTap: () => context.push('/entries/${e.id}'),
+                ),
+              const SizedBox(height: 12),
+              if (state.older == null)
+                OutlinedButton.icon(
+                  onPressed: state.olderLoading
+                      ? null
+                      : context.read<CustomerCubit>().loadOlder,
+                  icon: state.olderLoading
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.history),
+                  label: Text(t.customerOlder),
+                )
+              else ...[
+                Text(t.customerOlderTitle,
+                    style: Theme.of(context).textTheme.titleSmall),
+                for (final e in state.older!)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                        '${e.entryKind == 'repayment' ? '-' : ''}${Money.format(e.amount, exponent: e.exponent)} ${e.currency}'),
+                    subtitle: Text(
+                        '${e.businessDate}  •  ${t.entryKind(e.entryKind)}'),
+                  ),
+                if (state.olderHasMore)
+                  TextButton(
+                    onPressed: state.olderLoading
+                        ? null
+                        : context.read<CustomerCubit>().loadOlder,
+                    child: Text(t.customerOlder),
+                  ),
+              ],
+              if (state.olderFailureCode != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                      t.failureText(Failure(code: state.olderFailureCode!)),
+                      style: TextStyle(
+                          color: Theme.of(context).colorScheme.error)),
                 ),
             ],
           ),

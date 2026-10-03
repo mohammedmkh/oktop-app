@@ -2,6 +2,7 @@ import 'package:oktop_app/core/database/local/app_database.dart';
 import 'package:oktop_app/core/services/service_locator.dart';
 import 'package:oktop_app/features/sync/data/datasources/changes_applier.dart';
 import 'package:oktop_app/features/sync/data/datasources/outbox_store.dart';
+import 'package:oktop_app/features/sync/data/datasources/pruner.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_remote_data_source.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_state_store.dart';
 import 'package:oktop_app/features/sync/data/repositories/sync_repository_impl.dart';
@@ -16,6 +17,7 @@ void initSyncDependencies() {
   getIt.registerLazySingleton(() => ChangesApplier(getIt<AppDatabase>()));
   getIt.registerLazySingleton(() => SyncStateStore(getIt<AppDatabase>()));
   getIt.registerLazySingleton(() => OutboxStore(getIt<AppDatabase>()));
+  getIt.registerLazySingleton(() => Pruner(getIt<AppDatabase>(), getIt()));
 
   // 2. Repository
   getIt.registerLazySingleton<SyncRepository>(
@@ -25,6 +27,7 @@ void initSyncDependencies() {
       applier: getIt(),
       state: getIt(),
       outbox: getIt(),
+      pruner: getIt(),
     ),
   );
 

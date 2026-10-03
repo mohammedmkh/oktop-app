@@ -15,12 +15,16 @@ void initEntriesDependencies() {
       db: getIt<AppDatabase>(),
       outbox: getIt(),
       state: getIt(),
+      api: getIt(),
+      networkInfo: getIt(),
     ),
   );
 
   // 2. Use Cases
   getIt.registerLazySingleton(() => WatchEntriesUseCase(repository: getIt()));
   getIt.registerLazySingleton(() => WatchEntryUseCase(repository: getIt()));
+  getIt.registerLazySingleton(
+      () => FetchOnlineEntriesUseCase(repository: getIt()));
   getIt.registerLazySingleton(
       () => GetLocalWindowDaysUseCase(repository: getIt()));
   getIt.registerLazySingleton(
@@ -39,6 +43,7 @@ void initEntriesDependencies() {
   getIt.registerFactory(() => EntriesListCubit(
         watchEntriesUseCase: getIt(),
         getLocalWindowDaysUseCase: getIt(),
+        fetchOnlineEntriesUseCase: getIt(),
       ));
   getIt.registerFactory(() => EntryFormCubit(
         getEntryFormContextUseCase: getIt(),

@@ -1137,6 +1137,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الزبائن'**
   String get homeCustomers;
+
+  /// No description provided for @ledgerNeedsInternet.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا العرض يحتاج إنترنت، لأن بياناته أقدم من آخر {days} يوماً المحفوظة على هاتفك.'**
+  String ledgerNeedsInternet(int days);
+
+  /// No description provided for @ledgerRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد المحاولة'**
+  String get ledgerRetry;
+
+  /// No description provided for @ledgerFromServer.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الإنترنت، ولا تُحفظ على هاتفك'**
+  String get ledgerFromServer;
+
+  /// No description provided for @customerOlder.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض القيود الأقدم'**
+  String get customerOlder;
+
+  /// No description provided for @customerOlderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيود أقدم (من الإنترنت)'**
+  String get customerOlderTitle;
 }
 
 class _AppLocalizationsDelegate

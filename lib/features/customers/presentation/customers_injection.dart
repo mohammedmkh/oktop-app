@@ -20,5 +20,7 @@ void initCustomersDependencies() {
   getIt.registerFactory(() => CustomerCubit(
         watchCustomerUseCase: getIt(),
         watchEntriesUseCase: getIt(),
+        fetchOnlineEntriesUseCase: getIt(),
+        getLocalWindowDaysUseCase: getIt(),
       ));
 }

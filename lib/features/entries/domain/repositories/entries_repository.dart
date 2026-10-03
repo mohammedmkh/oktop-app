@@ -13,6 +13,11 @@ abstract class EntriesRepository {
 
   Stream<EntryRecord?> watchEntry(String id);
 
+  /// Entries from the SERVER for what is older than the phone keeps (needs internet). They are shown, never stored.
+  /// [page] starts at 1. Failure codes: `NETWORK_ERROR`, `TIMEOUT`...
+  Future<Either<Failure, OnlineEntries>> fetchOnline(EntryQuery query,
+      {int page = 1});
+
   /// How many days back the phone keeps entries (the server's setting, from the first sync).
   Future<int> localWindowDays();
 

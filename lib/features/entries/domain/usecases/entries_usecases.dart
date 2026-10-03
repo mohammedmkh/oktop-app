@@ -101,3 +101,13 @@ class GetLocalWindowDaysUseCase {
 
   Future<int> call() => repository.localWindowDays();
 }
+
+class FetchOnlineEntriesUseCase {
+  FetchOnlineEntriesUseCase({required this.repository});
+
+  final EntriesRepository repository;
+
+  Future<Either<Failure, OnlineEntries>> call(EntryQuery query,
+          {int page = 1}) =>
+      repository.fetchOnline(query, page: page);
+}

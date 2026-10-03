@@ -4,6 +4,7 @@ import 'package:oktop_app/core/errors/expentions.dart';
 import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/features/sync/data/datasources/changes_applier.dart';
 import 'package:oktop_app/features/sync/data/datasources/outbox_store.dart';
+import 'package:oktop_app/features/sync/data/datasources/pruner.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_remote_data_source.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_state_store.dart';
 import 'package:oktop_app/features/sync/domain/repositories/sync_repository.dart';
@@ -15,6 +16,7 @@ class SyncRepositoryImpl extends SyncRepository {
     required this.applier,
     required this.state,
     required this.outbox,
+    required this.pruner,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
@@ -23,6 +25,7 @@ class SyncRepositoryImpl extends SyncRepository {
   final ChangesApplier applier;
   final SyncStateStore state;
   final OutboxStore outbox;
+  final Pruner pruner;
   final DateTime Function() _clock;
 
   static const _pageSize = 500;
@@ -39,6 +42,10 @@ class SyncRepositoryImpl extends SyncRepository {
       await _push();
       if (!first) await _pull(); // a snapshot is already up to date
       await state.markSynced(_clock());
+      // old, settled entries that the server has leave the phone (at most once a day); never worth failing a sync
+      try {
+        await pruner.pruneIfDue();
+      } catch (_) {}
       return const Right(null);
     } on ServerException catch (e) {
       return Left(e.errorModel.toFailure());

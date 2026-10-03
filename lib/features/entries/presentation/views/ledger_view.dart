@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oktop_app/core/errors/failure.dart';
+import 'package:oktop_app/core/errors/failure_texts.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/core/utils/money.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
@@ -126,7 +128,32 @@ class _LedgerViewState extends State<LedgerView> {
   Widget _list(
       BuildContext context, EntriesListState state, AppLocalizations t) {
     final entries = state.entries;
-    if (entries == null) {
+    // an online read that did not work: say it needs internet, never show a partial list as if it were complete
+    if (state.online && state.failureCode != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                state.failureCode == 'NETWORK_ERROR' ||
+                        state.failureCode == 'TIMEOUT'
+                    ? t.ledgerNeedsInternet(state.windowDays)
+                    : t.failureText(Failure(code: state.failureCode!)),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: context.read<EntriesListCubit>().retryOnline,
+                child: Text(t.ledgerRetry),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    if (entries == null || (state.online && state.loading && entries.isEmpty)) {
       return const Center(child: CircularProgressIndicator());
     }
     if (entries.isEmpty) return Center(child: Text(t.ledgerEmpty));
@@ -142,7 +169,23 @@ class _LedgerViewState extends State<LedgerView> {
       }
       rows.add(_EntryTile(entry: e, color: _color(e.status)));
     }
-    return ListView(controller: _scroll, children: rows);
+    return ListView(
+      controller: _scroll,
+      children: [
+        if (state.online)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            child: Text(t.ledgerFromServer,
+                style: Theme.of(context).textTheme.bodySmall),
+          ),
+        ...rows,
+        if (state.loading)
+          const Padding(
+            padding: EdgeInsets.all(16),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+      ],
+    );
   }
 }
 

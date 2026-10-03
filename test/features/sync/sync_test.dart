@@ -7,6 +7,7 @@ import 'package:oktop_app/core/errors/error_model.dart';
 import 'package:oktop_app/core/errors/expentions.dart';
 import 'package:oktop_app/features/sync/data/datasources/changes_applier.dart';
 import 'package:oktop_app/features/sync/data/datasources/outbox_store.dart';
+import 'package:oktop_app/features/sync/data/datasources/pruner.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_remote_data_source.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_state_store.dart';
 import 'package:oktop_app/features/sync/data/repositories/sync_repository_impl.dart';
@@ -184,6 +185,7 @@ void main() {
       applier: ChangesApplier(db),
       state: state,
       outbox: OutboxStore(db),
+      pruner: Pruner(db, state),
       clock: () => DateTime.utc(2026, 10, 3),
     );
     api.bootstrap = {

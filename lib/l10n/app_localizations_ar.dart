@@ -565,4 +565,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeCustomers => 'الزبائن';
+
+  @override
+  String ledgerNeedsInternet(int days) {
+    return 'هذا العرض يحتاج إنترنت، لأن بياناته أقدم من آخر $days يوماً المحفوظة على هاتفك.';
+  }
+
+  @override
+  String get ledgerRetry => 'أعد المحاولة';
+
+  @override
+  String get ledgerFromServer => 'من الإنترنت، ولا تُحفظ على هاتفك';
+
+  @override
+  String get customerOlder => 'عرض القيود الأقدم';
+
+  @override
+  String get customerOlderTitle => 'قيود أقدم (من الإنترنت)';
 }
