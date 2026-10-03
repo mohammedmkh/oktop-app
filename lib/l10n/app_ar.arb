@@ -209,5 +209,22 @@
 
   "settingsChannels": "القنوات",
   "channelsTitle": "القنوات",
-  "channelsHint": "أخفِ القنوات التي لا تستخدمها، فلا تظهر عند التسجيل."
+  "channelsHint": "أخفِ القنوات التي لا تستخدمها، فلا تظهر عند التسجيل.",
+
+  "customersTitle": "الزبائن",
+  "customersOnlyOwing": "عليهم دين",
+  "customersEmpty": "لا يوجد زبائن",
+  "customerOwes": "عليه {amount}",
+  "@customerOwes": {
+    "placeholders": { "amount": { "type": "String" } }
+  },
+  "customerSettled": "مسدّد",
+  "customerCredit": "له رصيد {amount}",
+  "@customerCredit": {
+    "placeholders": { "amount": { "type": "String" } }
+  },
+  "customerBalance": "الرصيد",
+  "customerEntries": "القيود",
+  "customerPayAll": "سداد كامل",
+  "homeCustomers": "الزبائن"
 }

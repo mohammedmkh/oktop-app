@@ -41,6 +41,9 @@ class EntriesRepositoryImpl extends EntriesRepository {
         if (query.to != null) {
           cond = cond & t.businessDate.isSmallerOrEqualValue(query.to!);
         }
+        if (query.contactId != null) {
+          cond = cond & t.contactId.equals(query.contactId!);
+        }
         final q = query.search.trim();
         if (q.isNotEmpty) {
           cond = cond &

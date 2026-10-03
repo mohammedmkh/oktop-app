@@ -531,4 +531,38 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get channelsHint =>
       'أخفِ القنوات التي لا تستخدمها، فلا تظهر عند التسجيل.';
+
+  @override
+  String get customersTitle => 'الزبائن';
+
+  @override
+  String get customersOnlyOwing => 'عليهم دين';
+
+  @override
+  String get customersEmpty => 'لا يوجد زبائن';
+
+  @override
+  String customerOwes(String amount) {
+    return 'عليه $amount';
+  }
+
+  @override
+  String get customerSettled => 'مسدّد';
+
+  @override
+  String customerCredit(String amount) {
+    return 'له رصيد $amount';
+  }
+
+  @override
+  String get customerBalance => 'الرصيد';
+
+  @override
+  String get customerEntries => 'القيود';
+
+  @override
+  String get customerPayAll => 'سداد كامل';
+
+  @override
+  String get homeCustomers => 'الزبائن';
 }

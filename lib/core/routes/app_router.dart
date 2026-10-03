@@ -14,7 +14,11 @@ import 'package:oktop_app/features/capture/presentation/cubit/review_cubit.dart'
 import 'package:oktop_app/features/capture/presentation/views/capture_view.dart';
 import 'package:oktop_app/features/capture/presentation/views/captures_view.dart';
 import 'package:oktop_app/features/capture/presentation/views/review_view.dart';
+import 'package:oktop_app/features/customers/presentation/cubit/customers_cubits.dart';
+import 'package:oktop_app/features/customers/presentation/views/customer_view.dart';
+import 'package:oktop_app/features/customers/presentation/views/customers_view.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
+import 'package:oktop_app/features/entries/domain/logic/contact_matcher.dart';
 import 'package:oktop_app/features/entries/presentation/cubit/channels_cubit.dart';
 import 'package:oktop_app/features/entries/presentation/cubit/entry_details_cubit.dart';
 import 'package:oktop_app/features/entries/presentation/cubit/entry_form_cubit.dart';
@@ -87,8 +91,21 @@ final GoRouter router = GoRouter(
       path: "/entries/new",
       builder: (context, state) => BlocProvider(
         // `?kind=repayment` opens the repayment form of a debts ledger
-        create: (context) => getIt<EntryFormCubit>()
-          ..startNew(kind: state.uri.queryParameters['kind'] ?? 'payment'),
+        // from a customer's screen: `contact` (id, name, phone) and, for a full repayment, `amount`
+        create: (context) {
+          final q = state.uri.queryParameters;
+          return getIt<EntryFormCubit>()
+            ..startNew(
+              kind: q['kind'] ?? 'payment',
+              contact: q['contact'] == null
+                  ? null
+                  : KnownContact(
+                      id: q['contact']!,
+                      name: q['name'] ?? '',
+                      phone: q['phone']),
+              amount: int.tryParse(q['amount'] ?? ''),
+            );
+        },
         child: const EntryFormView(),
       ),
     ),
@@ -113,6 +130,21 @@ final GoRouter router = GoRouter(
       builder: (context, state) => BlocProvider(
         create: (context) => getIt<ChannelsCubit>(),
         child: const ChannelsView(),
+      ),
+    ),
+    GoRoute(
+      path: "/customers",
+      builder: (context, state) => BlocProvider(
+        create: (context) => getIt<CustomersListCubit>(),
+        child: const CustomersView(),
+      ),
+    ),
+    GoRoute(
+      path: "/customers/:id",
+      builder: (context, state) => BlocProvider(
+        create: (context) =>
+            getIt<CustomerCubit>()..load(state.pathParameters['id']!),
+        child: const CustomerView(),
       ),
     ),
   ],

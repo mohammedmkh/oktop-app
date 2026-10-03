@@ -140,7 +140,9 @@ class EntryFormCubit extends Cubit<EntryFormState> {
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   /// A new entry. [kind] is `debt` or `repayment` in a debts ledger.
-  Future<void> startNew({String kind = 'payment'}) async {
+  /// [contact] and [amount] (minor units) come from the customer's screen: a debt or a repayment for them.
+  Future<void> startNew(
+      {String kind = 'payment', KnownContact? contact, int? amount}) async {
     final context = await getEntryFormContextUseCase();
     emit(EntryFormState(
       phase: EntryFormPhase.ready,

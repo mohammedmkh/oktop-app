@@ -37,13 +37,17 @@ class EntryItem {
 
 /// What the list shows: a search text over name and phone, and an inclusive range of days.
 class EntryQuery {
-  const EntryQuery({this.search = '', this.from, this.to, this.limit = 50});
+  const EntryQuery(
+      {this.search = '', this.from, this.to, this.contactId, this.limit = 50});
 
   final String search;
 
   /// `YYYY-MM-DD`, inclusive; `null` = no bound.
   final String? from;
   final String? to;
+
+  /// Only this customer's (or contact's) entries.
+  final String? contactId;
 
   /// How many entries to read; the list asks for more as it scrolls.
   final int limit;
@@ -58,6 +62,7 @@ class EntryQuery {
         search: search ?? this.search,
         from: clearRange ? null : (from ?? this.from),
         to: clearRange ? null : (to ?? this.to),
+        contactId: contactId,
         limit: limit ?? this.limit,
       );
 }

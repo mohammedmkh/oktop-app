@@ -1077,6 +1077,66 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أخفِ القنوات التي لا تستخدمها، فلا تظهر عند التسجيل.'**
   String get channelsHint;
+
+  /// No description provided for @customersTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الزبائن'**
+  String get customersTitle;
+
+  /// No description provided for @customersOnlyOwing.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليهم دين'**
+  String get customersOnlyOwing;
+
+  /// No description provided for @customersEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد زبائن'**
+  String get customersEmpty;
+
+  /// No description provided for @customerOwes.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليه {amount}'**
+  String customerOwes(String amount);
+
+  /// No description provided for @customerSettled.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسدّد'**
+  String get customerSettled;
+
+  /// No description provided for @customerCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'له رصيد {amount}'**
+  String customerCredit(String amount);
+
+  /// No description provided for @customerBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد'**
+  String get customerBalance;
+
+  /// No description provided for @customerEntries.
+  ///
+  /// In ar, this message translates to:
+  /// **'القيود'**
+  String get customerEntries;
+
+  /// No description provided for @customerPayAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'سداد كامل'**
+  String get customerPayAll;
+
+  /// No description provided for @homeCustomers.
+  ///
+  /// In ar, this message translates to:
+  /// **'الزبائن'**
+  String get homeCustomers;
 }
 
 class _AppLocalizationsDelegate

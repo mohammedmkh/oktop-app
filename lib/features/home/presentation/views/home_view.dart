@@ -82,6 +82,14 @@ class HomeView extends StatelessWidget {
                   icon: const Icon(Icons.document_scanner),
                   label: Text(t.homeCapture),
                 ),
+                if (state.debts) ...[
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: () => customNavigate(context, '/customers'),
+                    icon: const Icon(Icons.groups_outlined),
+                    label: Text(t.homeCustomers),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
                   onPressed: () => customNavigate(context, '/captures'),
