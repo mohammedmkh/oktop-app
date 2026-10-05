@@ -291,6 +291,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'وصلت إلى حد الصفحات لهذا الشهر. الإدخال اليدوي يعمل كالمعتاد.';
 
   @override
+  String get errCaptureLimitDaily =>
+      'وصلت إلى حد الصفحات لليوم. جرّب غداً أو أدخل يدوياً.';
+
+  @override
   String get errCaptureNotInPlan => 'قراءة الصفحات غير متاحة في اشتراكك.';
 
   @override

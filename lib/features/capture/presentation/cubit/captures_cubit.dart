@@ -61,7 +61,7 @@ class CapturesCubit extends Cubit<CapturesState> {
     emit(state.copyWith(
       busy: {...state.busy}..remove(id),
       failureCode:
-          result.isLeft() ? result.fold((f) => f.code, (_) => null) : null,
+          result.isLeft() ? result.fold((f) => f.pageCode, (_) => null) : null,
     ));
   }
 

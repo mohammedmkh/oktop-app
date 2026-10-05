@@ -21,4 +21,8 @@ class Failure {
   final Map<String, dynamic> extensions;
 
   bool get isNetwork => code == 'NETWORK_ERROR' || code == 'TIMEOUT';
+
+  /// [code], except that a page refused for the DAILY limit is told apart from the monthly one (`LIMIT_DAILY`).
+  String get pageCode =>
+      code == 'LIMIT_EXCEEDED' && extensions['key'] == 'capture_pages_daily' ? 'LIMIT_DAILY' : code;
 }

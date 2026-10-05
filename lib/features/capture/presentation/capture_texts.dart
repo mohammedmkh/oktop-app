@@ -24,6 +24,7 @@ extension CaptureTexts on AppLocalizations {
   /// The message for a failed upload or a failed page action (a server code, or a network one).
   String pageFailure(String code) => switch (code) {
         'LIMIT_EXCEEDED' => errCaptureLimit,
+        'LIMIT_DAILY' => errCaptureLimitDaily,
         'FEATURE_NOT_IN_PLAN' => errCaptureNotInPlan,
         'capture_not_ready' => errNotReady,
         _ => failureText(Failure(code: code)),

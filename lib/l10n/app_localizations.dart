@@ -616,6 +616,12 @@ abstract class AppLocalizations {
   /// **'وصلت إلى حد الصفحات لهذا الشهر. الإدخال اليدوي يعمل كالمعتاد.'**
   String get errCaptureLimit;
 
+  /// No description provided for @errCaptureLimitDaily.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت إلى حد الصفحات لليوم. جرّب غداً أو أدخل يدوياً.'**
+  String get errCaptureLimitDaily;
+
   /// No description provided for @errCaptureNotInPlan.
   ///
   /// In ar, this message translates to:

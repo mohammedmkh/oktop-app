@@ -70,7 +70,7 @@ class ReviewCubit extends Cubit<ReviewState> {
     result.fold(
       (failure) => emit(ReviewState(
           phase: ReviewPhase.failed,
-          failureCode: failure.code,
+          failureCode: failure.pageCode,
           context: context)),
       (r) => emit(ReviewState(
         phase: ReviewPhase.ready,
@@ -136,7 +136,7 @@ class ReviewCubit extends Cubit<ReviewState> {
     final result = await savePageUseCase(captureId: id, rows: state.rows);
     result.fold(
       (failure) => emit(
-          state.copyWith(phase: ReviewPhase.ready, failureCode: failure.code)),
+          state.copyWith(phase: ReviewPhase.ready, failureCode: failure.pageCode)),
       (_) => emit(state.copyWith(phase: ReviewPhase.saved)),
     );
   }

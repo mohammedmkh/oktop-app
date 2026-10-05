@@ -45,7 +45,7 @@ class CaptureCubit extends Cubit<CaptureState> {
     emit(CaptureCheckingState());
     final checked = await checkPageUseCase(path: path);
     await checked.fold(
-      (failure) async => emit(CaptureFailureState(code: failure.code)),
+      (failure) async => emit(CaptureFailureState(code: failure.pageCode)),
       (check) async {
         if (check.isClear) return _prepare(path);
         emit(CaptureNeedsDecisionState(path: path, check: check));
@@ -63,7 +63,7 @@ class CaptureCubit extends Cubit<CaptureState> {
     emit(CapturePreparingState());
     final prepared = await preparePageUseCase(path: path);
     prepared.fold(
-      (failure) => emit(CaptureFailureState(code: failure.code)),
+      (failure) => emit(CaptureFailureState(code: failure.pageCode)),
       (page) {
         _pageId = _newId();
         emit(CaptureReadyState(page: page));
@@ -91,7 +91,7 @@ class CaptureCubit extends Cubit<CaptureState> {
     );
     result.fold(
       (failure) =>
-          emit(CaptureUploadFailedState(page: page, code: failure.code)),
+          emit(CaptureUploadFailedState(page: page, code: failure.pageCode)),
       (_) => emit(CaptureUploadedState()),
     );
   }
