@@ -101,5 +101,6 @@ class ErrorModel {
         status: status,
         errors: errors,
         extensions: extensions,
+        requestId: requestId,
       );
 }

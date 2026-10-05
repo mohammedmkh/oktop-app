@@ -86,6 +86,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'تم إيقاف هذا النشاط التجاري. تواصل مع الدعم.';
 
   @override
+  String get errDeviceTaken =>
+      'هذا الهاتف مسجَّل لحساب آخر. امسح بيانات التطبيق من إعدادات الهاتف ثم أعد المحاولة، أو اطلب من الدعم فصل الجهاز.';
+
+  @override
   String get errDeviceLimit => 'وصلت إلى الحد الأقصى من الأجهزة في اشتراكك.';
 
   @override

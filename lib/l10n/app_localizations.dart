@@ -238,6 +238,12 @@ abstract class AppLocalizations {
   /// **'تم إيقاف هذا النشاط التجاري. تواصل مع الدعم.'**
   String get errTenantSuspended;
 
+  /// No description provided for @errDeviceTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الهاتف مسجَّل لحساب آخر. امسح بيانات التطبيق من إعدادات الهاتف ثم أعد المحاولة، أو اطلب من الدعم فصل الجهاز.'**
+  String get errDeviceTaken;
+
   /// No description provided for @errDeviceLimit.
   ///
   /// In ar, this message translates to:

@@ -8,6 +8,7 @@ class Failure {
     this.status,
     this.errors = const [],
     this.extensions = const {},
+    this.requestId,
   });
 
   /// Stable code: a server code (`LIMIT_EXCEEDED`), a network one (`NETWORK_ERROR`, `TIMEOUT`) or a device one
@@ -19,6 +20,12 @@ class Failure {
   final int? status;
   final List<FieldError> errors;
   final Map<String, dynamic> extensions;
+
+  /// The server's id for this request: it finds the matching line in the backend log.
+  final String? requestId;
+
+  /// `true` when the server refused a field (`VALIDATION_FAILED`) with this field name, e.g. `device.id`.
+  bool hasFieldError(String field) => errors.any((e) => e.field == field);
 
   bool get isNetwork => code == 'NETWORK_ERROR' || code == 'TIMEOUT';
 
