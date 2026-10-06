@@ -18,17 +18,22 @@ class CustomersView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(t.customersTitle),
-        actions: const [
-          Padding(
+        actions: [
+          IconButton(
+            tooltip: t.remindersTitle,
+            icon: const Icon(Icons.notifications_none),
+            onPressed: () => context.push('/reminders'),
+          ),
+          const Padding(
             padding: EdgeInsetsDirectional.only(end: 16),
             child: Center(child: SyncStatusChip()),
           ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/entries/new?kind=debt'),
-        icon: const Icon(Icons.add),
-        label: Text(t.entryNewDebt),
+        onPressed: () => context.push('/customers/new'),
+        icon: const Icon(Icons.person_add_alt),
+        label: Text(t.addCustomerTitle),
       ),
       body: BlocBuilder<CustomersListCubit, CustomersListState>(
         builder: (context, state) {
@@ -36,6 +41,16 @@ class CustomersView extends StatelessWidget {
           return Column(
             children: [
               _OwedTotals(customers: state.customers),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(44)),
+                  onPressed: () => context.push('/entries/new?kind=debt'),
+                  icon: const Icon(Icons.add),
+                  label: Text(t.customersAddDebt),
+                ),
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                 child: TextField(

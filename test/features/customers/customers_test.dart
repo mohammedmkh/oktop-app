@@ -66,7 +66,7 @@ void main() {
   setUp(() async {
     db = AppDatabase.inMemory();
     final state = SyncStateStore(db);
-    repo = CustomersRepositoryImpl(db: db, state: state);
+    repo = CustomersRepositoryImpl(db: db, state: state, outbox: OutboxStore(db));
     await state
         .writeJson(SyncStateStore.tenantKey, {'id': 't', 'currency': 'ILS'});
     await state.writeJson(SyncStateStore.currenciesKey, [

@@ -1599,6 +1599,126 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم نسخ الرقم'**
   String get limitNumberCopied;
+
+  /// No description provided for @addCustomerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة عميل'**
+  String get addCustomerTitle;
+
+  /// No description provided for @addCustomerFromContacts.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار من جهات الاتصال'**
+  String get addCustomerFromContacts;
+
+  /// No description provided for @addCustomerName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get addCustomerName;
+
+  /// No description provided for @addCustomerPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الجوال'**
+  String get addCustomerPhone;
+
+  /// No description provided for @addCustomerConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get addCustomerConfirm;
+
+  /// No description provided for @addCustomerDenied.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُسمح بالوصول إلى جهات الاتصال. يمكنك كتابة الاسم والرقم بنفسك، أو السماح من إعدادات الهاتف.'**
+  String get addCustomerDenied;
+
+  /// No description provided for @addCustomerNameRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم العميل.'**
+  String get addCustomerNameRequired;
+
+  /// No description provided for @customersAddDebt.
+  ///
+  /// In ar, this message translates to:
+  /// **'دين جديد'**
+  String get customersAddDebt;
+
+  /// No description provided for @remindersTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحصيل الديون'**
+  String get remindersTitle;
+
+  /// No description provided for @remindersSoon.
+  ///
+  /// In ar, this message translates to:
+  /// **'قريباً'**
+  String get remindersSoon;
+
+  /// No description provided for @remindersToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get remindersToday;
+
+  /// No description provided for @remindersOld.
+  ///
+  /// In ar, this message translates to:
+  /// **'قديم'**
+  String get remindersOld;
+
+  /// No description provided for @remindersEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تذكير هنا. افتح صفحة عميل عليه دين واختر «تذكير بالتحصيل».'**
+  String get remindersEmpty;
+
+  /// No description provided for @reminderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير بالتحصيل'**
+  String get reminderTitle;
+
+  /// No description provided for @reminderNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تذكير مجدول'**
+  String get reminderNone;
+
+  /// No description provided for @reminderNextWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسبوع القادم'**
+  String get reminderNextWeek;
+
+  /// No description provided for @reminderNextMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر القادم'**
+  String get reminderNextMonth;
+
+  /// No description provided for @reminderCustomDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ مخصص'**
+  String get reminderCustomDate;
+
+  /// No description provided for @reminderClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء التذكير'**
+  String get reminderClear;
+
+  /// No description provided for @reminderNoPermission.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُسمح بالإشعارات: حُفظ التذكير في القائمة لكن لن يصلك إشعار. فعّلها من إعدادات الهاتف.'**
+  String get reminderNoPermission;
 }
 
 class _AppLocalizationsDelegate

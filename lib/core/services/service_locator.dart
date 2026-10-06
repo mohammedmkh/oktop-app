@@ -19,6 +19,7 @@ import 'package:oktop_app/features/entries/presentation/entries_injection.dart';
 import 'package:oktop_app/features/home/presentation/home_injection.dart';
 import 'package:oktop_app/features/ledger_setup/presentation/ledger_setup_injection.dart';
 import 'package:oktop_app/features/settings/presentation/settings_injection.dart';
+import 'package:oktop_app/features/reminders/presentation/reminders_injection.dart';
 import 'package:oktop_app/features/sync/presentation/sync_injection.dart';
 
 final getIt = GetIt.instance;
@@ -62,4 +63,5 @@ void setupServiceLocator() {
   initSettingsDependencies();
   initHomeDependencies();
   initCaptureDependencies();
+  initRemindersDependencies();
 }

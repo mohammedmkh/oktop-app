@@ -1,3 +1,4 @@
+import 'package:oktop_app/features/sync/data/datasources/outbox_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oktop_app/core/database/local/app_database.dart';
 import 'package:oktop_app/features/customers/data/repositories/customers_repository_impl.dart';
@@ -12,7 +13,7 @@ void main() {
   setUp(() async {
     db = AppDatabase.inMemory();
     final state = SyncStateStore(db);
-    repo = CustomersRepositoryImpl(db: db, state: state);
+    repo = CustomersRepositoryImpl(db: db, state: state, outbox: OutboxStore(db));
     await state
         .writeJson(SyncStateStore.tenantKey, {'id': 't', 'currency': 'ILS'});
     await state.writeJson(SyncStateStore.currenciesKey, [

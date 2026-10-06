@@ -1,3 +1,5 @@
+import 'package:dartz/dartz.dart';
+import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/features/customers/domain/entities/customer_item.dart';
 import 'package:oktop_app/features/customers/domain/repositories/customers_repository.dart';
 
@@ -17,4 +19,14 @@ class WatchCustomerUseCase {
   final CustomersRepository repository;
 
   Stream<CustomerItem?> call(String id) => repository.watchCustomer(id);
+}
+
+class AddCustomerUseCase {
+  AddCustomerUseCase({required this.repository});
+
+  final CustomersRepository repository;
+
+  Future<Either<Failure, String>> call(
+          {required String name, String phone = ''}) =>
+      repository.addCustomer(name: name, phone: phone);
 }

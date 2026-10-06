@@ -1,14 +1,26 @@
+import 'package:dartz/dartz.dart';
 import 'package:drift/drift.dart';
+import 'package:oktop_app/core/errors/failure.dart';
+import 'package:oktop_app/features/customers/domain/entities/phone_text.dart';
+import 'package:oktop_app/features/sync/data/datasources/outbox_store.dart';
+import 'package:uuid/uuid.dart';
 import 'package:oktop_app/core/database/local/app_database.dart';
 import 'package:oktop_app/features/customers/domain/entities/customer_item.dart';
 import 'package:oktop_app/features/customers/domain/repositories/customers_repository.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_state_store.dart';
 
 class CustomersRepositoryImpl extends CustomersRepository {
-  CustomersRepositoryImpl({required this.db, required this.state});
+  CustomersRepositoryImpl({
+    required this.db,
+    required this.state,
+    required this.outbox,
+    String Function()? newId,
+  }) : _newId = newId ?? (() => const Uuid().v7());
 
   final AppDatabase db;
   final SyncStateStore state;
+  final OutboxStore outbox;
+  final String Function() _newId;
 
   /// Re-reads when a contact changes, when something is waiting to be sent (it changes a balance) or when the
   /// currencies change.
@@ -51,6 +63,51 @@ class CustomersRepositoryImpl extends CustomersRepository {
             .getSingleOrNull();
         return r == null ? null : _item(r, await _context());
       });
+
+  @override
+  Future<Either<Failure, String>> addCustomer(
+      {required String name, String phone = ''}) async {
+    final cleanName = name.trim();
+    if (cleanName.isEmpty) return Left(Failure(code: 'NAME_REQUIRED'));
+    final number = cleanPhone(phone);
+    try {
+      // the same number is the same person: no second customer
+      if (number.isNotEmpty) {
+        final key = number.replaceAll('+', '');
+        final same = (await db.select(db.contacts).get()).where((c) {
+          final other = (c.phone ?? '').replaceAll(RegExp(r'[^0-9]'), '');
+          return other.isNotEmpty && _sameNumber(other, key);
+        });
+        if (same.isNotEmpty) return Right(same.first.id);
+      }
+      final id = _newId();
+      await outbox.record(
+        kind: 'contact',
+        payload: {
+          'id': id,
+          'name': cleanName,
+          'phone': number.isEmpty ? null : number,
+          'notes': null,
+        },
+        applyLocal: () => db.into(db.contacts).insertOnConflictUpdate(
+              ContactsCompanion.insert(
+                id: id,
+                name: cleanName,
+                phone: Value(number.isEmpty ? null : number),
+              ),
+            ),
+      );
+      return Right(id);
+    } catch (e) {
+      return Left(Failure(code: 'UNKNOWN', errMessage: e.toString()));
+    }
+  }
+
+  /// `+970598099091` and `0598099091` are the same number: compare the last nine digits.
+  static bool _sameNumber(String a, String b) {
+    String tail(String v) => v.length > 9 ? v.substring(v.length - 9) : v;
+    return a.length >= 7 && b.length >= 7 && tail(a) == tail(b);
+  }
 
   /// The default currency, the decimals of every currency and what is waiting to be sent per customer.
   Future<_Context> _context() async {

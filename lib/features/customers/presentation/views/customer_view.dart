@@ -8,6 +8,7 @@ import 'package:oktop_app/features/customers/domain/entities/customer_item.dart'
 import 'package:oktop_app/features/customers/presentation/cubit/customers_cubits.dart';
 import 'package:oktop_app/features/customers/presentation/views/customers_view.dart';
 import 'package:oktop_app/features/entries/presentation/entries_texts.dart';
+import 'package:oktop_app/features/reminders/presentation/views/reminder_section.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
 
 /// One customer: the balance, the buttons to add a debt or record a repayment (all or part), and their entries.
@@ -68,6 +69,10 @@ class CustomerView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
+              if (c.standing == CustomerStanding.owes) ...[
+                ReminderSection(contactId: c.id),
+                const SizedBox(height: 12),
+              ],
               FilledButton.icon(
                 onPressed: () => context.push(_newEntry(c, 'debt')),
                 icon: const Icon(Icons.add),

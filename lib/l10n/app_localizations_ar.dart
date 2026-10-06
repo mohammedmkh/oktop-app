@@ -817,4 +817,67 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get limitNumberCopied => 'تم نسخ الرقم';
+
+  @override
+  String get addCustomerTitle => 'إضافة عميل';
+
+  @override
+  String get addCustomerFromContacts => 'اختيار من جهات الاتصال';
+
+  @override
+  String get addCustomerName => 'الاسم';
+
+  @override
+  String get addCustomerPhone => 'رقم الجوال';
+
+  @override
+  String get addCustomerConfirm => 'تأكيد';
+
+  @override
+  String get addCustomerDenied =>
+      'لم يُسمح بالوصول إلى جهات الاتصال. يمكنك كتابة الاسم والرقم بنفسك، أو السماح من إعدادات الهاتف.';
+
+  @override
+  String get addCustomerNameRequired => 'اكتب اسم العميل.';
+
+  @override
+  String get customersAddDebt => 'دين جديد';
+
+  @override
+  String get remindersTitle => 'تحصيل الديون';
+
+  @override
+  String get remindersSoon => 'قريباً';
+
+  @override
+  String get remindersToday => 'اليوم';
+
+  @override
+  String get remindersOld => 'قديم';
+
+  @override
+  String get remindersEmpty =>
+      'لا تذكير هنا. افتح صفحة عميل عليه دين واختر «تذكير بالتحصيل».';
+
+  @override
+  String get reminderTitle => 'تذكير بالتحصيل';
+
+  @override
+  String get reminderNone => 'لا تذكير مجدول';
+
+  @override
+  String get reminderNextWeek => 'الأسبوع القادم';
+
+  @override
+  String get reminderNextMonth => 'الشهر القادم';
+
+  @override
+  String get reminderCustomDate => 'تاريخ مخصص';
+
+  @override
+  String get reminderClear => 'إلغاء التذكير';
+
+  @override
+  String get reminderNoPermission =>
+      'لم يُسمح بالإشعارات: حُفظ التذكير في القائمة لكن لن يصلك إشعار. فعّلها من إعدادات الهاتف.';
 }

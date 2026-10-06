@@ -17,7 +17,9 @@ import 'package:oktop_app/features/capture/presentation/views/captures_view.dart
 import 'package:oktop_app/features/capture/presentation/views/review_view.dart';
 import 'package:oktop_app/features/currencies/presentation/cubit/currencies_cubit.dart';
 import 'package:oktop_app/features/currencies/presentation/views/currencies_view.dart';
+import 'package:oktop_app/features/customers/presentation/cubit/add_customer_cubit.dart';
 import 'package:oktop_app/features/customers/presentation/cubit/customers_cubits.dart';
+import 'package:oktop_app/features/customers/presentation/views/add_customer_view.dart';
 import 'package:oktop_app/features/customers/presentation/views/customer_view.dart';
 import 'package:oktop_app/features/customers/presentation/views/customers_view.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
@@ -32,6 +34,8 @@ import 'package:oktop_app/features/entries/presentation/views/entry_form_view.da
 import 'package:oktop_app/features/entries/presentation/views/ledger_view.dart';
 import 'package:oktop_app/features/home/presentation/views/home_shell.dart';
 import 'package:oktop_app/features/ledger_setup/presentation/cubit/ledger_setup_cubit.dart';
+import 'package:oktop_app/features/reminders/presentation/cubit/reminders_cubit.dart';
+import 'package:oktop_app/features/reminders/presentation/views/reminders_view.dart';
 import 'package:oktop_app/features/ledger_setup/presentation/views/ledger_setup_view.dart';
 
 /// Makes the router look at the session again when it ends (the server refused the refresh token).
@@ -157,6 +161,20 @@ final GoRouter router = GoRouter(
       builder: (context, state) => BlocProvider(
         create: (context) => getIt<ChannelsCubit>(),
         child: const ChannelsView(),
+      ),
+    ),
+    GoRoute(
+      path: "/reminders",
+      builder: (context, state) => BlocProvider(
+        create: (context) => getIt<RemindersCubit>(),
+        child: const RemindersView(),
+      ),
+    ),
+    GoRoute(
+      path: "/customers/new",
+      builder: (context, state) => BlocProvider(
+        create: (context) => getIt<AddCustomerCubit>(),
+        child: const AddCustomerView(),
       ),
     ),
     GoRoute(
