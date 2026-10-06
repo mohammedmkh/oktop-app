@@ -70,16 +70,19 @@ class HomeView extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    _Shortcut(
-                      icon: Icons.document_scanner_outlined,
-                      label: t.cashShortcutRead,
-                      onTap: () => context.push('/capture'),
-                    ),
-                    _Shortcut(
-                      icon: Icons.collections_bookmark_outlined,
-                      label: t.cashShortcutPages,
-                      onTap: () => context.push('/captures'),
-                    ),
+                    // the operator can switch reading off: then there is nothing about it on the screen
+                    if (state.captureEnabled) ...[
+                      _Shortcut(
+                        icon: Icons.document_scanner_outlined,
+                        label: t.cashShortcutRead,
+                        onTap: () => context.push('/capture'),
+                      ),
+                      _Shortcut(
+                        icon: Icons.collections_bookmark_outlined,
+                        label: t.cashShortcutPages,
+                        onTap: () => context.push('/captures'),
+                      ),
+                    ],
                     _Shortcut(
                       icon: Icons.receipt_long_outlined,
                       label: t.cashShortcutRecords,

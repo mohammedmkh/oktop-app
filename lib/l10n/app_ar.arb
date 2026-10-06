@@ -315,5 +315,6 @@
   "setupOpeningTitle": "كم في الدرج الآن؟",
   "setupOpeningHelp": "اختياري. منه يبدأ رصيدك النقدي، ثم يزيد بالدخل وينقص بالمصروف.",
   "setupOpeningField": "النقد الحالي",
-  "setupStart": "ابدأ"
+  "setupStart": "ابدأ",
+  "errCaptureDisabled": "قراءة الصور متوقفة مؤقتاً. الإدخال اليدوي يعمل كالمعتاد."
 }

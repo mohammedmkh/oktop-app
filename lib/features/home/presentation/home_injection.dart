@@ -17,5 +17,6 @@ void initHomeDependencies() {
   getIt.registerFactory(() => CashBookCubit(
         watchCashUseCase: getIt(),
         watchEntriesUseCase: getIt(),
+        watchCaptureEnabledUseCase: getIt(),
       ));
 }

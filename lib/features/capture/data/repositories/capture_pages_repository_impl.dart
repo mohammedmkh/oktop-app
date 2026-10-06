@@ -241,6 +241,10 @@ class CapturePagesRepositoryImpl extends CapturePagesRepository {
       await call();
       return const Right(null);
     } on ServerException catch (e) {
+      // the operator switched reading off: hide it now, without waiting for the next sync to say so
+      if (e.errorModel.code == 'CAPTURE_DISABLED') {
+        await state.write(SyncStateStore.captureEnabledKey, 'false');
+      }
       return Left(e.errorModel.toFailure());
     } catch (e) {
       return Left(Failure(code: 'UNKNOWN', errMessage: e.toString()));

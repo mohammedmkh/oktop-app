@@ -90,7 +90,7 @@ class _EntryFormViewState extends State<EntryFormView> {
         if (s.phase == EntryFormPhase.saved) {
           context
               .read<SyncCubit>()
-              .sync(); // send it now if there is a connection
+              .syncSoon(); // sent after the calm wait (the operator sets it)
           context.pop();
         }
       },

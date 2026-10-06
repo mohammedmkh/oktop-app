@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:oktop_app/core/database/local/app_database.dart';
 import 'package:oktop_app/core/services/service_locator.dart';
 import 'package:oktop_app/features/sync/data/datasources/changes_applier.dart';
@@ -41,6 +43,14 @@ void initSyncDependencies() {
       syncNowUseCase: getIt(),
       syncInfoUseCase: getIt(),
       connectivity: getIt(),
+      // calm sync: the operator's delay plus a random extra, so phones do not all sync in the same second
+      pacing: () async {
+        final p = await getIt<SyncStateStore>().pacing;
+        final extra = p.jitter > 0 ? Random().nextInt(p.jitter * 1000 + 1) : 0;
+        return Duration(seconds: p.delay, milliseconds: extra);
+      },
     ),
   );
+  getIt.registerLazySingleton(
+      () => WatchCaptureEnabledUseCase(repository: getIt()));
 }

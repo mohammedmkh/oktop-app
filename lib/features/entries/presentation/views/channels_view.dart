@@ -30,7 +30,7 @@ class ChannelsView extends StatelessWidget {
                   value: !c.hidden,
                   onChanged: (shown) async {
                     await context.read<ChannelsCubit>().setHidden(c.id, !shown);
-                    if (context.mounted) context.read<SyncCubit>().sync();
+                    if (context.mounted) context.read<SyncCubit>().syncSoon();
                   },
                 ),
             ],

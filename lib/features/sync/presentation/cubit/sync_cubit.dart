@@ -13,11 +13,16 @@ class SyncCubit extends Cubit<SyncState> {
     required this.syncNowUseCase,
     required this.syncInfoUseCase,
     required this.connectivity,
+    this.pacing,
   }) : super(const SyncState());
 
   final SyncNowUseCase syncNowUseCase;
   final SyncInfoUseCase syncInfoUseCase;
   final Connectivity connectivity;
+
+  /// How long to wait after a save before syncing: the operator's delay plus a random extra. `null` = no wait.
+  final Future<Duration> Function()? pacing;
+  Timer? _soon;
 
   StreamSubscription<List<ConnectivityResult>>? _subscription;
   Timer? _backoff;
@@ -43,7 +48,21 @@ class SyncCubit extends Cubit<SyncState> {
     await sync();
   }
 
+  /// After the vendor saved something: sync once the calm wait is over, so a run of entries becomes one request. A save
+  /// during the wait joins the same sync. The manual button ([sync]) and opening the app stay immediate.
+  Future<void> syncSoon() async {
+    if (_blocked || _soon != null) return;
+    final wait = await pacing?.call() ?? Duration.zero;
+    if (_soon != null || isClosed) return;
+    _soon = Timer(wait, () {
+      _soon = null;
+      sync();
+    });
+  }
+
   void stop() {
+    _soon?.cancel();
+    _soon = null;
     _subscription?.cancel();
     _subscription = null;
     _backoff?.cancel();

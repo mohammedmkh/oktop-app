@@ -62,6 +62,7 @@ class SyncRepositoryImpl extends SyncRepository {
     await state.writeJson(SyncStateStore.settingsKey, data['settings']);
     await state.writeJson(SyncStateStore.currenciesKey, data['currencies']);
     await state.writeJson(SyncStateStore.cashKey, data['cash']);
+    await _writeFlags(data);
     await state.writeJson(SyncStateStore.entitlementsKey, data['entitlements']);
     await state.write(SyncStateStore.localWindowDaysKey,
         '${(data['localWindowDays'] as num?)?.toInt() ?? SyncStateStore.defaultLocalWindowDays}');
@@ -114,10 +115,25 @@ class SyncRepositoryImpl extends SyncRepository {
       await applier.apply(Map<String, dynamic>.from(data['changes'] as Map));
       await state.writeJson(SyncStateStore.currenciesKey, data['currencies']);
       await state.writeJson(SyncStateStore.cashKey, data['cash']);
+      await _writeFlags(data);
       await state.setCursor((data['nextCursor'] as num).toInt());
       hasMore = data['hasMore'] == true;
     }
   }
+
+  /// The operator's switches that come with every answer: is photo reading on, and how calmly to sync.
+  Future<void> _writeFlags(Map<String, dynamic> data) async {
+    if (data['captureEnabled'] is bool) {
+      await state.write(
+          SyncStateStore.captureEnabledKey, '${data['captureEnabled']}');
+    }
+    if (data['pacing'] is Map) {
+      await state.writeJson(SyncStateStore.pacingKey, data['pacing']);
+    }
+  }
+
+  @override
+  Stream<bool> watchCaptureEnabled() => state.watchCaptureEnabled();
 
   @override
   Future<int> pendingCount() => outbox.pendingCount();

@@ -1443,6 +1443,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ابدأ'**
   String get setupStart;
+
+  /// No description provided for @errCaptureDisabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة الصور متوقفة مؤقتاً. الإدخال اليدوي يعمل كالمعتاد.'**
+  String get errCaptureDisabled;
 }
 
 class _AppLocalizationsDelegate

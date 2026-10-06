@@ -18,6 +18,12 @@ class SyncStateStore {
 
   /// The cash balance per currency as of the last answer of the server (`cash` of the bootstrap and of every pull).
   static const cashKey = 'cash';
+
+  /// Is photo reading on for this business? (the operator's emergency switch and the plan; `false` hides every reading screen)
+  static const captureEnabledKey = 'captureEnabled';
+
+  /// How calmly to sync: `{delaySeconds, jitterSeconds}` set by the operator.
+  static const pacingKey = 'pacing';
   static const lastSyncAtKey = 'lastSyncAt';
 
   /// How many days of ordinary transactions the phone keeps when the server did not say (platform default).
@@ -51,6 +57,24 @@ class SyncStateStore {
   Future<int> get localWindowDays async =>
       int.tryParse(await read(localWindowDaysKey) ?? '') ??
       defaultLocalWindowDays;
+
+  /// On unless the server said otherwise (a phone that has not synced yet shows everything).
+  Future<bool> get captureEnabled async => (await read(captureEnabledKey)) != 'false';
+
+  /// Kept current: the flag changes when a sync brings a different answer.
+  Stream<bool> watchCaptureEnabled() => _db
+      .customSelect('select 1', readsFrom: {_db.syncState})
+      .watch()
+      .asyncMap((_) => captureEnabled);
+
+  /// The wait after a save: the operator's delay plus a random extra up to the jitter (seconds).
+  Future<({int delay, int jitter})> get pacing async {
+    final p = await readJson(pacingKey);
+    return (
+      delay: p is Map ? (p['delaySeconds'] as num?)?.toInt() ?? 30 : 30,
+      jitter: p is Map ? (p['jitterSeconds'] as num?)?.toInt() ?? 15 : 15,
+    );
+  }
 
   /// The id of the business this phone's data belongs to.
   Future<String?> get tenantId async {

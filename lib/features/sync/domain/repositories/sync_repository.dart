@@ -6,6 +6,10 @@ abstract class SyncRepository {
   /// since the last one. Safe to call at any time and to repeat.
   Future<Either<Failure, void>> sync();
 
+  /// Is photo reading on for this business? Kept current; the operator can switch it off for everyone, and the answer of
+  /// every sync carries it. `true` until the server says otherwise.
+  Stream<bool> watchCaptureEnabled();
+
   /// Facts made on the phone that the server has not accepted yet.
   Future<int> pendingCount();
 

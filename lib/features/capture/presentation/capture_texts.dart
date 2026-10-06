@@ -26,6 +26,7 @@ extension CaptureTexts on AppLocalizations {
         'LIMIT_EXCEEDED' => errCaptureLimit,
         'LIMIT_DAILY' => errCaptureLimitDaily,
         'FEATURE_NOT_IN_PLAN' => errCaptureNotInPlan,
+        'CAPTURE_DISABLED' => errCaptureDisabled,
         'capture_not_ready' => errNotReady,
         _ => failureText(Failure(code: code)),
       };

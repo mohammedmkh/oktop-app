@@ -34,6 +34,8 @@ class FakeSyncRepository extends SyncRepository {
   @override
   Future<Either<Failure, void>> sync() async => result;
   @override
+  Stream<bool> watchCaptureEnabled() => Stream.value(true);
+  @override
   Future<int> pendingCount() async => pending;
   @override
   Future<DateTime?> lastSyncAt() async => last;
@@ -100,6 +102,8 @@ Widget app(SyncCubit sync) => MaterialApp(
             create: (_) => CashBookCubit(
               watchCashUseCase: WatchCashUseCase(repository: FakeCash()),
               watchEntriesUseCase: WatchEntriesUseCase(repository: FakeEntries()),
+              watchCaptureEnabledUseCase:
+                  WatchCaptureEnabledUseCase(repository: FakeSyncRepository()),
             )..load(),
           ),
           BlocProvider(

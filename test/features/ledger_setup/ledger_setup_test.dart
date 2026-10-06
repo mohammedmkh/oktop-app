@@ -84,6 +84,8 @@ class FakeSync extends SyncRepository {
   }
 
   @override
+  Stream<bool> watchCaptureEnabled() => Stream.value(true);
+  @override
   Future<int> pendingCount() async => 0;
   @override
   Future<DateTime?> lastSyncAt() async => null;

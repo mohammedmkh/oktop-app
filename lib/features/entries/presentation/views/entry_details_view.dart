@@ -23,7 +23,7 @@ class EntryDetailsView extends StatelessWidget {
       };
 
   /// Sends what was just recorded if there is a connection.
-  void _sync(BuildContext context) => context.read<SyncCubit>().sync();
+  void _sync(BuildContext context) => context.read<SyncCubit>().syncSoon();
 
   Future<void> _confirmVoid(BuildContext context) async {
     final t = AppLocalizations.of(context)!;

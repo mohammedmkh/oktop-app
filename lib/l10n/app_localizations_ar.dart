@@ -727,4 +727,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get setupStart => 'ابدأ';
+
+  @override
+  String get errCaptureDisabled =>
+      'قراءة الصور متوقفة مؤقتاً. الإدخال اليدوي يعمل كالمعتاد.';
 }
