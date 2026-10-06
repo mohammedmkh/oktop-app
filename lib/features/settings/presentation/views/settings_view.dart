@@ -63,7 +63,12 @@ class SettingsView extends StatelessWidget {
                       title: Text(t.settingsCurrencies),
                       subtitle: Text(info.currency),
                       trailing: const Icon(Icons.chevron_left),
-                      onTap: () => context.push('/currencies'),
+                      onTap: () async {
+                        final info = context.read<BusinessInfoCubit>();
+                        await context.push('/currencies');
+                        // the default may have changed: show the new one
+                        info.load();
+                      },
                     ),
                     ListTile(
                       leading: const Icon(Icons.phone_android),
