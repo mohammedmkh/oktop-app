@@ -1459,7 +1459,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideRepaymentBody.
   ///
   /// In ar, this message translates to:
-  /// **'اكتب «سداد من» ثم اسم العميل. ينقص من دينه ويدخل النقدية. مثل: ٤ سداد من محمد مخيمر'**
+  /// **'اكتب «سداد من» أو «دفع دين» أو «واصل» ثم اسم العميل. ينقص من دينه ويدخل النقدية. مثل: ٤ سداد من محمد مخيمر'**
   String get guideRepaymentBody;
 
   /// No description provided for @guideCurrencyTitle.

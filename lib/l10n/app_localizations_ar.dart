@@ -743,7 +743,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get guideRepaymentBody =>
-      'اكتب «سداد من» ثم اسم العميل. ينقص من دينه ويدخل النقدية. مثل: ٤ سداد من محمد مخيمر';
+      'اكتب «سداد من» أو «دفع دين» أو «واصل» ثم اسم العميل. ينقص من دينه ويدخل النقدية. مثل: ٤ سداد من محمد مخيمر';
 
   @override
   String get guideCurrencyTitle => 'العملة';
