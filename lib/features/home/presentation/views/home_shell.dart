@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oktop_app/core/services/service_locator.dart';
 import 'package:oktop_app/features/auth/presentation/cubit/logout_cubit.dart';
+import 'package:oktop_app/features/capture/presentation/cubit/captures_cubit.dart';
+import 'package:oktop_app/features/capture/presentation/views/paper_ai_view.dart';
 import 'package:oktop_app/features/customers/presentation/cubit/customers_cubits.dart';
 import 'package:oktop_app/features/customers/presentation/views/customers_view.dart';
 import 'package:oktop_app/features/home/presentation/cubit/cash_book_cubit.dart';
@@ -49,6 +51,7 @@ class _HomeShellState extends State<HomeShell> {
       providers: [
         BlocProvider.value(value: _gate),
         BlocProvider(create: (_) => getIt<CashBookCubit>()..load()),
+        BlocProvider(create: (_) => getIt<CapturesCubit>()),
         BlocProvider(create: (_) => getIt<LogoutCubit>()),
         BlocProvider(create: (_) => getIt<BusinessInfoCubit>()..load()),
       ],
@@ -74,6 +77,7 @@ class _HomeShellState extends State<HomeShell> {
                 create: (_) => getIt<CustomersListCubit>(),
                 child: const CustomersView(),
               ),
+              const PaperAiView(),
               const SettingsView(),
             ],
           ),
@@ -89,6 +93,10 @@ class _HomeShellState extends State<HomeShell> {
                   icon: const Icon(Icons.menu_book_outlined),
                   selectedIcon: const Icon(Icons.menu_book),
                   label: t.navDebts),
+              NavigationDestination(
+                  icon: const Icon(Icons.auto_awesome_outlined),
+                  selectedIcon: const Icon(Icons.auto_awesome),
+                  label: t.navPaperAi),
               NavigationDestination(
                   icon: const Icon(Icons.grid_view_outlined),
                   selectedIcon: const Icon(Icons.grid_view_rounded),

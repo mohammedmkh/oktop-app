@@ -120,8 +120,6 @@
   "errCaptureNotInPlan": "قراءة الصفحات غير متاحة في اشتراكك.",
   "errNotReady": "الصفحة غير جاهزة بعد.",
   "homePages": "صفحاتي",
-  "pagesTitle": "صفحاتي",
-  "pagesEmpty": "لم تصوّر أي صفحة بعد",
   "pageOf": "صفحة {date}",
   "@pageOf": {
     "placeholders": {
@@ -165,14 +163,8 @@
   "reviewFieldCustomer": "الزبون",
   "reviewFieldPhone": "الجوال",
   "reviewFieldAmount": "المبلغ",
-  "reviewFieldChannel": "القناة",
   "reviewFieldNote": "ملاحظة",
-  "reviewFieldStatus": "الحالة",
   "reviewFieldDate": "التاريخ",
-  "reviewNoChannel": "بدون قناة",
-  "reviewStatusConfirmed": "مؤكد",
-  "reviewStatusUnverified": "غير مؤكد",
-  "reviewStatusDebt": "دين",
   "reviewRowAlready": "مسجّل سابقاً",
   "reviewRowCrossed": "مشطوب في الدفتر",
   "reviewRowRestore": "أعده",
@@ -218,17 +210,13 @@
   "entryVoid": "إلغاء القيد",
   "entryRestore": "استعادة القيد",
   "entryVoidTitle": "إلغاء هذا القيد؟",
-  "entryVoidBody": "يمكنك استعادته لاحقاً.",
+  "entryVoidBody": "ينتقل إلى «القيود الملغاة» في الإعدادات، وتستطيع استعادته أو تعديله أو حذفه نهائياً من هناك.",
   "entrySourceCapture": "من صفحة مصوّرة",
   "entrySourceManual": "إدخال يدوي",
   "entryDuplicateTitle": "قد يكون هذا القيد مكرراً",
   "entryDuplicateKeep": "ليس مكرراً، أبقِه",
   "entryDuplicateDiscard": "مكرر، احذفه",
   "entryDuplicateMerge": "ادمجهما",
-  "entryStatusChange": "تغيير الحالة",
-  "settingsChannels": "القنوات",
-  "channelsTitle": "القنوات",
-  "channelsHint": "أخفِ القنوات التي لا تستخدمها، فلا تظهر عند التسجيل.",
   "customersTitle": "الزبائن",
   "customersOnlyOwing": "عليهم دين",
   "customersEmpty": "لا يوجد زبائن",
@@ -292,9 +280,6 @@
   "cashExpense": "المصروف",
   "cashAddIncome": "دخل",
   "cashAddExpense": "مصروف",
-  "cashShortcutRead": "قراءة صفحة",
-  "cashShortcutPages": "صفحاتي",
-  "cashShortcutRecords": "السجل",
   "cashRecent": "المعاملات",
   "cashRecentEmpty": "لا معاملات بعد. سجّل أول دخل أو مصروف.",
   "entryKindIncome": "دخل",
@@ -375,5 +360,54 @@
   "reminderNextMonth": "الشهر القادم",
   "reminderCustomDate": "تاريخ مخصص",
   "reminderClear": "إلغاء التذكير",
-  "reminderNoPermission": "لم يُسمح بالإشعارات: حُفظ التذكير في القائمة لكن لن يصلك إشعار. فعّلها من إعدادات الهاتف."
+  "reminderNoPermission": "لم يُسمح بالإشعارات: حُفظ التذكير في القائمة لكن لن يصلك إشعار. فعّلها من إعدادات الهاتف.",
+  "reviewKnownCustomer": "زبون موجود في قائمتك",
+  "ledgerToday": "اليوم",
+  "ledgerYesterday": "أمس",
+  "ledgerWeekdays": "الاثنين,الثلاثاء,الأربعاء,الخميس,الجمعة,السبت,الأحد",
+  "ledgerFilterAll": "الكل",
+  "ledgerDayIncome": "دخل {amount}",
+  "@ledgerDayIncome": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerDayExpense": "مصروف {amount}",
+  "@ledgerDayExpense": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerFromPhoto": "من صورة",
+  "navPaperAi": "ورقي AI",
+  "paperAiWaiting": "بانتظار المراجعة",
+  "paperAiDone": "تمّت",
+  "paperAiShoot": "صوّر ورقة",
+  "paperAiWaitingEmpty": "لا توجد صفحات بانتظارك. صوّر ورقة وسيقرؤها التطبيق ويطلب موافقتك.",
+  "paperAiDoneEmpty": "لم تُحفظ أي صفحة بعد.",
+  "paperAiHowToWrite": "كيف أكتب الصفحة؟",
+  "settingsRecords": "السجل (كل القيود)",
+  "settingsTrash": "القيود الملغاة (السلة)",
+  "trashTitle": "القيود الملغاة",
+  "trashEmpty": "السلة فارغة. القيد الذي تلغيه يظهر هنا، وتستطيع استعادته أو تعديله أو حذفه نهائياً.",
+  "trashHint": "اضغط على قيد لتعديله أو استعادته أو حذفه نهائياً.",
+  "trashEmptyAll": "تفريغ السلة",
+  "trashEmptyAllTitle": "تفريغ السلة؟",
+  "trashEmptyAllBody": "ستُحذف كل القيود الملغاة نهائياً ولا يمكن استرجاعها.",
+  "trashDeleteForever": "حذف نهائي",
+  "trashDeleteForeverTitle": "حذف هذا القيد نهائياً؟",
+  "trashDeleteForeverBody": "لا يمكن استرجاعه بعد ذلك. يلزمك إنترنت لإتمام الحذف.",
+  "trashDeleted": "تم الحذف النهائي",
+  "trashSomeFailed": "تعذّر حذف {count} من القيود. تأكد من الإنترنت وأن كل شيء أُرسل، ثم أعد المحاولة.",
+  "@trashSomeFailed": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  }
 }

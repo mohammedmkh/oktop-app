@@ -23,8 +23,10 @@ class EntryDetailsCubit extends Cubit<EntryDetailsState> {
   final GetEntryFormContextUseCase getEntryFormContextUseCase;
   final SetEntryStatusUseCase setEntryStatusUseCase;
   final ResolveDuplicateUseCase resolveDuplicateUseCase;
+  final DeleteEntryForeverUseCase? deleteForeverUseCase;
 
   EntryDetailsCubit({
+    this.deleteForeverUseCase,
     required this.watchEntryUseCase,
     required this.getEntryFormContextUseCase,
     required this.setEntryStatusUseCase,
@@ -44,6 +46,17 @@ class EntryDetailsCubit extends Cubit<EntryDetailsState> {
   Future<void> setStatus(String status) async {
     final result = await setEntryStatusUseCase(_id, status);
     result.fold((f) => emit(_with(f.code)), (_) {});
+  }
+
+  /// Erase this cancelled entry for good. `true` when it is gone.
+  Future<bool> deleteForever() async {
+    final use = deleteForeverUseCase;
+    if (use == null) return false;
+    final result = await use(_id);
+    return result.fold((f) {
+      emit(_with(f.code));
+      return false;
+    }, (_) => true);
   }
 
   /// [action]: `keep`, `discard` or `merge`.

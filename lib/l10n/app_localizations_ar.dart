@@ -308,12 +308,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homePages => 'صفحاتي';
 
   @override
-  String get pagesTitle => 'صفحاتي';
-
-  @override
-  String get pagesEmpty => 'لم تصوّر أي صفحة بعد';
-
-  @override
   String pageOf(String date) {
     return 'صفحة $date';
   }
@@ -386,28 +380,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reviewFieldAmount => 'المبلغ';
 
   @override
-  String get reviewFieldChannel => 'القناة';
-
-  @override
   String get reviewFieldNote => 'ملاحظة';
 
   @override
-  String get reviewFieldStatus => 'الحالة';
-
-  @override
   String get reviewFieldDate => 'التاريخ';
-
-  @override
-  String get reviewNoChannel => 'بدون قناة';
-
-  @override
-  String get reviewStatusConfirmed => 'مؤكد';
-
-  @override
-  String get reviewStatusUnverified => 'غير مؤكد';
-
-  @override
-  String get reviewStatusDebt => 'دين';
 
   @override
   String get reviewRowAlready => 'مسجّل سابقاً';
@@ -507,7 +483,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get entryVoidTitle => 'إلغاء هذا القيد؟';
 
   @override
-  String get entryVoidBody => 'يمكنك استعادته لاحقاً.';
+  String get entryVoidBody =>
+      'ينتقل إلى «القيود الملغاة» في الإعدادات، وتستطيع استعادته أو تعديله أو حذفه نهائياً من هناك.';
 
   @override
   String get entrySourceCapture => 'من صفحة مصوّرة';
@@ -526,19 +503,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get entryDuplicateMerge => 'ادمجهما';
-
-  @override
-  String get entryStatusChange => 'تغيير الحالة';
-
-  @override
-  String get settingsChannels => 'القنوات';
-
-  @override
-  String get channelsTitle => 'القنوات';
-
-  @override
-  String get channelsHint =>
-      'أخفِ القنوات التي لا تستخدمها، فلا تظهر عند التسجيل.';
 
   @override
   String get customersTitle => 'الزبائن';
@@ -653,15 +617,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cashAddExpense => 'مصروف';
-
-  @override
-  String get cashShortcutRead => 'قراءة صفحة';
-
-  @override
-  String get cashShortcutPages => 'صفحاتي';
-
-  @override
-  String get cashShortcutRecords => 'السجل';
 
   @override
   String get cashRecent => 'المعاملات';
@@ -880,4 +835,99 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get reminderNoPermission =>
       'لم يُسمح بالإشعارات: حُفظ التذكير في القائمة لكن لن يصلك إشعار. فعّلها من إعدادات الهاتف.';
+
+  @override
+  String get reviewKnownCustomer => 'زبون موجود في قائمتك';
+
+  @override
+  String get ledgerToday => 'اليوم';
+
+  @override
+  String get ledgerYesterday => 'أمس';
+
+  @override
+  String get ledgerWeekdays =>
+      'الاثنين,الثلاثاء,الأربعاء,الخميس,الجمعة,السبت,الأحد';
+
+  @override
+  String get ledgerFilterAll => 'الكل';
+
+  @override
+  String ledgerDayIncome(String amount) {
+    return 'دخل $amount';
+  }
+
+  @override
+  String ledgerDayExpense(String amount) {
+    return 'مصروف $amount';
+  }
+
+  @override
+  String get ledgerFromPhoto => 'من صورة';
+
+  @override
+  String get navPaperAi => 'ورقي AI';
+
+  @override
+  String get paperAiWaiting => 'بانتظار المراجعة';
+
+  @override
+  String get paperAiDone => 'تمّت';
+
+  @override
+  String get paperAiShoot => 'صوّر ورقة';
+
+  @override
+  String get paperAiWaitingEmpty =>
+      'لا توجد صفحات بانتظارك. صوّر ورقة وسيقرؤها التطبيق ويطلب موافقتك.';
+
+  @override
+  String get paperAiDoneEmpty => 'لم تُحفظ أي صفحة بعد.';
+
+  @override
+  String get paperAiHowToWrite => 'كيف أكتب الصفحة؟';
+
+  @override
+  String get settingsRecords => 'السجل (كل القيود)';
+
+  @override
+  String get settingsTrash => 'القيود الملغاة (السلة)';
+
+  @override
+  String get trashTitle => 'القيود الملغاة';
+
+  @override
+  String get trashEmpty =>
+      'السلة فارغة. القيد الذي تلغيه يظهر هنا، وتستطيع استعادته أو تعديله أو حذفه نهائياً.';
+
+  @override
+  String get trashHint => 'اضغط على قيد لتعديله أو استعادته أو حذفه نهائياً.';
+
+  @override
+  String get trashEmptyAll => 'تفريغ السلة';
+
+  @override
+  String get trashEmptyAllTitle => 'تفريغ السلة؟';
+
+  @override
+  String get trashEmptyAllBody =>
+      'ستُحذف كل القيود الملغاة نهائياً ولا يمكن استرجاعها.';
+
+  @override
+  String get trashDeleteForever => 'حذف نهائي';
+
+  @override
+  String get trashDeleteForeverTitle => 'حذف هذا القيد نهائياً؟';
+
+  @override
+  String get trashDeleteForeverBody =>
+      'لا يمكن استرجاعه بعد ذلك. يلزمك إنترنت لإتمام الحذف.';
+
+  @override
+  String get trashDeleted => 'تم الحذف النهائي';
+
+  @override
+  String trashSomeFailed(String count) {
+    return 'تعذّر حذف $count من القيود. تأكد من الإنترنت وأن كل شيء أُرسل، ثم أعد المحاولة.';
+  }
 }

@@ -9,11 +9,9 @@ import 'package:oktop_app/core/services/session_events.dart';
 import 'package:oktop_app/features/auth/presentation/cubit/login_cubit.dart';
 import 'package:oktop_app/features/auth/presentation/views/login_view.dart';
 import 'package:oktop_app/features/capture/presentation/cubit/capture_cubit.dart';
-import 'package:oktop_app/features/capture/presentation/cubit/captures_cubit.dart';
 import 'package:oktop_app/features/capture/presentation/cubit/review_cubit.dart';
 import 'package:oktop_app/features/capture/presentation/views/capture_guide_view.dart';
 import 'package:oktop_app/features/capture/presentation/views/capture_view.dart';
-import 'package:oktop_app/features/capture/presentation/views/captures_view.dart';
 import 'package:oktop_app/features/capture/presentation/views/review_view.dart';
 import 'package:oktop_app/features/currencies/presentation/cubit/currencies_cubit.dart';
 import 'package:oktop_app/features/currencies/presentation/views/currencies_view.dart';
@@ -24,14 +22,14 @@ import 'package:oktop_app/features/customers/presentation/views/customer_view.da
 import 'package:oktop_app/features/customers/presentation/views/customers_view.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
 import 'package:oktop_app/features/entries/domain/logic/contact_matcher.dart';
-import 'package:oktop_app/features/entries/presentation/cubit/channels_cubit.dart';
 import 'package:oktop_app/features/entries/presentation/cubit/entries_list_cubit.dart';
 import 'package:oktop_app/features/entries/presentation/cubit/entry_details_cubit.dart';
 import 'package:oktop_app/features/entries/presentation/cubit/entry_form_cubit.dart';
-import 'package:oktop_app/features/entries/presentation/views/channels_view.dart';
 import 'package:oktop_app/features/entries/presentation/views/entry_details_view.dart';
 import 'package:oktop_app/features/entries/presentation/views/entry_form_view.dart';
+import 'package:oktop_app/features/entries/presentation/cubit/trash_cubit.dart';
 import 'package:oktop_app/features/entries/presentation/views/ledger_view.dart';
+import 'package:oktop_app/features/entries/presentation/views/trash_view.dart';
 import 'package:oktop_app/features/home/presentation/views/home_shell.dart';
 import 'package:oktop_app/features/ledger_setup/presentation/cubit/ledger_setup_cubit.dart';
 import 'package:oktop_app/features/reminders/presentation/cubit/reminders_cubit.dart';
@@ -85,10 +83,18 @@ final GoRouter router = GoRouter(
       ),
     ),
     GoRoute(
-      path: "/captures",
+      path: "/trash",
       builder: (context, state) => BlocProvider(
-        create: (context) => getIt<CapturesCubit>(),
-        child: const CapturesView(),
+        create: (context) => getIt<TrashCubit>(),
+        child: const TrashView(),
+      ),
+    ),
+    GoRoute(
+      path: "/captures/:id/entries",
+      builder: (context, state) => BlocProvider(
+        create: (context) =>
+            getIt<EntriesListCubit>()..filterCapture(state.pathParameters['id']!),
+        child: LedgerView(title: state.extra as String?),
       ),
     ),
     GoRoute(
@@ -154,13 +160,6 @@ final GoRouter router = GoRouter(
         create: (context) =>
             getIt<EntryFormCubit>()..startEdit(state.extra as EntryRecord),
         child: const EntryFormView(),
-      ),
-    ),
-    GoRoute(
-      path: "/channels",
-      builder: (context, state) => BlocProvider(
-        create: (context) => getIt<ChannelsCubit>(),
-        child: const ChannelsView(),
       ),
     ),
     GoRoute(

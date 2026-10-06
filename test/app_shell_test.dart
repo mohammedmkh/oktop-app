@@ -124,7 +124,8 @@ void main() {
     await sync.sync();
     await tester.pumpWidget(app(sync));
     await tester.pumpAndSettle();
-    expect(find.text('قراءة صفحة'), findsOneWidget);
+    // reading and the pages live in the Paper AI tab, the records in the settings: not on the cash home
+    expect(find.text('قراءة صفحة'), findsNothing);
     expect(find.textContaining('495.00'), findsOneWidget); // the cash balance
     expect(find.text('محدّث'), findsOneWidget);
     final direction = Directionality.of(tester.element(find.byType(Scaffold)));

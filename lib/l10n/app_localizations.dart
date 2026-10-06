@@ -646,18 +646,6 @@ abstract class AppLocalizations {
   /// **'صفحاتي'**
   String get homePages;
 
-  /// No description provided for @pagesTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'صفحاتي'**
-  String get pagesTitle;
-
-  /// No description provided for @pagesEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'لم تصوّر أي صفحة بعد'**
-  String get pagesEmpty;
-
   /// No description provided for @pageOf.
   ///
   /// In ar, this message translates to:
@@ -790,53 +778,17 @@ abstract class AppLocalizations {
   /// **'المبلغ'**
   String get reviewFieldAmount;
 
-  /// No description provided for @reviewFieldChannel.
-  ///
-  /// In ar, this message translates to:
-  /// **'القناة'**
-  String get reviewFieldChannel;
-
   /// No description provided for @reviewFieldNote.
   ///
   /// In ar, this message translates to:
   /// **'ملاحظة'**
   String get reviewFieldNote;
 
-  /// No description provided for @reviewFieldStatus.
-  ///
-  /// In ar, this message translates to:
-  /// **'الحالة'**
-  String get reviewFieldStatus;
-
   /// No description provided for @reviewFieldDate.
   ///
   /// In ar, this message translates to:
   /// **'التاريخ'**
   String get reviewFieldDate;
-
-  /// No description provided for @reviewNoChannel.
-  ///
-  /// In ar, this message translates to:
-  /// **'بدون قناة'**
-  String get reviewNoChannel;
-
-  /// No description provided for @reviewStatusConfirmed.
-  ///
-  /// In ar, this message translates to:
-  /// **'مؤكد'**
-  String get reviewStatusConfirmed;
-
-  /// No description provided for @reviewStatusUnverified.
-  ///
-  /// In ar, this message translates to:
-  /// **'غير مؤكد'**
-  String get reviewStatusUnverified;
-
-  /// No description provided for @reviewStatusDebt.
-  ///
-  /// In ar, this message translates to:
-  /// **'دين'**
-  String get reviewStatusDebt;
 
   /// No description provided for @reviewRowAlready.
   ///
@@ -1027,7 +979,7 @@ abstract class AppLocalizations {
   /// No description provided for @entryVoidBody.
   ///
   /// In ar, this message translates to:
-  /// **'يمكنك استعادته لاحقاً.'**
+  /// **'ينتقل إلى «القيود الملغاة» في الإعدادات، وتستطيع استعادته أو تعديله أو حذفه نهائياً من هناك.'**
   String get entryVoidBody;
 
   /// No description provided for @entrySourceCapture.
@@ -1065,30 +1017,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ادمجهما'**
   String get entryDuplicateMerge;
-
-  /// No description provided for @entryStatusChange.
-  ///
-  /// In ar, this message translates to:
-  /// **'تغيير الحالة'**
-  String get entryStatusChange;
-
-  /// No description provided for @settingsChannels.
-  ///
-  /// In ar, this message translates to:
-  /// **'القنوات'**
-  String get settingsChannels;
-
-  /// No description provided for @channelsTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'القنوات'**
-  String get channelsTitle;
-
-  /// No description provided for @channelsHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'أخفِ القنوات التي لا تستخدمها، فلا تظهر عند التسجيل.'**
-  String get channelsHint;
 
   /// No description provided for @customersTitle.
   ///
@@ -1299,24 +1227,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مصروف'**
   String get cashAddExpense;
-
-  /// No description provided for @cashShortcutRead.
-  ///
-  /// In ar, this message translates to:
-  /// **'قراءة صفحة'**
-  String get cashShortcutRead;
-
-  /// No description provided for @cashShortcutPages.
-  ///
-  /// In ar, this message translates to:
-  /// **'صفحاتي'**
-  String get cashShortcutPages;
-
-  /// No description provided for @cashShortcutRecords.
-  ///
-  /// In ar, this message translates to:
-  /// **'السجل'**
-  String get cashShortcutRecords;
 
   /// No description provided for @cashRecent.
   ///
@@ -1719,6 +1629,174 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لم يُسمح بالإشعارات: حُفظ التذكير في القائمة لكن لن يصلك إشعار. فعّلها من إعدادات الهاتف.'**
   String get reminderNoPermission;
+
+  /// No description provided for @reviewKnownCustomer.
+  ///
+  /// In ar, this message translates to:
+  /// **'زبون موجود في قائمتك'**
+  String get reviewKnownCustomer;
+
+  /// No description provided for @ledgerToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get ledgerToday;
+
+  /// No description provided for @ledgerYesterday.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمس'**
+  String get ledgerYesterday;
+
+  /// No description provided for @ledgerWeekdays.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاثنين,الثلاثاء,الأربعاء,الخميس,الجمعة,السبت,الأحد'**
+  String get ledgerWeekdays;
+
+  /// No description provided for @ledgerFilterAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get ledgerFilterAll;
+
+  /// No description provided for @ledgerDayIncome.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخل {amount}'**
+  String ledgerDayIncome(String amount);
+
+  /// No description provided for @ledgerDayExpense.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف {amount}'**
+  String ledgerDayExpense(String amount);
+
+  /// No description provided for @ledgerFromPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'من صورة'**
+  String get ledgerFromPhoto;
+
+  /// No description provided for @navPaperAi.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورقي AI'**
+  String get navPaperAi;
+
+  /// No description provided for @paperAiWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار المراجعة'**
+  String get paperAiWaiting;
+
+  /// No description provided for @paperAiDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمّت'**
+  String get paperAiDone;
+
+  /// No description provided for @paperAiShoot.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر ورقة'**
+  String get paperAiShoot;
+
+  /// No description provided for @paperAiWaitingEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد صفحات بانتظارك. صوّر ورقة وسيقرؤها التطبيق ويطلب موافقتك.'**
+  String get paperAiWaitingEmpty;
+
+  /// No description provided for @paperAiDoneEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُحفظ أي صفحة بعد.'**
+  String get paperAiDoneEmpty;
+
+  /// No description provided for @paperAiHowToWrite.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف أكتب الصفحة؟'**
+  String get paperAiHowToWrite;
+
+  /// No description provided for @settingsRecords.
+  ///
+  /// In ar, this message translates to:
+  /// **'السجل (كل القيود)'**
+  String get settingsRecords;
+
+  /// No description provided for @settingsTrash.
+  ///
+  /// In ar, this message translates to:
+  /// **'القيود الملغاة (السلة)'**
+  String get settingsTrash;
+
+  /// No description provided for @trashTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'القيود الملغاة'**
+  String get trashTitle;
+
+  /// No description provided for @trashEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلة فارغة. القيد الذي تلغيه يظهر هنا، وتستطيع استعادته أو تعديله أو حذفه نهائياً.'**
+  String get trashEmpty;
+
+  /// No description provided for @trashHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على قيد لتعديله أو استعادته أو حذفه نهائياً.'**
+  String get trashHint;
+
+  /// No description provided for @trashEmptyAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفريغ السلة'**
+  String get trashEmptyAll;
+
+  /// No description provided for @trashEmptyAllTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفريغ السلة؟'**
+  String get trashEmptyAllTitle;
+
+  /// No description provided for @trashEmptyAllBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحذف كل القيود الملغاة نهائياً ولا يمكن استرجاعها.'**
+  String get trashEmptyAllBody;
+
+  /// No description provided for @trashDeleteForever.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف نهائي'**
+  String get trashDeleteForever;
+
+  /// No description provided for @trashDeleteForeverTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف هذا القيد نهائياً؟'**
+  String get trashDeleteForeverTitle;
+
+  /// No description provided for @trashDeleteForeverBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن استرجاعه بعد ذلك. يلزمك إنترنت لإتمام الحذف.'**
+  String get trashDeleteForeverBody;
+
+  /// No description provided for @trashDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحذف النهائي'**
+  String get trashDeleted;
+
+  /// No description provided for @trashSomeFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حذف {count} من القيود. تأكد من الإنترنت وأن كل شيء أُرسل، ثم أعد المحاولة.'**
+  String trashSomeFailed(String count);
 }
 
 class _AppLocalizationsDelegate

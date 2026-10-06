@@ -15,6 +15,23 @@ class WatchEntriesUseCase {
       repository.watchEntries(query);
 }
 
+class WatchVoidedEntriesUseCase {
+  WatchVoidedEntriesUseCase({required this.repository});
+
+  final EntriesRepository repository;
+
+  Stream<List<EntryItem>> call() => repository.watchVoided();
+}
+
+class DeleteEntryForeverUseCase {
+  DeleteEntryForeverUseCase({required this.repository});
+
+  final EntriesRepository repository;
+
+  Future<Either<Failure, void>> call(String id) =>
+      repository.deleteForever(id);
+}
+
 class WatchEntryUseCase {
   WatchEntryUseCase({required this.repository});
 

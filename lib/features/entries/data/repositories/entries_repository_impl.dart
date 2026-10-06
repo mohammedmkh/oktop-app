@@ -61,6 +61,9 @@ class EntriesRepositoryImpl extends EntriesRepository {
         if (query.kinds != null) {
           cond = cond & t.entryKind.isIn(query.kinds!);
         }
+        if (query.captureId != null) {
+          cond = cond & t.captureId.equals(query.captureId!);
+        }
         final q = query.search.trim();
         if (q.isNotEmpty) {
           cond = cond &
@@ -91,6 +94,7 @@ class EntriesRepositoryImpl extends EntriesRepository {
             isDuplicateSuspected: r.duplicateState == 'suspected',
             note: r.note ?? '',
             recordedAt: r.recordedAt,
+            source: r.source,
           ),
       ];
     });
@@ -121,8 +125,11 @@ class EntriesRepositoryImpl extends EntriesRepository {
         if (query.from != null) 'filter[businessDate][gte]': query.from,
         if (query.to != null) 'filter[businessDate][lte]': query.to,
         if (query.contactId != null) 'filter[contactId]': query.contactId,
+        if (query.captureId != null) 'filter[captureId]': query.captureId,
         // voided entries are left out, as on the phone
         'filter[status][in]': 'unverified,confirmed,debt',
+        if (query.kinds != null && query.kinds!.isNotEmpty)
+          'filter[entryKind][in]': query.kinds!.join(','),
       }) as Map;
       final exponents = await _exponents();
       return Right(OnlineEntries(
@@ -139,6 +146,8 @@ class EntriesRepositoryImpl extends EntriesRepository {
               status: r['status'] as String,
               entryKind: r['entryKind'] as String? ?? 'payment',
               isDuplicateSuspected: r['duplicateState'] == 'suspected',
+              note: r['note'] as String? ?? '',
+              source: r['source'] as String? ?? 'manual',
             ),
         ],
         total: ((answer['meta'] as Map?)?['total'] as num?)?.toInt() ?? 0,
@@ -248,7 +257,7 @@ class EntriesRepositoryImpl extends EntriesRepository {
     final rows = await (db.select(db.contacts)
           ..where((t) => t.name.like('%$q%') | t.phone.like('%$q%'))
           ..orderBy([(t) => OrderingTerm.asc(t.name)])
-          ..limit(8))
+          ..limit(20))
         .get();
     return [
       for (final c in rows) KnownContact(id: c.id, name: c.name, phone: c.phone)
@@ -391,6 +400,90 @@ class EntriesRepositoryImpl extends EntriesRepository {
                 ..where((t) => t.id.equals(id)))
               .write(TransactionsCompanion(status: Value(status))),
         );
+      });
+
+  @override
+  Stream<List<EntryItem>> watchVoided() {
+    final select = db.select(db.transactions)
+      ..where((t) => t.status.equals('void'))
+      ..orderBy([
+        (t) => OrderingTerm.desc(t.businessDate),
+        (t) => OrderingTerm.desc(t.recordedAt),
+      ]);
+    return select.watch().asyncMap((rows) async {
+      final exponents = await _exponents();
+      return [
+        for (final r in rows)
+          EntryItem(
+            id: r.id,
+            businessDate: r.businessDate,
+            name: r.counterpartyName ?? '',
+            phone: r.counterpartyPhone ?? '',
+            amount: r.amount,
+            currency: r.currency,
+            exponent: exponents[r.currency] ?? 2,
+            status: r.status,
+            entryKind: r.entryKind,
+            isDuplicateSuspected: false,
+            note: r.note ?? '',
+            recordedAt: r.recordedAt,
+            source: r.source,
+          ),
+      ];
+    });
+  }
+
+  @override
+  Future<Either<Failure, void>> deleteForever(String id) async {
+    try {
+      final row = await (db.select(db.transactions)
+            ..where((t) => t.id.equals(id)))
+          .getSingleOrNull();
+      if (row == null) return const Right(null);
+      if (row.status != 'void') {
+        return Left(Failure(code: 'CONFLICT'));
+      }
+      // what is still waiting to be sent about this entry
+      final waiting = await db.customSelect(
+        "SELECT kind FROM outbox WHERE state = 'pending' AND payload LIKE ?",
+        variables: [Variable.withString('%$id%')],
+        readsFrom: {db.outbox},
+      ).get();
+      final kinds = [for (final r in waiting) r.read<String>('kind')];
+      if (kinds.contains('transaction')) {
+        // the server never got it: nothing to erase there, drop it and everything queued about it
+        await _dropLocal(id, queue: true);
+        return const Right(null);
+      }
+      if (kinds.isNotEmpty) return Left(Failure(code: 'UNSENT_DATA'));
+      if (!await networkInfo.isConnected) {
+        return Left(Failure(code: 'NETWORK_ERROR'));
+      }
+      try {
+        await api.delete('${EndPoints.transactions}/$id');
+      } on ServerException catch (e) {
+        // the server has no such entry any more: the phone's copy goes too
+        if (e.errorModel.code != 'NOT_FOUND') {
+          return Left(e.errorModel.toFailure());
+        }
+      }
+      await _dropLocal(id);
+      return const Right(null);
+    } catch (e) {
+      return Left(Failure(code: 'UNKNOWN', errMessage: e.toString()));
+    }
+  }
+
+  Future<void> _dropLocal(String id, {bool queue = false}) =>
+      db.transaction(() async {
+        if (queue) {
+          await db.customUpdate(
+            'DELETE FROM outbox WHERE payload LIKE ?',
+            variables: [Variable.withString('%$id%')],
+            updates: {db.outbox},
+          );
+        }
+        await (db.delete(db.transactions)..where((t) => t.id.equals(id))).go();
       });
 
   @override

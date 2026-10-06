@@ -77,9 +77,9 @@ class _CaptureViewState extends State<CaptureView> {
           }
           if (state is CaptureUploadedState) {
             showToast(t.captureUploaded);
-            // the page is read in the background: look for it right away and go to the pages list
+            // the page is read in the background: look for it right away and go back to the Paper AI tab
             context.read<SyncCubit>().sync();
-            context.pushReplacement('/captures');
+            context.pop();
           }
         },
         builder: (context, state) {

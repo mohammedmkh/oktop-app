@@ -292,23 +292,38 @@ class _RowCard extends StatelessWidget {
                   error: needsFix && debtLike && row.name.trim().isEmpty
                       ? t.reviewCustomerRequired
                       : null,
+                ).copyWith(
+                  // the customer found in the list is told inside the field itself
+                  hintText: suggestions.isNotEmpty ? suggestions.first.name : null,
+                  suffixIcon: row.contactId != null
+                      ? const Icon(Icons.how_to_reg, color: AppColors.income)
+                      : null,
+                  helperText:
+                      row.contactId != null ? t.reviewKnownCustomer : null,
                 ),
                 onChanged: (v) => cubit.setName(row.rowIndex, v),
               ),
               // the customers that look like what was typed: tap one instead of retyping
+              // at most 20, as a short scrolling list: the vendor keeps typing to narrow it down
               if (suggestions.isNotEmpty && row.contactId == null)
-                Wrap(
-                  spacing: 6,
-                  children: [
-                    for (final k in suggestions)
-                      ActionChip(
-                        avatar: const Icon(Icons.person_outline, size: 16),
-                        label: Text(k.name),
-                        onPressed: enabled
-                            ? () => cubit.pickContact(row.rowIndex, k)
-                            : null,
-                      ),
-                  ],
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 176),
+                  child: ListView(
+                    shrinkWrap: true,
+                    children: [
+                      for (final k in suggestions)
+                        ListTile(
+                          dense: true,
+                          visualDensity: VisualDensity.compact,
+                          leading: const Icon(Icons.person_outline, size: 18),
+                          title: Text(k.name),
+                          subtitle: (k.phone ?? '').isEmpty ? null : Text(k.phone!),
+                          onTap: enabled
+                              ? () => cubit.pickContact(row.rowIndex, k)
+                              : null,
+                        ),
+                    ],
+                  ),
                 ),
               // no matching customer: the name is added as a new one when the page is saved
               if (debtLike && row.contactId == null && row.name.trim().isNotEmpty)
@@ -343,63 +358,13 @@ class _RowCard extends StatelessWidget {
               onChanged: (v) => cubit.setAmountText(row.rowIndex, v),
             ),
             const SizedBox(height: 10),
-            if (!expense && context.showPhone) ...[
-              TextFormField(
-                key: ValueKey('phone-${row.rowIndex}'),
-                initialValue: row.phone,
-                enabled: enabled,
-                keyboardType: TextInputType.phone,
-                decoration: _decoration(t.reviewFieldPhone, ReviewField.phone),
-                onChanged: (v) => cubit.setPhone(row.rowIndex, v),
-              ),
-              const SizedBox(height: 10),
-            ],
-            if (row.kind == 'payment' && context.showChannel && !context.debts) ...[
-              DropdownButtonFormField<String?>(
-                key: ValueKey('channel-${row.rowIndex}'),
-                initialValue: context.channels.any((c) => c.id == row.channelId)
-                    ? row.channelId
-                    : null,
-                decoration:
-                    _decoration(t.reviewFieldChannel, ReviewField.channel),
-                items: [
-                  DropdownMenuItem<String?>(
-                      value: null, child: Text(t.reviewNoChannel)),
-                  for (final c in context.channels)
-                    DropdownMenuItem<String?>(
-                        value: c.id, child: Text(c.label)),
-                ],
-                onChanged:
-                    enabled ? (v) => cubit.setChannel(row.rowIndex, v) : null,
-              ),
-              const SizedBox(height: 10),
-            ],
-            if (row.kind == 'payment' && !context.debts) ...[
-              DropdownButtonFormField<String>(
-                key: ValueKey('status-${row.rowIndex}'),
-                initialValue: row.status,
-                decoration:
-                    _decoration(t.reviewFieldStatus, ReviewField.status),
-                items: [
-                  DropdownMenuItem(
-                      value: 'confirmed', child: Text(t.reviewStatusConfirmed)),
-                  DropdownMenuItem(
-                      value: 'unverified',
-                      child: Text(t.reviewStatusUnverified)),
-                  DropdownMenuItem(
-                      value: 'debt', child: Text(t.reviewStatusDebt)),
-                ],
-                onChanged: enabled
-                    ? (v) => v == null ? null : cubit.setStatus(row.rowIndex, v)
-                    : null,
-              ),
-              const SizedBox(height: 10),
-            ],
             if (context.showNote) ...[
               TextFormField(
                 key: ValueKey('note-${row.rowIndex}'),
                 initialValue: row.note,
                 enabled: enabled,
+                maxLength: maxNoteText,
+                maxLines: null,
                 decoration: _decoration(t.reviewFieldNote, ReviewField.note),
                 onChanged: (v) => cubit.setNote(row.rowIndex, v),
               ),

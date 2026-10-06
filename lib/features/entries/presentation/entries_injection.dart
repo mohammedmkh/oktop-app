@@ -3,9 +3,9 @@ import 'package:oktop_app/core/services/service_locator.dart';
 import 'package:oktop_app/features/entries/data/repositories/entries_repository_impl.dart';
 import 'package:oktop_app/features/entries/domain/repositories/entries_repository.dart';
 import 'package:oktop_app/features/entries/domain/usecases/entries_usecases.dart';
-import 'package:oktop_app/features/entries/presentation/cubit/channels_cubit.dart';
 import 'package:oktop_app/features/entries/presentation/cubit/entries_list_cubit.dart';
 import 'package:oktop_app/features/entries/presentation/cubit/entry_details_cubit.dart';
+import 'package:oktop_app/features/entries/presentation/cubit/trash_cubit.dart';
 import 'package:oktop_app/features/entries/presentation/cubit/entry_form_cubit.dart';
 
 void initEntriesDependencies() {
@@ -26,6 +26,10 @@ void initEntriesDependencies() {
   getIt.registerLazySingleton(() => WatchEntriesUseCase(repository: getIt()));
   getIt.registerLazySingleton(() => WatchEntryUseCase(repository: getIt()));
   getIt.registerLazySingleton(
+      () => WatchVoidedEntriesUseCase(repository: getIt()));
+  getIt.registerLazySingleton(
+      () => DeleteEntryForeverUseCase(repository: getIt()));
+  getIt.registerLazySingleton(
       () => FetchOnlineEntriesUseCase(repository: getIt()));
   getIt.registerLazySingleton(
       () => GetLocalWindowDaysUseCase(repository: getIt()));
@@ -37,9 +41,6 @@ void initEntriesDependencies() {
   getIt.registerLazySingleton(() => SetEntryStatusUseCase(repository: getIt()));
   getIt.registerLazySingleton(
       () => ResolveDuplicateUseCase(repository: getIt()));
-  getIt.registerLazySingleton(() => WatchChannelsUseCase(repository: getIt()));
-  getIt.registerLazySingleton(
-      () => SetChannelHiddenUseCase(repository: getIt()));
 
   // 3. Cubits
   getIt.registerFactory(() => EntriesListCubit(
@@ -53,14 +54,15 @@ void initEntriesDependencies() {
         addEntryUseCase: getIt(),
         editEntryUseCase: getIt(),
       ));
+  getIt.registerFactory(() => TrashCubit(
+        watchVoidedUseCase: getIt(),
+        deleteForeverUseCase: getIt(),
+      ));
   getIt.registerFactory(() => EntryDetailsCubit(
         watchEntryUseCase: getIt(),
         getEntryFormContextUseCase: getIt(),
         setEntryStatusUseCase: getIt(),
         resolveDuplicateUseCase: getIt(),
-      ));
-  getIt.registerFactory(() => ChannelsCubit(
-        watchChannelsUseCase: getIt(),
-        setChannelHiddenUseCase: getIt(),
+        deleteForeverUseCase: getIt(),
       ));
 }

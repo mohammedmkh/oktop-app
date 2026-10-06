@@ -13,9 +13,13 @@ class EntryItem {
     required this.isDuplicateSuspected,
     this.note = '',
     this.recordedAt = '',
+    this.source = 'manual',
   });
 
   final String id;
+
+  /// `manual` or `capture` (read from a photographed page).
+  final String source;
 
   /// `YYYY-MM-DD`
   final String businessDate;
@@ -51,6 +55,7 @@ class EntryQuery {
       this.to,
       this.contactId,
       this.kinds,
+      this.captureId,
       this.limit = 50});
 
   /// How many entries one online page holds.
@@ -68,6 +73,9 @@ class EntryQuery {
   /// Only these kinds of entry (`payment`, `expense`, `debt`, `repayment`); `null` = all.
   final Set<String>? kinds;
 
+  /// Only the entries a photographed page made.
+  final String? captureId;
+
   /// How many entries to read; the list asks for more as it scrolls.
   final int limit;
 
@@ -76,13 +84,17 @@ class EntryQuery {
           String? from,
           String? to,
           bool clearRange = false,
+          Set<String>? kinds,
+          bool clearKinds = false,
+          String? captureId,
           int? limit}) =>
       EntryQuery(
         search: search ?? this.search,
         from: clearRange ? null : (from ?? this.from),
         to: clearRange ? null : (to ?? this.to),
         contactId: contactId,
-        kinds: kinds,
+        kinds: clearKinds ? null : (kinds ?? this.kinds),
+        captureId: captureId ?? this.captureId,
         limit: limit ?? this.limit,
       );
 }

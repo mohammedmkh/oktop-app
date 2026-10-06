@@ -66,30 +66,6 @@ class HomeView extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    // the operator can switch reading off: then there is nothing about it on the screen
-                    if (state.captureEnabled) ...[
-                      _Shortcut(
-                        icon: Icons.document_scanner_outlined,
-                        label: t.cashShortcutRead,
-                        onTap: () => context.push('/capture'),
-                      ),
-                      _Shortcut(
-                        icon: Icons.collections_bookmark_outlined,
-                        label: t.cashShortcutPages,
-                        onTap: () => context.push('/captures'),
-                      ),
-                    ],
-                    _Shortcut(
-                      icon: Icons.receipt_long_outlined,
-                      label: t.cashShortcutRecords,
-                      onTap: () => context.push('/records'),
-                    ),
-                  ],
-                ),
                 const SizedBox(height: 24),
                 Text('${t.cashRecent} (${recent.length})',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -242,40 +218,6 @@ class _BigAction extends StatelessWidget {
                         fontWeight: FontWeight.w700)),
               ],
             ),
-          ),
-        ),
-      );
-}
-
-class _Shortcut extends StatelessWidget {
-  const _Shortcut(
-      {required this.icon, required this.label, required this.onTap});
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-        borderRadius: BorderRadius.circular(AppTheme.radius),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(6),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: AppColors.brand.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(AppTheme.radius),
-                ),
-                child: Icon(icon, color: AppColors.brand),
-              ),
-              const SizedBox(height: 6),
-              Text(label, style: Theme.of(context).textTheme.bodySmall),
-            ],
           ),
         ),
       );

@@ -182,28 +182,6 @@ class _EntryFormViewState extends State<EntryFormView> {
                       else
                         for (final column in ctx.columns)
                           ..._field(context, s, ctx, column, busy),
-                      if (!s.needsCustomer && !s.isExpense) ...[
-                        DropdownButtonFormField<String>(
-                          initialValue: s.status,
-                          decoration:
-                              InputDecoration(labelText: t.reviewFieldStatus),
-                          items: [
-                            DropdownMenuItem(
-                                value: 'confirmed',
-                                child: Text(t.reviewStatusConfirmed)),
-                            DropdownMenuItem(
-                                value: 'unverified',
-                                child: Text(t.reviewStatusUnverified)),
-                            DropdownMenuItem(
-                                value: 'debt', child: Text(t.reviewStatusDebt)),
-                          ],
-                          // an entry's status is changed from its details once it exists
-                          onChanged: busy || s.isEditing
-                              ? null
-                              : (v) => v == null ? null : cubit.setStatus(v),
-                        ),
-                        const SizedBox(height: 12),
-                      ],
                       const SizedBox(height: 4),
                       if (s.limitInfo != null)
                         LimitReachedCard(info: s.limitInfo!)
@@ -330,23 +308,8 @@ class _EntryFormViewState extends State<EntryFormView> {
           gap,
         ];
       case 'channel':
-        if (s.needsCustomer) return const [];
-        return [
-          DropdownButtonFormField<String?>(
-            initialValue: ctx.channels.any((k) => k.id == s.channelId)
-                ? s.channelId
-                : null,
-            decoration: InputDecoration(labelText: c.label),
-            items: [
-              DropdownMenuItem<String?>(
-                  value: null, child: Text(t.reviewNoChannel)),
-              for (final k in ctx.channels)
-                DropdownMenuItem<String?>(value: k.id, child: Text(k.label)),
-            ],
-            onChanged: busy ? null : cubit.setChannel,
-          ),
-          gap,
-        ];
+        // the app has no payment channel any more
+        return const [];
       case 'note':
         return [
           TextFormField(

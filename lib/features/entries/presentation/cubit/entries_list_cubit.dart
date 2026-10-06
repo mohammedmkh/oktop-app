@@ -131,6 +131,15 @@ class EntriesListCubit extends Cubit<EntriesListState> {
   void setSearch(String text) =>
       _read(state.query.copyWith(search: text, limit: pageSize));
 
+  /// Only the entries a photographed page made.
+  void filterCapture(String captureId) =>
+      _read(state.query.copyWith(captureId: captureId, limit: pageSize));
+
+  /// Only this kind of entry (`payment`, `expense`, `debt`, `repayment`); `null` = all.
+  void setKind(String? kind) => _read(kind == null
+      ? state.query.copyWith(clearKinds: true, limit: pageSize)
+      : state.query.copyWith(kinds: {kind}, limit: pageSize));
+
   /// A range of days (`YYYY-MM-DD`); both `null` clears it.
   void setRange(String? from, String? to) => _read(from == null && to == null
       ? state.query.copyWith(clearRange: true, limit: pageSize)

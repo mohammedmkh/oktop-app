@@ -15,13 +15,6 @@ import 'package:oktop_app/l10n/app_localizations.dart';
 class EntryDetailsView extends StatelessWidget {
   const EntryDetailsView({super.key});
 
-  static Color _color(String status) => switch (status) {
-        'confirmed' => AppColors.confirmed,
-        'debt' => AppColors.debt,
-        'void' => AppColors.voided,
-        _ => AppColors.unconfirmed,
-      };
-
   /// Sends what was just recorded if there is a connection.
   void _sync(BuildContext context) => context.read<SyncCubit>().syncSoon();
 
@@ -49,6 +42,32 @@ class EntryDetailsView extends StatelessWidget {
     }
   }
 
+  Future<void> _confirmDeleteForever(BuildContext context) async {
+    final t = AppLocalizations.of(context)!;
+    final cubit = context.read<EntryDetailsCubit>();
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(t.trashDeleteForeverTitle),
+        content: Text(t.trashDeleteForeverBody),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(dialog, false),
+              child: Text(t.cancel)),
+          TextButton(
+              onPressed: () => Navigator.pop(dialog, true),
+              child: Text(t.trashDeleteForever)),
+        ],
+      ),
+    );
+    if (yes != true) return;
+    final gone = await cubit.deleteForever();
+    if (gone && context.mounted) {
+      showToast(t.trashDeleted);
+      context.pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
@@ -73,21 +92,16 @@ class EntryDetailsView extends StatelessWidget {
         final isVoid = e.status == 'void';
         final amount =
             '${Money.format(e.amount, exponent: ctx.exponentOf(e.currency))} ${e.currency}';
-        final channel = ctx.channels
-            .where((c) => c.id == e.channelId)
-            .map((c) => c.label)
-            .firstOrNull;
         return Scaffold(
           appBar: AppBar(
             title: Text(t.entryDetailsTitle),
             actions: [
-              if (!isVoid)
-                IconButton(
-                  tooltip: t.entryEdit,
-                  icon: const Icon(Icons.edit_outlined),
-                  onPressed: () =>
-                      context.push('/entries/${e.id}/edit', extra: e),
-                ),
+              IconButton(
+                tooltip: t.entryEdit,
+                icon: const Icon(Icons.edit_outlined),
+                onPressed: () =>
+                    context.push('/entries/${e.id}/edit', extra: e),
+              ),
             ],
           ),
           body: ListView(
@@ -99,16 +113,6 @@ class EntryDetailsView extends StatelessWidget {
                         .textTheme
                         .headlineMedium
                         ?.copyWith(fontWeight: FontWeight.w700)),
-              ),
-              const SizedBox(height: 8),
-              Center(
-                child: Chip(
-                  label: Text(t.entryStatus(e.status)),
-                  backgroundColor: _color(e.status).withValues(alpha: 0.15),
-                  side: BorderSide.none,
-                  labelStyle: TextStyle(
-                      color: _color(e.status), fontWeight: FontWeight.w600),
-                ),
               ),
               const SizedBox(height: 16),
               if (e.duplicateState == 'suspected')
@@ -124,8 +128,6 @@ class EntryDetailsView extends StatelessWidget {
                     e.name),
               if (e.phone.isNotEmpty)
                 _line(context, t.reviewFieldPhone, e.phone),
-              if (channel != null)
-                _line(context, t.reviewFieldChannel, channel),
               if (t.entryKind(e.entryKind).isNotEmpty)
                 _line(context, '', t.entryKind(e.entryKind)),
               if (e.note.isNotEmpty) _line(context, t.reviewFieldNote, e.note),
@@ -139,39 +141,24 @@ class EntryDetailsView extends StatelessWidget {
                       ? t.entrySourceCapture
                       : t.entrySourceManual),
               const Divider(height: 32),
-              if (!isVoid && !ctx.debts) ...[
-                Text(t.entryStatusChange,
-                    style: Theme.of(context).textTheme.titleSmall),
-                const SizedBox(height: 8),
-                SegmentedButton<String>(
-                  segments: [
-                    ButtonSegment(
-                        value: 'unverified',
-                        label: Text(t.reviewStatusUnverified)),
-                    ButtonSegment(
-                        value: 'confirmed',
-                        label: Text(t.reviewStatusConfirmed)),
-                    ButtonSegment(
-                        value: 'debt', label: Text(t.reviewStatusDebt)),
-                  ],
-                  selected: {e.status},
-                  onSelectionChanged: (v) async {
-                    await cubit.setStatus(v.first);
-                    if (context.mounted) _sync(context);
-                  },
-                ),
-                const SizedBox(height: 16),
-              ],
-              if (isVoid)
+              if (isVoid) ...[
                 OutlinedButton.icon(
                   onPressed: () async {
-                    await cubit
-                        .setStatus(ctx.debts ? 'confirmed' : 'unverified');
+                    await cubit.setStatus('confirmed');
                     if (context.mounted) _sync(context);
                   },
                   icon: const Icon(Icons.restore),
                   label: Text(t.entryRestore),
-                )
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  style:
+                      OutlinedButton.styleFrom(foregroundColor: AppColors.debt),
+                  onPressed: () => _confirmDeleteForever(context),
+                  icon: const Icon(Icons.delete_forever_outlined),
+                  label: Text(t.trashDeleteForever),
+                ),
+              ]
               else
                 OutlinedButton.icon(
                   style:

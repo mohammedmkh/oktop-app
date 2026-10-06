@@ -88,13 +88,13 @@ class SettingsView extends StatelessWidget {
             ),
             ListTile(
               leading: const Icon(Icons.receipt_long_outlined),
-              title: Text(t.cashShortcutRecords),
+              title: Text(t.settingsRecords),
               onTap: () => context.push('/records'),
             ),
             ListTile(
-              leading: const Icon(Icons.account_balance_wallet_outlined),
-              title: Text(t.settingsChannels),
-              onTap: () => context.push('/channels'),
+              leading: const Icon(Icons.delete_outline),
+              title: Text(t.settingsTrash),
+              onTap: () => context.push('/trash'),
             ),
             ListTile(
               leading: const Icon(Icons.logout),

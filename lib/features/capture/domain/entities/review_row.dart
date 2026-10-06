@@ -1,5 +1,8 @@
 import 'package:oktop_app/features/capture/domain/entities/capture_result.dart';
 
+/// The longest note (a longer one read from a page is cut, the field shows a counter).
+const maxNoteText = 500;
+
 /// The cells of a row the vendor sees and can correct.
 enum ReviewField { name, phone, amount, channel, status, note, kind }
 
@@ -32,34 +35,37 @@ class ReviewRow {
         selected: r.selected,
         name: r.name.value ?? r.name.raw ?? '',
         contactId: r.contactId,
-        phone: r.phone.value ?? r.phone.raw ?? '',
+        // the app asks for no phone and no channel here: a phone written on the page goes to the note
+        phone: '',
         amount: r.amount.value,
         currency: r.currency,
-        channelId: r.channel.value,
-        status: r.status.value ?? 'unverified',
-        note: r.note.value ?? r.note.raw ?? '',
+        channelId: null,
+        // what the vendor confirms on the card is saved as confirmed: the app has no other status
+        status: 'confirmed',
+        note: _noteWithPhone(r.note.value ?? r.note.raw ?? '', r.phone.value ?? r.phone.raw ?? ''),
         businessDate: pageDate,
         kind: r.kind.value ?? 'payment',
         // a plain cash line the reading is sure of needs no extra confirmation; the others wait for the vendor's tap
         confirmed: (r.kind.value ?? 'payment') == 'payment' &&
             !(r.name.isUncertain ||
-                r.phone.isUncertain ||
                 r.amount.isUncertain ||
                 r.amount.value == null ||
-                r.channel.isUncertain ||
-                r.status.isUncertain ||
                 r.kind.isUncertain),
         doubtful: {
           if (r.kind.isUncertain) ReviewField.kind,
           if (r.name.isUncertain) ReviewField.name,
-          if (r.phone.isUncertain) ReviewField.phone,
           if (r.amount.isUncertain || r.amount.value == null)
             ReviewField.amount,
-          if (r.channel.isUncertain) ReviewField.channel,
-          if (r.status.isUncertain) ReviewField.status,
           if (r.note.isUncertain) ReviewField.note,
         },
       );
+
+  static String _noteWithPhone(String note, String phone) {
+    final n = note.trim();
+    final p = phone.trim();
+    final all = p.isEmpty || n.contains(p) ? n : (n.isEmpty ? p : '$n - $p');
+    return all.length > maxNoteText ? all.substring(0, maxNoteText) : all;
+  }
 
   final int rowIndex;
   final ResultRowState state;
