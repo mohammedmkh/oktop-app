@@ -147,6 +147,14 @@ void main() {
     expect(device['appVersion'], isNotEmpty);
   });
 
+  test('an easy password (digits only, like 12341234) goes to the server unchanged: the app judges nothing',
+      () async {
+    api.loginReply = loginOk('tn1');
+    final result = await repo.login(email: 'a@b.c', password: '12341234');
+    expect(result.isRight(), isTrue);
+    expect(api.lastLoginBody!['password'], '12341234');
+  });
+
   test('a wrong password returns the server code and saves nothing', () async {
     api.loginError = ServerException(
         const ErrorModel(code: 'INVALID_CREDENTIALS', status: 401));
