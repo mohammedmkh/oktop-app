@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/core/errors/failure_texts.dart';
 import 'package:oktop_app/core/utils/app_theme.dart';
+import 'package:oktop_app/core/widgets/limit_reached_card.dart';
 import 'package:oktop_app/core/utils/money.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_form.dart';
 import 'package:oktop_app/features/entries/presentation/cubit/entry_form_cubit.dart';
@@ -204,7 +205,9 @@ class _EntryFormViewState extends State<EntryFormView> {
                         const SizedBox(height: 12),
                       ],
                       const SizedBox(height: 4),
-                      if (s.failureCode != null)
+                      if (s.limitInfo != null)
+                        LimitReachedCard(info: s.limitInfo!)
+                      else if (s.failureCode != null)
                         Text(t.failureText(Failure(code: s.failureCode!)),
                             style: TextStyle(color: theme.colorScheme.error)),
                     ],

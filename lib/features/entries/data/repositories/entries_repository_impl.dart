@@ -13,6 +13,7 @@ import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
 import 'package:oktop_app/features/entries/domain/logic/contact_matcher.dart';
 import 'package:oktop_app/features/entries/domain/logic/entry_payloads.dart';
 import 'package:oktop_app/features/entries/domain/repositories/entries_repository.dart';
+import 'package:oktop_app/features/sync/data/datasources/entries_limit.dart';
 import 'package:oktop_app/features/sync/data/datasources/outbox_store.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_state_store.dart';
 import 'package:uuid/uuid.dart';
@@ -24,6 +25,7 @@ class EntriesRepositoryImpl extends EntriesRepository {
     required this.state,
     required this.currenciesRepository,
     required this.api,
+    required this.limit,
     required this.networkInfo,
     DateTime Function()? clock,
     String Function()? newId,
@@ -34,6 +36,7 @@ class EntriesRepositoryImpl extends EntriesRepository {
   final OutboxStore outbox;
   final SyncStateStore state;
   final CurrenciesRepository currenciesRepository;
+  final EntriesLimit limit;
   final ApiConsumer api;
   final NetworkInfo networkInfo;
   final DateTime Function() _clock;
@@ -255,7 +258,14 @@ class EntriesRepositoryImpl extends EntriesRepository {
   // ---- writing (always on the phone first, then queued) -----------------------------------------------------------
 
   @override
-  Future<Either<Failure, void>> addEntry(NewEntry entry) => _write(() async {
+  Future<Either<Failure, void>> addEntry(NewEntry entry) async {
+    // the plan's cap on entries: told at once, nothing is recorded
+    final limited = await limit.reached();
+    if (limited != null) return Left(limited);
+    return _addEntry(entry);
+  }
+
+  Future<Either<Failure, void>> _addEntry(NewEntry entry) => _write(() async {
         final plan = EntryPayloads.create(
           entry,
           debts: entry.entryKind == 'debt' || entry.entryKind == 'repayment',

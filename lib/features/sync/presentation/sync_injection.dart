@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:oktop_app/core/database/local/app_database.dart';
 import 'package:oktop_app/core/services/service_locator.dart';
 import 'package:oktop_app/features/sync/data/datasources/changes_applier.dart';
+import 'package:oktop_app/features/sync/data/datasources/entries_limit.dart';
 import 'package:oktop_app/features/sync/data/datasources/outbox_store.dart';
 import 'package:oktop_app/features/sync/data/datasources/pruner.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_remote_data_source.dart';
@@ -19,6 +20,8 @@ void initSyncDependencies() {
   getIt.registerLazySingleton(() => ChangesApplier(getIt<AppDatabase>()));
   getIt.registerLazySingleton(() => SyncStateStore(getIt<AppDatabase>()));
   getIt.registerLazySingleton(() => OutboxStore(getIt<AppDatabase>()));
+  getIt.registerLazySingleton(
+      () => EntriesLimit(getIt<AppDatabase>(), getIt<SyncStateStore>()));
   getIt.registerLazySingleton(() => Pruner(getIt<AppDatabase>(), getIt()));
 
   // 2. Repository

@@ -1569,6 +1569,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'قبل الحفظ ترى كل سطر في بطاقة تبيّن مكانه، وتؤكده بنفسك.'**
   String get guideAfter;
+
+  /// No description provided for @errEntriesLimit.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت إلى الحد الأقصى من القيود في باقتك المجانية ({limit} قيداً). لا يُحذف شيء ولا يضيع، لكن لا يمكن إضافة قيود جديدة قبل ترقية الباقة.'**
+  String errEntriesLimit(int limit);
+
+  /// No description provided for @limitContactTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'للترقية تواصل معنا على واتساب'**
+  String get limitContactTitle;
+
+  /// No description provided for @limitContactNoNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'تواصل معنا لنفعّل لك باقة مناسبة.'**
+  String get limitContactNoNumber;
+
+  /// No description provided for @limitCopyNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ الرقم'**
+  String get limitCopyNumber;
+
+  /// No description provided for @limitNumberCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ الرقم'**
+  String get limitNumberCopied;
 }
 
 class _AppLocalizationsDelegate

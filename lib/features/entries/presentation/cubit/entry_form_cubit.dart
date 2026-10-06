@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:oktop_app/core/errors/limit_info.dart';
 import 'package:oktop_app/core/utils/money.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_form.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
@@ -29,6 +30,7 @@ class EntryFormState {
     this.entryKind = 'payment',
     this.suggestions = const [],
     this.failureCode,
+    this.limitInfo,
   });
 
   final EntryFormPhase phase;
@@ -58,6 +60,9 @@ class EntryFormState {
   final String entryKind;
   final List<KnownContact> suggestions;
   final String? failureCode;
+
+  /// Set when the plan's cap on entries was reached: nothing was recorded.
+  final LimitInfo? limitInfo;
 
   /// A debt or a repayment belongs to a customer.
   bool get needsCustomer => entryKind == 'debt' || entryKind == 'repayment';
@@ -97,6 +102,7 @@ class EntryFormState {
     String? entryKind,
     List<KnownContact>? suggestions,
     String? failureCode,
+    LimitInfo? limitInfo,
     bool clearFailure = false,
   }) =>
       EntryFormState(
@@ -117,6 +123,7 @@ class EntryFormState {
         entryKind: entryKind ?? this.entryKind,
         suggestions: suggestions ?? this.suggestions,
         failureCode: clearFailure ? null : (failureCode ?? this.failureCode),
+        limitInfo: clearFailure ? null : (limitInfo ?? this.limitInfo),
       );
 }
 
@@ -240,8 +247,10 @@ class EntryFormCubit extends Cubit<EntryFormState> {
     emit(state.copyWith(phase: EntryFormPhase.saving, clearFailure: true));
     final result = state.isEditing ? await _edit() : await _add();
     result.fold(
-      (f) => emit(
-          state.copyWith(phase: EntryFormPhase.ready, failureCode: f.code)),
+      (f) => emit(state.copyWith(
+          phase: EntryFormPhase.ready,
+          failureCode: f.code,
+          limitInfo: LimitInfo.of(f))),
       (_) => emit(state.copyWith(phase: EntryFormPhase.saved)),
     );
   }

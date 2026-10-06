@@ -1,3 +1,4 @@
+import 'package:oktop_app/features/sync/data/datasources/entries_limit.dart';
 import 'package:oktop_app/features/currencies/data/repositories/currencies_repository_impl.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oktop_app/core/connection/network_info.dart';
@@ -147,6 +148,7 @@ void main() {
         db: db,
         outbox: OutboxStore(db),
         state: SyncStateStore(db),
+        limit: EntriesLimit(db, SyncStateStore(db)),
         currenciesRepository: CurrenciesRepositoryImpl(
             db: db,
             state: SyncStateStore(db),

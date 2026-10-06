@@ -16,6 +16,7 @@ void initEntriesDependencies() {
       outbox: getIt(),
       state: getIt(),
       currenciesRepository: getIt(),
+      limit: getIt(),
       api: getIt(),
       networkInfo: getIt(),
     ),

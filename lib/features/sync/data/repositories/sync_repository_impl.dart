@@ -130,6 +130,13 @@ class SyncRepositoryImpl extends SyncRepository {
     if (data['pacing'] is Map) {
       await state.writeJson(SyncStateStore.pacingKey, data['pacing']);
     }
+    if (data['support'] is Map) {
+      await state.writeJson(SyncStateStore.supportKey, data['support']);
+    }
+    // the plan's limits and the use, kept current with every answer (a pull carries them too)
+    if (data['entitlements'] is Map) {
+      await state.writeJson(SyncStateStore.entitlementsKey, data['entitlements']);
+    }
   }
 
   @override

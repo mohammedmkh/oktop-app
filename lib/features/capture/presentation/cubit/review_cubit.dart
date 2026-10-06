@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:oktop_app/core/errors/limit_info.dart';
 import 'package:oktop_app/core/utils/money.dart';
 import 'package:oktop_app/features/capture/domain/entities/capture_result.dart';
 import 'package:oktop_app/features/capture/domain/entities/review_row.dart';
@@ -17,10 +18,14 @@ class ReviewState {
     this.rows = const [],
     this.context,
     this.suggestions = const {},
+    this.limitInfo,
   });
 
   final ReviewPhase phase;
   final String? failureCode;
+
+  /// Set when the plan's cap on entries was reached: nothing was saved.
+  final LimitInfo? limitInfo;
   final PageInfo? page;
   final List<ReviewRow> rows;
   final ReviewContext? context;
@@ -59,6 +64,8 @@ class ReviewState {
     List<ReviewRow>? rows,
     ReviewContext? context,
     Map<int, List<KnownContact>>? suggestions,
+    LimitInfo? limitInfo,
+    bool clearLimit = false,
   }) =>
       ReviewState(
         phase: phase ?? this.phase,
@@ -67,6 +74,7 @@ class ReviewState {
         rows: rows ?? this.rows,
         context: context ?? this.context,
         suggestions: suggestions ?? this.suggestions,
+        limitInfo: clearLimit ? null : (limitInfo ?? this.limitInfo),
       );
 }
 
@@ -192,11 +200,14 @@ class ReviewCubit extends Cubit<ReviewState> {
         !state.canSaveNow) {
       return;
     }
-    emit(state.copyWith(phase: ReviewPhase.saving, clearFailure: true));
+    emit(state.copyWith(
+        phase: ReviewPhase.saving, clearFailure: true, clearLimit: true));
     final result = await savePageUseCase(captureId: id, rows: state.rows);
     result.fold(
-      (failure) => emit(
-          state.copyWith(phase: ReviewPhase.ready, failureCode: failure.pageCode)),
+      (failure) => emit(state.copyWith(
+          phase: ReviewPhase.ready,
+          failureCode: failure.pageCode,
+          limitInfo: LimitInfo.of(failure))),
       (_) => emit(state.copyWith(phase: ReviewPhase.saved)),
     );
   }

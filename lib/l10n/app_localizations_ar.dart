@@ -800,4 +800,21 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get guideAfter =>
       'قبل الحفظ ترى كل سطر في بطاقة تبيّن مكانه، وتؤكده بنفسك.';
+
+  @override
+  String errEntriesLimit(int limit) {
+    return 'وصلت إلى الحد الأقصى من القيود في باقتك المجانية ($limit قيداً). لا يُحذف شيء ولا يضيع، لكن لا يمكن إضافة قيود جديدة قبل ترقية الباقة.';
+  }
+
+  @override
+  String get limitContactTitle => 'للترقية تواصل معنا على واتساب';
+
+  @override
+  String get limitContactNoNumber => 'تواصل معنا لنفعّل لك باقة مناسبة.';
+
+  @override
+  String get limitCopyNumber => 'نسخ الرقم';
+
+  @override
+  String get limitNumberCopied => 'تم نسخ الرقم';
 }

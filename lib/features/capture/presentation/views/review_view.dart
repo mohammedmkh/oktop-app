@@ -5,6 +5,7 @@ import 'package:oktop_app/core/functions/custom_toast.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/core/utils/app_theme.dart';
 import 'package:oktop_app/core/utils/money.dart';
+import 'package:oktop_app/core/widgets/limit_reached_card.dart';
 import 'package:oktop_app/features/capture/domain/entities/capture_result.dart';
 import 'package:oktop_app/features/capture/domain/entities/review_row.dart';
 import 'package:oktop_app/features/capture/domain/repositories/capture_pages_repository.dart';
@@ -41,7 +42,9 @@ class ReviewView extends StatelessWidget {
             context.read<SyncCubit>().sync();
             context.pop();
           }
-          if (state.phase == ReviewPhase.ready && state.failureCode != null) {
+          if (state.phase == ReviewPhase.ready &&
+              state.failureCode != null &&
+              state.limitInfo == null) {
             showToast(t.pageFailure(state.failureCode!));
           }
         },
@@ -75,6 +78,10 @@ class ReviewView extends StatelessWidget {
                 child: ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
+                    if (state.limitInfo != null) ...[
+                      LimitReachedCard(info: state.limitInfo!),
+                      const SizedBox(height: 12),
+                    ],
                     if (state.page != null) _PageWarnings(page: state.page!),
                     for (final row in state.rows)
                       Padding(

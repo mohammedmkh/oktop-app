@@ -47,6 +47,7 @@ void initCaptureDependencies() {
       outbox: getIt(),
       applier: getIt(),
       state: getIt(),
+      limit: getIt(),
     ),
   );
 

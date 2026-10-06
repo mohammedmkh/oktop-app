@@ -1,3 +1,4 @@
+import 'package:oktop_app/features/sync/data/datasources/entries_limit.dart';
 import 'dart:convert';
 
 import 'package:drift/drift.dart' show Value;
@@ -354,6 +355,7 @@ void main() {
         outbox: OutboxStore(db, nowMs: () => 1),
         applier: ChangesApplier(db),
         state: SyncStateStore(db),
+        limit: EntriesLimit(db, SyncStateStore(db)),
         clock: () => DateTime.utc(2026, 10, 3, 9),
         newId: () => 'new${++n}',
       );

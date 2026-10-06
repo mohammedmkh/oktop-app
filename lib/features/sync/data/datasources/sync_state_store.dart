@@ -14,6 +14,9 @@ class SyncStateStore {
   static const tenantKey = 'tenant';
   static const currenciesKey = 'currencies';
   static const entitlementsKey = 'entitlements';
+
+  /// Where to send a vendor who reaches a limit: `{whatsapp}` (the operator's number, may be empty).
+  static const supportKey = 'support';
   static const settingsKey = 'settings';
 
   /// The cash balance per currency as of the last answer of the server (`cash` of the bootstrap and of every pull).

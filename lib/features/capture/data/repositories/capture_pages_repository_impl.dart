@@ -18,6 +18,7 @@ import 'package:oktop_app/features/entries/domain/logic/contact_matcher.dart';
 import 'package:oktop_app/features/capture/domain/repositories/capture_pages_repository.dart';
 import 'package:oktop_app/features/sync/data/datasources/changes_applier.dart';
 import 'package:oktop_app/features/sync/data/datasources/outbox_store.dart';
+import 'package:oktop_app/features/sync/data/datasources/entries_limit.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_state_store.dart';
 import 'package:uuid/uuid.dart';
 
@@ -29,6 +30,7 @@ class CapturePagesRepositoryImpl extends CapturePagesRepository {
     required this.outbox,
     required this.applier,
     required this.state,
+    required this.limit,
     DateTime Function()? clock,
     String Function()? newId,
   })  : _clock = clock ?? DateTime.now,
@@ -40,6 +42,7 @@ class CapturePagesRepositoryImpl extends CapturePagesRepository {
   final OutboxStore outbox;
   final ChangesApplier applier;
   final SyncStateStore state;
+  final EntriesLimit limit;
   final DateTime Function() _clock;
   final String Function() _newId;
 
@@ -152,6 +155,10 @@ class CapturePagesRepositoryImpl extends CapturePagesRepository {
     required List<ReviewRow> rows,
   }) async {
     try {
+      // the plan's cap on entries: the lines about to be saved must fit
+      final limited = await limit.reached(
+          adding: rows.where((r) => r.selected && r.confirmed).length);
+      if (limited != null) return Left(limited);
       final context = await reviewContext();
       final plan = CommitPlan.build(
         captureId: captureId,
