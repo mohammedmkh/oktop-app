@@ -44,6 +44,14 @@ abstract class CaptureResultModel {
           f['status'] as Map<String, dynamic>, (v) => v as String),
       note: _reading<String>(
           f['note'] as Map<String, dynamic>, (v) => v as String),
+      kind: f['kind'] is Map<String, dynamic>
+          ? _reading<String>(f['kind'] as Map<String, dynamic>, (v) => v as String)
+          : const FieldReading<String>(
+              raw: null,
+              confidence: 0,
+              isUncertain: false,
+              missing: true,
+              value: 'payment'),
       rowConfidence: (r['rowConfidence'] as num?)?.toDouble() ?? 0,
       isUncertain: r['isUncertain'] == true,
     );

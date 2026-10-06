@@ -56,7 +56,16 @@ class _CaptureViewState extends State<CaptureView> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(t.captureTitle)),
+      appBar: AppBar(
+        title: Text(t.captureTitle),
+        actions: [
+          IconButton(
+            tooltip: t.reviewGuideTooltip,
+            icon: const Icon(Icons.help_outline),
+            onPressed: () => context.push('/capture-guide'),
+          ),
+        ],
+      ),
       body: BlocConsumer<CaptureCubit, CaptureState>(
         listener: (context, state) {
           if (state is CaptureNeedsDecisionState) _askUser(context, state);

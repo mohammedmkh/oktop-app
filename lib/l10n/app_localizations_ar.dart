@@ -731,4 +731,73 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get errCaptureDisabled =>
       'قراءة الصور متوقفة مؤقتاً. الإدخال اليدوي يعمل كالمعتاد.';
+
+  @override
+  String get reviewConfirm => 'تأكيد';
+
+  @override
+  String get reviewConfirmed => 'تم التأكيد';
+
+  @override
+  String get reviewConfirmAllPlain => 'تأكيد كل السطور العادية';
+
+  @override
+  String reviewNeedConfirm(int count) {
+    return 'أكّد $count سطراً للمتابعة';
+  }
+
+  @override
+  String get reviewNewCustomer => 'عميل جديد سيُضاف إلى دفترك';
+
+  @override
+  String get reviewKindLabel => 'نوع السطر';
+
+  @override
+  String get reviewGuideTooltip => 'كيف أكتب الصفحة؟';
+
+  @override
+  String get guideTitle => 'كيف أكتب الصفحة؟';
+
+  @override
+  String get guideIntro =>
+      'اكتب كل سطر مبلغاً وبجانبه ما تريد. النظام يقرأ المبلغ، ويعرف نوع السطر من كلمة واحدة تكتبها.';
+
+  @override
+  String get guideIncomeTitle => 'دخل نقدي';
+
+  @override
+  String get guideIncomeBody =>
+      'اكتب المبلغ وأي كلام بجانبه ولا تضف كلمة خاصة. الكلام يصير ملاحظة. مثل: ٣٠ حجات شكولاتة';
+
+  @override
+  String get guideExpenseTitle => 'مصروف';
+
+  @override
+  String get guideExpenseBody =>
+      'اكتب كلمة «مصروف» بجانب المبلغ، فيُخصم من رصيد النقدية. مثل: ٥٠ كهرباء مصروف';
+
+  @override
+  String get guideDebtTitle => 'دين على عميل';
+
+  @override
+  String get guideDebtBody =>
+      'اكتب «دين على» ثم اسم العميل. يُضاف إلى دفتر الديون ولا يدخل في النقدية. مثل: ١٠ دين على محمد مخيمر';
+
+  @override
+  String get guideRepaymentTitle => 'سداد دين';
+
+  @override
+  String get guideRepaymentBody =>
+      'اكتب «سداد من» ثم اسم العميل. ينقص من دينه ويدخل النقدية. مثل: ٤ سداد من محمد مخيمر';
+
+  @override
+  String get guideCurrencyTitle => 'العملة';
+
+  @override
+  String get guideCurrencyBody =>
+      'إن لم تكتب عملة فهي عملتك الافتراضية. اكتب اسم العملة أو رمزها بجانب المبلغ إن كانت عملة أخرى (دولار، دينار).';
+
+  @override
+  String get guideAfter =>
+      'قبل الحفظ ترى كل سطر في بطاقة تبيّن مكانه، وتؤكده بنفسك.';
 }

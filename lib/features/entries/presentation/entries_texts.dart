@@ -12,6 +12,7 @@ extension EntriesTexts on AppLocalizations {
   String entryKind(String kind) => switch (kind) {
         'debt' => entryKindDebt,
         'repayment' => entryKindRepayment,
+        'expense' => entryKindExpense,
         _ => '',
       };
 }

@@ -4,6 +4,8 @@ import 'package:oktop_app/features/capture/domain/entities/capture_result.dart';
 import 'package:oktop_app/features/capture/domain/entities/review_row.dart';
 import 'package:oktop_app/features/capture/domain/repositories/capture_pages_repository.dart';
 import 'package:oktop_app/features/capture/domain/usecases/capture_pages_usecases.dart';
+import 'package:oktop_app/features/entries/domain/logic/contact_matcher.dart';
+import 'package:oktop_app/features/entries/domain/usecases/entries_usecases.dart';
 
 enum ReviewPhase { loading, ready, saving, saved, failed }
 
@@ -14,6 +16,7 @@ class ReviewState {
     this.page,
     this.rows = const [],
     this.context,
+    this.suggestions = const {},
   });
 
   final ReviewPhase phase;
@@ -22,11 +25,28 @@ class ReviewState {
   final List<ReviewRow> rows;
   final ReviewContext? context;
 
+  /// The customers that match what was typed in a line's name, by row index (for the smart name field).
+  final Map<int, List<KnownContact>> suggestions;
+
   bool get _debts => context?.debts ?? false;
 
   /// Lines that will be saved.
-  int get saveCount =>
-      rows.where((r) => r.selected && r.canSave(debts: _debts)).length;
+  int get saveCount => rows
+      .where((r) => r.selected && r.canSave(debts: _debts) && r.confirmed)
+      .length;
+
+  /// Lines that are ready to be saved and wait only for the vendor's confirmation.
+  int get awaitingCount =>
+      rows.where((r) => r.awaitsConfirmation(debts: _debts)).length;
+
+  /// Plain cash lines that wait for a tap (the "confirm all" button is for these only: a debt or a repayment is
+  /// confirmed one by one).
+  int get awaitingPlainCount => rows
+      .where((r) => r.awaitsConfirmation(debts: _debts) && r.kind == 'payment')
+      .length;
+
+  /// Something to save, and nothing left unconfirmed.
+  bool get canSaveNow => saveCount > 0 && awaitingCount == 0;
 
   /// A line is on but cannot be saved (no amount, or no customer in a debts ledger): the screen points at it.
   bool rowNeedsFix(ReviewRow r) => r.selected && !r.canSave(debts: _debts);
@@ -38,6 +58,7 @@ class ReviewState {
     PageInfo? page,
     List<ReviewRow>? rows,
     ReviewContext? context,
+    Map<int, List<KnownContact>>? suggestions,
   }) =>
       ReviewState(
         phase: phase ?? this.phase,
@@ -45,6 +66,7 @@ class ReviewState {
         page: page ?? this.page,
         rows: rows ?? this.rows,
         context: context ?? this.context,
+        suggestions: suggestions ?? this.suggestions,
       );
 }
 
@@ -53,11 +75,13 @@ class ReviewCubit extends Cubit<ReviewState> {
   final LoadResultUseCase loadResultUseCase;
   final GetReviewContextUseCase getReviewContextUseCase;
   final SavePageUseCase savePageUseCase;
+  final FindContactsUseCase? findContactsUseCase;
 
   ReviewCubit({
     required this.loadResultUseCase,
     required this.getReviewContextUseCase,
     required this.savePageUseCase,
+    this.findContactsUseCase,
   }) : super(const ReviewState());
 
   String? _captureId;
@@ -93,8 +117,44 @@ class ReviewCubit extends Cubit<ReviewState> {
   void setSelected(int rowIndex, bool selected) =>
       _change(rowIndex, (r) => r.edit(selected: selected));
 
-  void setName(int rowIndex, String v) =>
-      _change(rowIndex, (r) => r.edit(name: v));
+  /// Typing a name: the contact matched before no longer applies, and matching customers are suggested.
+  Future<void> setName(int rowIndex, String v) async {
+    _change(rowIndex, (r) => r.edit(name: v));
+    final find = findContactsUseCase;
+    if (find == null) return;
+    final found = await find(v);
+    if (isClosed) return;
+    // an answer for text that is no longer there is dropped
+    final now = state.rows.where((r) => r.rowIndex == rowIndex);
+    if (now.isEmpty || now.first.name != v) return;
+    emit(state.copyWith(suggestions: {...state.suggestions, rowIndex: found}));
+  }
+
+  /// The vendor picked one of the suggested customers: its name, phone and id fill the line.
+  void pickContact(int rowIndex, KnownContact c) {
+    _change(
+        rowIndex,
+        (r) => r.edit(
+            name: c.name,
+            phone: (c.phone ?? '').isEmpty ? null : c.phone,
+            contactId: c.id));
+    emit(state.copyWith(suggestions: {...state.suggestions, rowIndex: const []}));
+  }
+
+  /// What the line is: `payment` (cash income), `expense`, `debt` or `repayment`. Asks for the confirmation again.
+  void setKind(int rowIndex, String kind) =>
+      _change(rowIndex, (r) => r.edit(kind: kind));
+
+  void confirm(int rowIndex) =>
+      _change(rowIndex, (r) => r.edit(confirmed: true));
+
+  /// Confirms every plain cash line that waits for a tap; debts, repayments and expenses stay one by one.
+  void confirmAllPlain() => emit(state.copyWith(rows: [
+        for (final r in state.rows)
+          r.awaitsConfirmation(debts: state._debts) && r.kind == 'payment'
+              ? r.edit(confirmed: true)
+              : r,
+      ]));
 
   void setPhone(int rowIndex, String v) =>
       _change(rowIndex, (r) => r.edit(phone: v));
@@ -129,7 +189,7 @@ class ReviewCubit extends Cubit<ReviewState> {
     final id = _captureId;
     if (id == null ||
         state.phase != ReviewPhase.ready ||
-        state.saveCount == 0) {
+        !state.canSaveNow) {
       return;
     }
     emit(state.copyWith(phase: ReviewPhase.saving, clearFailure: true));

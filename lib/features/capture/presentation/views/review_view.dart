@@ -10,6 +10,8 @@ import 'package:oktop_app/features/capture/domain/entities/review_row.dart';
 import 'package:oktop_app/features/capture/domain/repositories/capture_pages_repository.dart';
 import 'package:oktop_app/features/capture/presentation/capture_texts.dart';
 import 'package:oktop_app/features/capture/presentation/cubit/review_cubit.dart';
+import 'package:oktop_app/features/entries/domain/logic/contact_matcher.dart';
+import 'package:oktop_app/features/entries/presentation/entries_texts.dart';
 import 'package:oktop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
 
@@ -22,7 +24,16 @@ class ReviewView extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(t.reviewTitle)),
+      appBar: AppBar(
+        title: Text(t.reviewTitle),
+        actions: [
+          IconButton(
+            tooltip: t.reviewGuideTooltip,
+            icon: const Icon(Icons.help_outline),
+            onPressed: () => context.push('/capture-guide'),
+          ),
+        ],
+      ),
       body: BlocConsumer<ReviewCubit, ReviewState>(
         listener: (context, state) {
           if (state.phase == ReviewPhase.saved) {
@@ -74,6 +85,9 @@ class ReviewView extends StatelessWidget {
                           context: reviewContext,
                           needsFix: state.rowNeedsFix(row),
                           enabled: !saving,
+                          suggestions: state.suggestions[row.rowIndex] ?? const [],
+                          awaiting: row.awaitsConfirmation(
+                              debts: reviewContext.debts),
                         ),
                       ),
                   ],
@@ -83,8 +97,22 @@ class ReviewView extends StatelessWidget {
                 top: false,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                  child: FilledButton(
-                    onPressed: state.saveCount > 0 && !saving
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (state.awaitingPlainCount > 1)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: OutlinedButton(
+                            onPressed: saving
+                                ? null
+                                : context.read<ReviewCubit>().confirmAllPlain,
+                            child: Text(t.reviewConfirmAllPlain),
+                          ),
+                        ),
+                      FilledButton(
+                    onPressed: state.canSaveNow && !saving
                         ? () => context.read<ReviewCubit>().save()
                         : null,
                     child: saving
@@ -92,9 +120,13 @@ class ReviewView extends StatelessWidget {
                             width: 24,
                             height: 24,
                             child: CircularProgressIndicator(strokeWidth: 2.5))
-                        : Text(state.saveCount > 0
-                            ? t.reviewSave(state.saveCount)
-                            : t.reviewNothingSelected),
+                        : Text(state.awaitingCount > 0
+                            ? t.reviewNeedConfirm(state.awaitingCount)
+                            : state.saveCount > 0
+                                ? t.reviewSave(state.saveCount)
+                                : t.reviewNothingSelected),
+                  ),
+                    ],
                   ),
                 ),
               ),
@@ -154,12 +186,20 @@ class _RowCard extends StatelessWidget {
     required this.context,
     required this.needsFix,
     required this.enabled,
+    required this.suggestions,
+    required this.awaiting,
   });
 
   final ReviewRow row;
   final ReviewContext context;
   final bool needsFix;
   final bool enabled;
+
+  /// Customers matching the typed name (the smart name field).
+  final List<KnownContact> suggestions;
+
+  /// Ready to save, waiting for the vendor confirmation.
+  final bool awaiting;
 
   static String _plain(int minor, int exponent) =>
       Money.format(minor, exponent: exponent).replaceAll(',', '');
@@ -179,6 +219,9 @@ class _RowCard extends StatelessWidget {
     final t = AppLocalizations.of(buildContext)!;
     final cubit = buildContext.read<ReviewCubit>();
     final exponent = context.exponents[row.currency] ?? 2;
+    // a debt or a repayment (and any line of the old debts notebook) belongs to a customer
+    final debtLike = context.debts || row.needsCustomer;
+    final expense = row.kind == 'expense';
 
     // a line the notebook already shows as recorded or crossed out: faded and off, one tap brings it back
     if (row.isFaded && !row.selected) {
@@ -228,20 +271,52 @@ class _RowCard extends StatelessWidget {
                     style: Theme.of(buildContext).textTheme.titleSmall),
               ],
             ),
-            if (context.showName || context.debts) ...[
+            // what the line is: it decides where the line goes
+            _KindBar(row: row, enabled: enabled),
+            const SizedBox(height: 10),
+            if (!expense && (context.showName || debtLike)) ...[
               TextFormField(
-                key: ValueKey('name-${row.rowIndex}'),
+                key: ValueKey('name-${row.rowIndex}-${row.contactId}'),
                 initialValue: row.name,
                 enabled: enabled,
                 decoration: _decoration(
-                  context.debts ? t.reviewFieldCustomer : t.reviewFieldName,
+                  debtLike ? t.reviewFieldCustomer : t.reviewFieldName,
                   ReviewField.name,
-                  error: needsFix && context.debts && row.name.trim().isEmpty
+                  error: needsFix && debtLike && row.name.trim().isEmpty
                       ? t.reviewCustomerRequired
                       : null,
                 ),
                 onChanged: (v) => cubit.setName(row.rowIndex, v),
               ),
+              // the customers that look like what was typed: tap one instead of retyping
+              if (suggestions.isNotEmpty && row.contactId == null)
+                Wrap(
+                  spacing: 6,
+                  children: [
+                    for (final k in suggestions)
+                      ActionChip(
+                        avatar: const Icon(Icons.person_outline, size: 16),
+                        label: Text(k.name),
+                        onPressed: enabled
+                            ? () => cubit.pickContact(row.rowIndex, k)
+                            : null,
+                      ),
+                  ],
+                ),
+              // no matching customer: the name is added as a new one when the page is saved
+              if (debtLike && row.contactId == null && row.name.trim().isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.person_add_alt,
+                          size: 16, color: AppColors.brand),
+                      const SizedBox(width: 6),
+                      Text(t.reviewNewCustomer,
+                          style: const TextStyle(color: AppColors.brand)),
+                    ],
+                  ),
+                ),
               const SizedBox(height: 10),
             ],
             TextFormField(
@@ -261,7 +336,7 @@ class _RowCard extends StatelessWidget {
               onChanged: (v) => cubit.setAmountText(row.rowIndex, v),
             ),
             const SizedBox(height: 10),
-            if (context.showPhone) ...[
+            if (!expense && context.showPhone) ...[
               TextFormField(
                 key: ValueKey('phone-${row.rowIndex}'),
                 initialValue: row.phone,
@@ -272,7 +347,7 @@ class _RowCard extends StatelessWidget {
               ),
               const SizedBox(height: 10),
             ],
-            if (context.showChannel && !context.debts) ...[
+            if (row.kind == 'payment' && context.showChannel && !context.debts) ...[
               DropdownButtonFormField<String?>(
                 key: ValueKey('channel-${row.rowIndex}'),
                 initialValue: context.channels.any((c) => c.id == row.channelId)
@@ -292,7 +367,7 @@ class _RowCard extends StatelessWidget {
               ),
               const SizedBox(height: 10),
             ],
-            if (!context.debts) ...[
+            if (row.kind == 'payment' && !context.debts) ...[
               DropdownButtonFormField<String>(
                 key: ValueKey('status-${row.rowIndex}'),
                 initialValue: row.status,
@@ -331,6 +406,31 @@ class _RowCard extends StatelessWidget {
               icon: const Icon(Icons.event, size: 18),
               label: Text('${t.reviewFieldDate}: ${row.businessDate}'),
             ),
+            // the vendor confirms each line: it is his notebook, and what is saved is what he sees
+            if (row.selected && !row.isFaded) ...[
+              const SizedBox(height: 10),
+              if (row.confirmed)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.check_circle,
+                        size: 20, color: AppColors.income),
+                    const SizedBox(width: 6),
+                    Text(t.reviewConfirmed,
+                        style: const TextStyle(
+                            color: AppColors.income,
+                            fontWeight: FontWeight.w600)),
+                  ],
+                )
+              else
+                FilledButton.icon(
+                  onPressed: enabled && awaiting
+                      ? () => cubit.confirm(row.rowIndex)
+                      : null,
+                  icon: const Icon(Icons.check),
+                  label: Text(t.reviewConfirm),
+                ),
+            ],
           ],
         ),
       ),
@@ -351,5 +451,47 @@ class _RowCard extends StatelessWidget {
     final iso =
         '${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
     buildContext.read<ReviewCubit>().setDate(row.rowIndex, iso);
+  }
+}
+
+/// The destination of a line: cash income, expense, a customer's debt or a repayment. Chips, one tap to change.
+class _KindBar extends StatelessWidget {
+  const _KindBar({required this.row, required this.enabled});
+
+  final ReviewRow row;
+  final bool enabled;
+
+  static const _kinds = ['payment', 'expense', 'debt', 'repayment'];
+
+  static Color _color(String kind) => switch (kind) {
+        'expense' => AppColors.expense,
+        'debt' => AppColors.accent,
+        'repayment' => AppColors.brand,
+        _ => AppColors.income,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final cubit = context.read<ReviewCubit>();
+    return Wrap(
+      spacing: 6,
+      runSpacing: 4,
+      children: [
+        for (final k in _kinds)
+          ChoiceChip(
+            label: Text(k == 'payment' ? t.entryKindIncome : t.entryKind(k)),
+            selected: row.kind == k,
+            selectedColor: _color(k).withValues(alpha: 0.18),
+            side: BorderSide(
+                color: row.kind == k ? _color(k) : Colors.grey.shade300),
+            labelStyle: TextStyle(
+                color: row.kind == k ? _color(k) : null,
+                fontWeight: row.kind == k ? FontWeight.w700 : null),
+            visualDensity: VisualDensity.compact,
+            onSelected: enabled ? (_) => cubit.setKind(row.rowIndex, k) : null,
+          ),
+      ],
+    );
   }
 }

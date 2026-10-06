@@ -166,6 +166,7 @@ ReviewRow row(int i,
       note: '',
       businessDate: date,
       doubtful: const {},
+      confirmed: true,
     );
 
 void main() {
@@ -616,8 +617,15 @@ void main() {
         await cubit.load('cap1');
         expect(cubit.state.phase, ReviewPhase.ready);
         expect(cubit.state.rows, hasLength(4));
-        expect(cubit.state.saveCount, 2); // row 3 has no amount
+        // row 0 is sure and plain: nothing to confirm; row 1 is in doubt: it waits for a tap; row 3 has no amount
+        expect(cubit.state.saveCount, 1);
+        expect(cubit.state.awaitingCount, 1);
+        expect(cubit.state.canSaveNow, isFalse);
         expect(cubit.state.rowNeedsFix(cubit.state.rows[3]), isTrue);
+
+        cubit.confirm(1);
+        expect(cubit.state.saveCount, 2);
+        expect(cubit.state.canSaveNow, isTrue);
 
         cubit.setSelected(2, true);
         expect(cubit.state.saveCount, 3);
@@ -628,6 +636,8 @@ void main() {
         await cubit.load('cap1');
         cubit.setAmountText(3, '١٢٣٫٥٠');
         expect(cubit.state.rows[3].amount, 12350);
+        cubit.confirm(1);
+        cubit.confirm(3);
         expect(cubit.state.saveCount, 3);
         cubit.setAmountText(3, 'abc');
         expect(cubit.state.rows[3].amount, isNull);
@@ -648,6 +658,10 @@ void main() {
       test('saving ends the review; nothing is saved when no line is complete',
           () async {
         await cubit.load('cap1');
+        await cubit.save(); // a line is still waiting for its confirmation: nothing is saved
+        expect(cubit.state.phase, ReviewPhase.ready);
+        expect(await db.select(db.transactions).get(), isEmpty);
+        cubit.confirm(1);
         await cubit.save();
         expect(cubit.state.phase, ReviewPhase.saved);
         expect(await db.select(db.transactions).get(), hasLength(2));

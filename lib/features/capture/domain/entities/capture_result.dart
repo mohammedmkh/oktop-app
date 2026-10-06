@@ -54,6 +54,8 @@ class ResultRow {
     required this.note,
     required this.rowConfidence,
     required this.isUncertain,
+    this.kind = const FieldReading<String>(
+        raw: null, confidence: 0, isUncertain: false, missing: true, value: 'payment'),
   });
 
   final int rowIndex;
@@ -80,6 +82,10 @@ class ResultRow {
   /// `confirmed`, `debt` or `unverified`.
   final FieldReading<String> status;
   final FieldReading<String> note;
+
+  /// What the line is: `payment` (cash income, the default), `expense`, `debt` or `repayment`. The keyword written on the
+  /// line decides; a page read before this existed has none (= `payment`).
+  final FieldReading<String> kind;
   final double rowConfidence;
   final bool isUncertain;
 }

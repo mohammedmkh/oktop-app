@@ -84,6 +84,7 @@ void initCaptureDependencies() {
       loadResultUseCase: getIt(),
       getReviewContextUseCase: getIt(),
       savePageUseCase: getIt(),
+      findContactsUseCase: getIt(),
     ),
   );
 }

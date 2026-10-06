@@ -11,6 +11,7 @@ import 'package:oktop_app/features/auth/presentation/views/login_view.dart';
 import 'package:oktop_app/features/capture/presentation/cubit/capture_cubit.dart';
 import 'package:oktop_app/features/capture/presentation/cubit/captures_cubit.dart';
 import 'package:oktop_app/features/capture/presentation/cubit/review_cubit.dart';
+import 'package:oktop_app/features/capture/presentation/views/capture_guide_view.dart';
 import 'package:oktop_app/features/capture/presentation/views/capture_view.dart';
 import 'package:oktop_app/features/capture/presentation/views/captures_view.dart';
 import 'package:oktop_app/features/capture/presentation/views/review_view.dart';
@@ -100,6 +101,10 @@ final GoRouter router = GoRouter(
         create: (context) => getIt<CurrenciesCubit>(),
         child: const CurrenciesView(),
       ),
+    ),
+    GoRoute(
+      path: "/capture-guide",
+      builder: (context, state) => const CaptureGuideView(),
     ),
     GoRoute(
       path: "/records",

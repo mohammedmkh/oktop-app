@@ -1449,6 +1449,126 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'قراءة الصور متوقفة مؤقتاً. الإدخال اليدوي يعمل كالمعتاد.'**
   String get errCaptureDisabled;
+
+  /// No description provided for @reviewConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get reviewConfirm;
+
+  /// No description provided for @reviewConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التأكيد'**
+  String get reviewConfirmed;
+
+  /// No description provided for @reviewConfirmAllPlain.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد كل السطور العادية'**
+  String get reviewConfirmAllPlain;
+
+  /// No description provided for @reviewNeedConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّد {count} سطراً للمتابعة'**
+  String reviewNeedConfirm(int count);
+
+  /// No description provided for @reviewNewCustomer.
+  ///
+  /// In ar, this message translates to:
+  /// **'عميل جديد سيُضاف إلى دفترك'**
+  String get reviewNewCustomer;
+
+  /// No description provided for @reviewKindLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع السطر'**
+  String get reviewKindLabel;
+
+  /// No description provided for @reviewGuideTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف أكتب الصفحة؟'**
+  String get reviewGuideTooltip;
+
+  /// No description provided for @guideTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف أكتب الصفحة؟'**
+  String get guideTitle;
+
+  /// No description provided for @guideIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كل سطر مبلغاً وبجانبه ما تريد. النظام يقرأ المبلغ، ويعرف نوع السطر من كلمة واحدة تكتبها.'**
+  String get guideIntro;
+
+  /// No description provided for @guideIncomeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخل نقدي'**
+  String get guideIncomeTitle;
+
+  /// No description provided for @guideIncomeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب المبلغ وأي كلام بجانبه ولا تضف كلمة خاصة. الكلام يصير ملاحظة. مثل: ٣٠ حجات شكولاتة'**
+  String get guideIncomeBody;
+
+  /// No description provided for @guideExpenseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف'**
+  String get guideExpenseTitle;
+
+  /// No description provided for @guideExpenseBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كلمة «مصروف» بجانب المبلغ، فيُخصم من رصيد النقدية. مثل: ٥٠ كهرباء مصروف'**
+  String get guideExpenseBody;
+
+  /// No description provided for @guideDebtTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دين على عميل'**
+  String get guideDebtTitle;
+
+  /// No description provided for @guideDebtBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب «دين على» ثم اسم العميل. يُضاف إلى دفتر الديون ولا يدخل في النقدية. مثل: ١٠ دين على محمد مخيمر'**
+  String get guideDebtBody;
+
+  /// No description provided for @guideRepaymentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سداد دين'**
+  String get guideRepaymentTitle;
+
+  /// No description provided for @guideRepaymentBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب «سداد من» ثم اسم العميل. ينقص من دينه ويدخل النقدية. مثل: ٤ سداد من محمد مخيمر'**
+  String get guideRepaymentBody;
+
+  /// No description provided for @guideCurrencyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة'**
+  String get guideCurrencyTitle;
+
+  /// No description provided for @guideCurrencyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'إن لم تكتب عملة فهي عملتك الافتراضية. اكتب اسم العملة أو رمزها بجانب المبلغ إن كانت عملة أخرى (دولار، دينار).'**
+  String get guideCurrencyBody;
+
+  /// No description provided for @guideAfter.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل الحفظ ترى كل سطر في بطاقة تبيّن مكانه، وتؤكده بنفسك.'**
+  String get guideAfter;
 }
 
 class _AppLocalizationsDelegate

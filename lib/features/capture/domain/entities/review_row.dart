@@ -1,7 +1,7 @@
 import 'package:oktop_app/features/capture/domain/entities/capture_result.dart';
 
 /// The cells of a row the vendor sees and can correct.
-enum ReviewField { name, phone, amount, channel, status, note }
+enum ReviewField { name, phone, amount, channel, status, note, kind }
 
 /// One line of the page while the vendor reviews it: what was read, with the vendor's corrections.
 class ReviewRow {
@@ -20,6 +20,8 @@ class ReviewRow {
     required this.note,
     required this.businessDate,
     required this.doubtful,
+    this.kind = 'payment',
+    this.confirmed = false,
   });
 
   factory ReviewRow.fromResult(ResultRow r, {required String pageDate}) =>
@@ -37,7 +39,18 @@ class ReviewRow {
         status: r.status.value ?? 'unverified',
         note: r.note.value ?? r.note.raw ?? '',
         businessDate: pageDate,
+        kind: r.kind.value ?? 'payment',
+        // a plain cash line the reading is sure of needs no extra confirmation; the others wait for the vendor's tap
+        confirmed: (r.kind.value ?? 'payment') == 'payment' &&
+            !(r.name.isUncertain ||
+                r.phone.isUncertain ||
+                r.amount.isUncertain ||
+                r.amount.value == null ||
+                r.channel.isUncertain ||
+                r.status.isUncertain ||
+                r.kind.isUncertain),
         doubtful: {
+          if (r.kind.isUncertain) ReviewField.kind,
           if (r.name.isUncertain) ReviewField.name,
           if (r.phone.isUncertain) ReviewField.phone,
           if (r.amount.isUncertain || r.amount.value == null)
@@ -72,20 +85,34 @@ class ReviewRow {
   /// The day this line belongs to (`YYYY-MM-DD`): the page's, unless the vendor moves it.
   final String businessDate;
 
+  /// What this line is: `payment` (cash income), `expense`, `debt` or `repayment`. The vendor can change it.
+  final String kind;
+
+  /// The vendor tapped confirm on this card (a line that is not plain, sure cash income is not saved before that).
+  final bool confirmed;
+
   /// Cells the reading was unsure about and the vendor has not touched yet.
   final Set<ReviewField> doubtful;
+
+  /// A debt or a repayment belongs to a customer.
+  bool get needsCustomer => kind == 'debt' || kind == 'repayment';
 
   /// The server saw this line is already in the ledger, or it is crossed out in the notebook: shown faded, off.
   bool get isFaded =>
       state == ResultRowState.alreadyRecorded ||
       state == ResultRowState.crossedOut;
 
-  /// Can this line be saved? An amount is always needed; a debts ledger also needs the customer.
+  /// Can this line be saved? An amount is always needed; a debt or a repayment (and any line of the old debts
+  /// notebook, [debts]) also needs the customer.
   bool canSave({required bool debts}) =>
       amount != null &&
       amount! > 0 &&
       currency.isNotEmpty &&
-      (!debts || name.trim().isNotEmpty);
+      (!(debts || needsCustomer) || name.trim().isNotEmpty);
+
+  /// On, ready to save and waiting only for the vendor's confirmation.
+  bool awaitsConfirmation({required bool debts}) =>
+      selected && !isFaded && canSave(debts: debts) && !confirmed;
 
   /// A change made by the vendor: that cell is no longer in doubt.
   ReviewRow edit({
@@ -99,6 +126,9 @@ class ReviewRow {
     String? status,
     String? note,
     String? businessDate,
+    String? kind,
+    bool? confirmed,
+    String? contactId,
   }) =>
       ReviewRow(
         rowIndex: rowIndex,
@@ -106,8 +136,9 @@ class ReviewRow {
         matchedTransactionId: matchedTransactionId,
         selected: selected ?? this.selected,
         name: name ?? this.name,
-        // a different name is no longer the matched contact
-        contactId: name != null && name != this.name ? null : contactId,
+        // a different name is no longer the matched contact, unless one is being picked now
+        contactId: contactId ??
+            (name != null && name != this.name ? null : this.contactId),
         phone: phone ?? this.phone,
         amount: clearAmount ? null : (amount ?? this.amount),
         currency: currency,
@@ -115,7 +146,11 @@ class ReviewRow {
         status: status ?? this.status,
         note: note ?? this.note,
         businessDate: businessDate ?? this.businessDate,
+        kind: kind ?? this.kind,
+        // moving a line to another destination asks for the confirmation again
+        confirmed: confirmed ?? (kind != null && kind != this.kind ? false : this.confirmed),
         doubtful: {
+          if (kind == null && doubtful.contains(ReviewField.kind)) ReviewField.kind,
           for (final f in doubtful)
             if (!((f == ReviewField.name && name != null) ||
                 (f == ReviewField.phone && phone != null) ||
@@ -124,7 +159,7 @@ class ReviewRow {
                     (channelId != null || clearChannel)) ||
                 (f == ReviewField.status && status != null) ||
                 (f == ReviewField.note && note != null)))
-              f,
+              if (f != ReviewField.kind) f,
         },
       );
 }

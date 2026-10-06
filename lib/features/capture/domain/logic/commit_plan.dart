@@ -38,9 +38,14 @@ class CommitPlan {
     final transactions = <Map<String, dynamic>>[];
     final commitRows = <Map<String, dynamic>>[];
 
+    // the old debts notebook: every line is a debt; otherwise the line's own kind decides
+    String kindOf(ReviewRow r) => debts && r.kind == 'payment' ? 'debt' : r.kind;
+    bool needsCustomer(ReviewRow r) =>
+        debts || r.kind == 'debt' || r.kind == 'repayment';
+
     String? contactFor(ReviewRow r) {
       if (r.contactId != null) return r.contactId;
-      if (!debts) return null;
+      if (!needsCustomer(r)) return null;
       final known =
           ContactMatcher.find(knownContacts, name: r.name, phone: r.phone);
       if (known != null) return known.id;
@@ -60,7 +65,9 @@ class CommitPlan {
     }
 
     for (final r in rows) {
-      if (!r.selected || !r.canSave(debts: debts)) {
+      if (!r.selected ||
+          !r.canSave(debts: debts) ||
+          !r.confirmed) {
         commitRows.add({
           'rowIndex': r.rowIndex,
           'transactionId': null,
@@ -79,14 +86,14 @@ class CommitPlan {
         'recordedAt': nowIso,
         'amount': r.amount,
         'currency': r.currency,
-        if (!debts) 'channelId': r.channelId,
+        if (kindOf(r) == 'payment') 'channelId': r.channelId,
         'contactId': contactFor(r),
         'counterpartyName': name,
         'counterpartyPhone': phone,
-        // the server sets a debts entry's status itself
-        'status': debts ? 'confirmed' : r.status,
+        // a debt, a repayment and an expense are not something to verify
+        'status': kindOf(r) == 'payment' ? r.status : 'confirmed',
         'note': r.note.trim().isEmpty ? null : r.note.trim(),
-        if (debts) 'entryKind': 'debt',
+        if (kindOf(r) != 'payment') 'entryKind': kindOf(r),
         'captureId': captureId,
         'captureRowIndex': r.rowIndex,
       });
@@ -97,8 +104,9 @@ class CommitPlan {
           'name': name,
           'amount': r.amount,
           'currency': r.currency,
-          if (!debts) 'channelId': r.channelId,
+          if (kindOf(r) == 'payment') 'channelId': r.channelId,
           'phone': phone,
+          'entryKind': kindOf(r),
         },
       });
     }
