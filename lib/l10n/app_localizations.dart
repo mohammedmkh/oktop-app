@@ -1797,6 +1797,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذّر حذف {count} من القيود. تأكد من الإنترنت وأن كل شيء أُرسل، ثم أعد المحاولة.'**
   String trashSomeFailed(String count);
+
+  /// No description provided for @guideExampleCaption.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة مكتوبة بخط اليد. اضغط عليها لتكبيرها. صوّر صفحتك كاملة وواضحة بهذا الشكل.'**
+  String get guideExampleCaption;
 }
 
 class _AppLocalizationsDelegate

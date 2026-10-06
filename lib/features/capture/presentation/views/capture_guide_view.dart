@@ -17,6 +17,22 @@ class CaptureGuideView extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           children: [
             Text(t.guideIntro, style: Theme.of(context).textTheme.bodyLarge),
+            const SizedBox(height: 12),
+            // a real page, written by hand: tap to see it larger
+            GestureDetector(
+              onTap: () => _showExample(context),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.asset(
+                  'assets/images/capture_guide_example.jpg',
+                  fit: BoxFit.fitWidth,
+                  semanticLabel: t.guideExampleCaption,
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(t.guideExampleCaption,
+                style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 16),
             _Rule(
               icon: Icons.add_circle_outline,
@@ -57,6 +73,32 @@ class CaptureGuideView extends StatelessWidget {
     );
   }
 }
+
+void _showExample(BuildContext context) => showDialog<void>(
+      context: context,
+      builder: (dialog) => Dialog.fullscreen(
+        child: Stack(
+          children: [
+            InteractiveViewer(
+              minScale: 1,
+              maxScale: 5,
+              child: Center(
+                child: Image.asset('assets/images/capture_guide_example.jpg'),
+              ),
+            ),
+            SafeArea(
+              child: Align(
+                alignment: AlignmentDirectional.topEnd,
+                child: IconButton(
+                  icon: const Icon(Icons.close),
+                  onPressed: () => Navigator.pop(dialog),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
 
 class _Rule extends StatelessWidget {
   const _Rule({

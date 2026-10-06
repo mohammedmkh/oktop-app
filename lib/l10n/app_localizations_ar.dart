@@ -930,4 +930,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String trashSomeFailed(String count) {
     return 'تعذّر حذف $count من القيود. تأكد من الإنترنت وأن كل شيء أُرسل، ثم أعد المحاولة.';
   }
+
+  @override
+  String get guideExampleCaption =>
+      'صفحة مكتوبة بخط اليد. اضغط عليها لتكبيرها. صوّر صفحتك كاملة وواضحة بهذا الشكل.';
 }
