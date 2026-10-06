@@ -26,5 +26,9 @@ void initLedgerSetupDependencies() {
 
   // 4. Cubits
   getIt.registerFactory(() => LedgerGateCubit(checkLedgerUseCase: getIt()));
-  getIt.registerFactory(() => LedgerSetupCubit(setupLedgerUseCase: getIt()));
+  getIt.registerFactory(() => LedgerSetupCubit(
+        setupLedgerUseCase: getIt(),
+        saveOpeningCashUseCase: getIt(),
+        watchCurrenciesUseCase: getIt(),
+      ));
 }

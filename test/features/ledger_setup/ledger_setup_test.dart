@@ -6,12 +6,15 @@ import 'package:oktop_app/core/database/local/app_database.dart';
 import 'package:oktop_app/core/errors/error_model.dart';
 import 'package:oktop_app/core/errors/expentions.dart';
 import 'package:oktop_app/core/errors/failure.dart';
+import 'package:oktop_app/features/currencies/data/repositories/currencies_repository_impl.dart';
+import 'package:oktop_app/features/currencies/domain/usecases/currencies_usecases.dart';
 import 'package:oktop_app/features/ledger_setup/data/datasources/ledger_setup_remote_data_source.dart';
 import 'package:oktop_app/features/ledger_setup/data/repositories/ledger_setup_repository_impl.dart';
 import 'package:oktop_app/features/ledger_setup/domain/entities/ledger_setup_entities.dart';
 import 'package:oktop_app/features/ledger_setup/domain/usecases/ledger_setup_usecases.dart';
 import 'package:oktop_app/features/ledger_setup/presentation/cubit/ledger_setup_cubit.dart';
 import 'package:oktop_app/features/sync/data/datasources/changes_applier.dart';
+import 'package:oktop_app/features/sync/data/datasources/sync_state_store.dart';
 import 'package:oktop_app/features/sync/domain/repositories/sync_repository.dart';
 
 class FakeNetwork implements NetworkInfo {
@@ -21,6 +24,9 @@ class FakeNetwork implements NetworkInfo {
 }
 
 class FakeApi implements ApiConsumer {
+  @override
+  Future put(String path, {data, Map<String, dynamic>? queryParameters}) =>
+      throw UnimplementedError();
   Object? error;
   Map<String, dynamic>? body;
   @override
@@ -37,12 +43,17 @@ class FakeApi implements ApiConsumer {
   Future get(String path,
           {Object? data, Map<String, dynamic>? queryParameters}) =>
       throw UnimplementedError();
+  Map<String, dynamic>? patched;
+  Object? patchError;
   @override
   Future patch(String path,
-          {data,
-          Map<String, dynamic>? queryParameters,
-          bool isFormData = false}) =>
-      throw UnimplementedError();
+      {data,
+      Map<String, dynamic>? queryParameters,
+      bool isFormData = false}) async {
+    patched = Map<String, dynamic>.from(data as Map);
+    if (patchError != null) throw patchError!;
+    return {};
+  }
   @override
   Future delete(String path,
           {Object? data, Map<String, dynamic>? queryParameters}) =>
@@ -205,64 +216,62 @@ void main() {
         'NETWORK_ERROR');
   });
 
-  group('the setup screen state', () {
+  group('the first-run setup', () {
     late LedgerSetupCubit cubit;
-    setUp(() => cubit = LedgerSetupCubit(
-        setupLedgerUseCase: SetupLedgerUseCase(repository: repo)));
+    setUp(() async {
+      final state = SyncStateStore(db);
+      await state.writeJson(
+          SyncStateStore.tenantKey, {'id': 't', 'currency': 'ILS'});
+      await state.writeJson(SyncStateStore.currenciesKey, [
+        {'code': 'ILS', 'exponent': 2, 'enabled': true, 'symbol': '₪'},
+        {'code': 'USD', 'exponent': 2, 'enabled': true, 'symbol': 'USD'},
+      ]);
+      await state.writeJson(SyncStateStore.settingsKey, {
+        'currencies': ['USD']
+      });
+      final currencies = CurrenciesRepositoryImpl(
+          db: db, state: state, api: api, networkInfo: network);
+      cubit = LedgerSetupCubit(
+        setupLedgerUseCase: SetupLedgerUseCase(repository: repo),
+        saveOpeningCashUseCase: SaveOpeningCashUseCase(repository: currencies),
+        watchCurrenciesUseCase: WatchCurrenciesUseCase(repository: currencies),
+      );
+    });
     tearDown(() => cubit.close());
 
-    test('choosing a type allows confirming; an empty name does not', () {
-      expect(cubit.state.canSubmit, isFalse);
-      cubit.pickType(LedgerType.payments);
-      expect(cubit.state.canSubmit, isTrue);
-      cubit.rename('name', '   ');
-      expect(cubit.state.canSubmit, isFalse);
-      cubit.setHidden('name', true); // a hidden column's name no longer matters
-      expect(cubit.state.canSubmit, isTrue);
-    });
-
-    test('at most seven extra columns, and each needs a name', () {
-      cubit.pickType(LedgerType.payments);
-      for (var i = 0; i < 9; i++) {
-        cubit.addExtra();
-      }
-      expect(cubit.state.extra, hasLength(7));
-      expect(cubit.state.canAddExtra, isFalse);
-      expect(cubit.state.canSubmit, isFalse); // blank names
-      for (final e in cubit.state.extra) {
-        cubit.renameExtra(e.id, 'عمود ${e.id}');
-      }
-      expect(cubit.state.canSubmit, isTrue);
-      cubit.removeExtra(cubit.state.extra.first.id);
-      expect(cubit.state.extra, hasLength(6));
-    });
-
-    test('going back forgets the choices', () {
-      cubit.pickType(LedgerType.debts);
-      cubit.rename('note', 'x');
-      cubit.back();
-      expect(cubit.state.type, isNull);
-      expect(cubit.state.renamed, isEmpty);
-    });
-
-    test('confirming sends once and finishes', () async {
+    test('the cash typed per currency is saved, then the notebook is set up',
+        () async {
       await storeLedger(configured: false);
-      cubit.pickType(LedgerType.payments);
+      cubit.setOpening('ILS', '500.50');
+      cubit.setOpening('USD', '');
       await cubit.submit();
       expect(cubit.state.done, isTrue);
+      expect(api.patched, {
+        'openingCash': {'ILS': 50050}
+      });
+      // every business gets the same notebook: no type to choose
       expect(api.body!['type'], 'payments');
     });
 
-    test('a failure keeps the choices for another try', () async {
-      api.error = ServerException(
-          const ErrorModel(code: 'LEDGER_COLUMN_INVALID', status: 422));
-      cubit.pickType(LedgerType.payments);
-      cubit.rename('name', 'الزبون');
+    test('nothing typed: no cash is sent, the notebook is still set up',
+        () async {
+      await storeLedger(configured: false);
+      await cubit.submit();
+      expect(cubit.state.done, isTrue);
+      expect(api.patched, isNull);
+    });
+
+    test('a failed save keeps what was typed and does not set the notebook up',
+        () async {
+      api.patchError = ServerException(
+          const ErrorModel(code: 'VALIDATION_FAILED', status: 400));
+      cubit.setOpening('ILS', '100');
       await cubit.submit();
       expect(cubit.state.done, isFalse);
-      expect(cubit.state.failureCode, 'LEDGER_COLUMN_INVALID');
-      expect(cubit.state.renamed['name'], 'الزبون');
+      expect(cubit.state.failureCode, 'VALIDATION_FAILED');
+      expect(cubit.state.opening['ILS'], '100');
       expect(cubit.state.submitting, isFalse);
+      expect(api.body, isNull);
     });
   });
 }

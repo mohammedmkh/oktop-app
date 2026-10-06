@@ -1,3 +1,4 @@
+import 'package:oktop_app/features/currencies/data/repositories/currencies_repository_impl.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oktop_app/core/connection/network_info.dart';
 import 'package:oktop_app/core/database/api/api_consumer.dart';
@@ -21,6 +22,9 @@ class FakeNetwork implements NetworkInfo {
 }
 
 class FakeApi implements ApiConsumer {
+  @override
+  Future put(String path, {data, Map<String, dynamic>? queryParameters}) =>
+      throw UnimplementedError();
   final calls = <Map<String, dynamic>>[];
   Object? error;
   List<Map<String, dynamic>> data = [];
@@ -133,6 +137,8 @@ void main() {
           db: db,
           outbox: OutboxStore(db),
           state: state,
+          currenciesRepository: CurrenciesRepositoryImpl(
+              db: db, state: state, api: api, networkInfo: network),
           api: api,
           networkInfo: network);
     });

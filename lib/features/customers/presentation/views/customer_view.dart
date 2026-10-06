@@ -15,13 +15,15 @@ class CustomerView extends StatelessWidget {
   const CustomerView({super.key});
 
   /// The entry form for this customer; [amount] (minor units) pre-fills a full repayment.
-  static String _newEntry(CustomerItem c, String kind, {int? amount}) {
+  static String _newEntry(CustomerItem c, String kind,
+      {int? amount, String? currency}) {
     final q = Uri(queryParameters: {
       'kind': kind,
       'contact': c.id,
       'name': c.name,
       if (c.phone.isNotEmpty) 'phone': c.phone,
       if (amount != null) 'amount': '$amount',
+      if (currency != null) 'currency': currency,
     }).query;
     return '/entries/new?$q';
   }
@@ -77,14 +79,15 @@ class CustomerView extends StatelessWidget {
                 icon: const Icon(Icons.payments_outlined),
                 label: Text(t.entryNewRepayment),
               ),
-              if (c.balance > 0) ...[
+              // a full repayment per currency the customer owes in
+              for (final b in c.owed) ...[
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
-                  onPressed: () => context
-                      .push(_newEntry(c, 'repayment', amount: c.balance)),
+                  onPressed: () => context.push(_newEntry(c, 'repayment',
+                      amount: b.amount, currency: b.currency)),
                   icon: const Icon(Icons.done_all),
                   label: Text(
-                      '${t.customerPayAll}  ${Money.format(c.balance, exponent: c.exponent)} ${c.currency}'),
+                      '${t.customerPayAll}  ${Money.format(b.amount, exponent: b.exponent)} ${b.currency}'),
                 ),
               ],
               const SizedBox(height: 20),

@@ -14,17 +14,21 @@ import 'package:oktop_app/features/capture/presentation/cubit/review_cubit.dart'
 import 'package:oktop_app/features/capture/presentation/views/capture_view.dart';
 import 'package:oktop_app/features/capture/presentation/views/captures_view.dart';
 import 'package:oktop_app/features/capture/presentation/views/review_view.dart';
+import 'package:oktop_app/features/currencies/presentation/cubit/currencies_cubit.dart';
+import 'package:oktop_app/features/currencies/presentation/views/currencies_view.dart';
 import 'package:oktop_app/features/customers/presentation/cubit/customers_cubits.dart';
 import 'package:oktop_app/features/customers/presentation/views/customer_view.dart';
 import 'package:oktop_app/features/customers/presentation/views/customers_view.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
 import 'package:oktop_app/features/entries/domain/logic/contact_matcher.dart';
 import 'package:oktop_app/features/entries/presentation/cubit/channels_cubit.dart';
+import 'package:oktop_app/features/entries/presentation/cubit/entries_list_cubit.dart';
 import 'package:oktop_app/features/entries/presentation/cubit/entry_details_cubit.dart';
 import 'package:oktop_app/features/entries/presentation/cubit/entry_form_cubit.dart';
 import 'package:oktop_app/features/entries/presentation/views/channels_view.dart';
 import 'package:oktop_app/features/entries/presentation/views/entry_details_view.dart';
 import 'package:oktop_app/features/entries/presentation/views/entry_form_view.dart';
+import 'package:oktop_app/features/entries/presentation/views/ledger_view.dart';
 import 'package:oktop_app/features/home/presentation/views/home_shell.dart';
 import 'package:oktop_app/features/ledger_setup/presentation/cubit/ledger_setup_cubit.dart';
 import 'package:oktop_app/features/ledger_setup/presentation/views/ledger_setup_view.dart';
@@ -60,8 +64,11 @@ final GoRouter router = GoRouter(
     ),
     GoRoute(
       path: "/ledger-setup",
-      builder: (context, state) => BlocProvider(
-        create: (context) => getIt<LedgerSetupCubit>(),
+      builder: (context, state) => MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (context) => getIt<LedgerSetupCubit>()),
+          BlocProvider(create: (context) => getIt<CurrenciesCubit>()),
+        ],
         child: const LedgerSetupView(),
       ),
     ),
@@ -88,6 +95,20 @@ final GoRouter router = GoRouter(
       ),
     ),
     GoRoute(
+      path: "/currencies",
+      builder: (context, state) => BlocProvider(
+        create: (context) => getIt<CurrenciesCubit>(),
+        child: const CurrenciesView(),
+      ),
+    ),
+    GoRoute(
+      path: "/records",
+      builder: (context, state) => BlocProvider(
+        create: (context) => getIt<EntriesListCubit>(),
+        child: const LedgerView(),
+      ),
+    ),
+    GoRoute(
       path: "/entries/new",
       builder: (context, state) => BlocProvider(
         // `?kind=repayment` opens the repayment form of a debts ledger
@@ -104,6 +125,7 @@ final GoRouter router = GoRouter(
                       name: q['name'] ?? '',
                       phone: q['phone']),
               amount: int.tryParse(q['amount'] ?? ''),
+              currency: q['currency'],
             );
         },
         child: const EntryFormView(),

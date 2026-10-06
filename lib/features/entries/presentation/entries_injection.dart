@@ -15,6 +15,7 @@ void initEntriesDependencies() {
       db: getIt<AppDatabase>(),
       outbox: getIt(),
       state: getIt(),
+      currenciesRepository: getIt(),
       api: getIt(),
       networkInfo: getIt(),
     ),

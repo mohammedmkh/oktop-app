@@ -4,7 +4,7 @@ import 'package:oktop_app/features/entries/domain/logic/contact_matcher.dart';
 /// The push items for what the vendor does to an entry (`mobile-sync-protocol.md`, section 4). Pure: nothing is
 /// written here; the repository writes the phone's tables and the queue from these.
 abstract class EntryPayloads {
-  /// A new entry. In a debts ledger the customer is required: an existing one is reused (picked, or matching the typed
+  /// A new entry. [debts]: the entry is a debt or a repayment, so the customer is required: an existing one is reused (picked, or matching the typed
   /// name or phone) and otherwise a `contact` item is made first.
   static ({Map<String, dynamic>? contact, Map<String, dynamic> transaction})
       create(
@@ -46,15 +46,15 @@ abstract class EntryPayloads {
           'occurredAt': e.occurredAt!.toUtc().toIso8601String(),
         'amount': e.amount,
         'currency': e.currency,
-        if (!debts) 'channelId': e.channelId,
+        if (!debts && e.entryKind != 'expense') 'channelId': e.channelId,
         'contactId': contactId,
         'counterpartyName': name,
         'counterpartyPhone': phone,
-        // the server sets a debts entry's status itself
-        'status': debts ? 'confirmed' : e.status,
+        // a debt, a repayment and an expense are not something to verify
+        'status': debts || e.entryKind == 'expense' ? 'confirmed' : e.status,
         'note': e.note.trim().isEmpty ? null : e.note.trim(),
         if (extras.isNotEmpty) 'fields': extras,
-        if (debts) 'entryKind': e.entryKind,
+        if (e.entryKind != 'payment') 'entryKind': e.entryKind,
       },
     );
   }

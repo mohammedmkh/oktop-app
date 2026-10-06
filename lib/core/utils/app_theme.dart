@@ -13,17 +13,23 @@ abstract class AppTheme {
   static const double buttonHeight = 56;
 
   static ThemeData light() {
-    final scheme = ColorScheme.fromSeed(seedColor: AppColors.seed);
+    final scheme = ColorScheme.fromSeed(seedColor: AppColors.seed).copyWith(
+      primary: AppColors.brand,
+      onPrimary: Colors.white,
+      secondary: AppColors.accent,
+      surface: AppColors.background,
+      error: AppColors.expense,
+    );
     final shape =
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius));
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       fontFamily: fontFamily,
-      scaffoldBackgroundColor: scheme.surface,
-      appBarTheme: AppBarTheme(
-        backgroundColor: scheme.surface,
-        foregroundColor: scheme.onSurface,
+      scaffoldBackgroundColor: AppColors.background,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: AppColors.brand,
+        foregroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
@@ -44,6 +50,21 @@ abstract class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(radius)),
+        filled: true,
+        fillColor: Colors.white,
+      ),
+      cardTheme: CardThemeData(
+        color: Colors.white,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radius),
+          side: const BorderSide(color: Color(0xFFE5E7EB)),
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: Colors.white,
+        indicatorColor: AppColors.brand.withValues(alpha: 0.12),
       ),
       dialogTheme: DialogThemeData(shape: shape),
     );

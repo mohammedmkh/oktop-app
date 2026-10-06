@@ -15,6 +15,9 @@ class SyncStateStore {
   static const currenciesKey = 'currencies';
   static const entitlementsKey = 'entitlements';
   static const settingsKey = 'settings';
+
+  /// The cash balance per currency as of the last answer of the server (`cash` of the bootstrap and of every pull).
+  static const cashKey = 'cash';
   static const lastSyncAtKey = 'lastSyncAt';
 
   /// How many days of ordinary transactions the phone keeps when the server did not say (platform default).

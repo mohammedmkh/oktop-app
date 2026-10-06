@@ -105,6 +105,9 @@ class FakeNetwork implements NetworkInfo {
 }
 
 class FakeApi implements ApiConsumer {
+  @override
+  Future put(String path, {data, Map<String, dynamic>? queryParameters}) =>
+      throw UnimplementedError();
   Object? error;
   Map<String, dynamic> pageAnswer = {};
   final paths = <String>[];

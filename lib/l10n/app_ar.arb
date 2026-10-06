@@ -1,9 +1,7 @@
 {
   "@@locale": "ar",
-
   "appName": "Oktop",
   "capturePageButton": "تصوير صفحة",
-
   "captureTitle": "تصوير صفحة الدفتر",
   "captureScan": "تصوير صفحة",
   "captureFromGallery": "من المعرض",
@@ -14,17 +12,14 @@
   "captureChecking": "نتأكد من الصورة...",
   "capturePreparing": "نجهّز الصفحة للرفع...",
   "captureReady": "الصفحة جاهزة للرفع",
-
   "doubtNotAPage": "لا نرى صفحة دفتر في هذه الصورة. وجّه الكاميرا نحو الصفحة.",
   "doubtMaybeNotAPage": "لسنا متأكدين أن هذه صفحة دفتر.",
   "doubtBlurry": "الصورة ضبابية. ثبّت الهاتف وأعد التصوير.",
   "doubtDark": "الإضاءة ضعيفة. صوّر في مكان أكثر إضاءة.",
   "doubtTooSmall": "الصورة صغيرة. قرّب الهاتف من الصفحة.",
-
   "failurePermissionDenied": "نحتاج إذن الكاميرا لتصوير الصفحة. فعّله من إعدادات الهاتف.",
   "failureImageTooLarge": "تعذّر تصغير الصورة. جرّب صفحة أخرى.",
   "failureGeneric": "تعذّر تصوير الصفحة. حاول مرة أخرى.",
-
   "errNetwork": "لا يوجد اتصال بالإنترنت. تأكد من الشبكة وحاول مرة أخرى.",
   "errTimeout": "الاتصال بطيء وانتهت المهلة. حاول مرة أخرى.",
   "errInvalidCredentials": "البريد الإلكتروني أو كلمة السر غير صحيحة.",
@@ -37,7 +32,6 @@
   "errUnsentData": "لديك بيانات لم تُرسل بعد. اتصل بالإنترنت وانتظر المزامنة ثم سجّل الخروج.",
   "errUpgradeRequired": "يلزم تحديث التطبيق للمتابعة.",
   "errGeneric": "حدث خطأ غير متوقع. حاول مرة أخرى.",
-
   "loginTitle": "تسجيل الدخول",
   "loginSubtitle": "ادخل بحساب نشاطك التجاري",
   "loginEmail": "البريد الإلكتروني",
@@ -45,44 +39,51 @@
   "loginButton": "دخول",
   "loginFieldRequired": "هذا الحقل مطلوب",
   "loginNeedsInternet": "الدخول يحتاج إنترنت أول مرة، وبعدها يعمل التطبيق بدونه.",
-
   "navHome": "الرئيسية",
   "navRecords": "السجل",
   "navSettings": "الإعدادات",
   "comingSoon": "قريباً",
-
   "syncUpToDate": "محدّث",
   "syncSyncing": "جاري المزامنة...",
   "syncOffline": "لا يوجد اتصال",
   "syncPending": "{count} بانتظار الرفع",
   "@syncPending": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "syncFailed": "تعذّرت المزامنة",
   "syncRevoked": "تم إزالة هذا الهاتف. بياناتك محفوظة للقراءة فقط.",
   "syncLastAt": "آخر مزامنة {time}",
   "@syncLastAt": {
-    "placeholders": { "time": { "type": "String" } }
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   },
   "syncNever": "لم تتم المزامنة بعد",
-
   "homeToday": "اليوم",
   "homeTodayCount": "{count} حوالة",
   "@homeTodayCount": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "homeUnconfirmed": "غير مؤكدة",
   "homeDebts": "الديون",
   "homeAdd": "إضافة",
   "homeCapture": "تصوير",
   "homeSampleNote": "أرقام تجريبية، سنربطها بسجلّك قريباً.",
-
   "settingsAccount": "الحساب",
   "settingsLogout": "تسجيل الخروج",
   "settingsLogoutTitle": "تسجيل الخروج؟",
   "settingsLogoutBody": "ستُمسح بيانات هذا الهاتف وتحتاج إنترنت للدخول مرة أخرى.",
   "cancel": "إلغاء",
-
   "setupTitle": "إعداد دفترك",
   "setupChooseType": "ماذا تسجّل في دفترك؟",
   "setupPayments": "حوالات ومدفوعات",
@@ -95,7 +96,11 @@
   "setupExtraTitle": "أعمدة إضافية (نص)",
   "setupExtraHint": "مثل: رقم الطاولة، اسم الموظف. حتى {max} أعمدة.",
   "@setupExtraHint": {
-    "placeholders": { "max": { "type": "int" } }
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
   },
   "setupExtraAdd": "إضافة عمود",
   "setupExtraLabel": "اسم العمود",
@@ -104,7 +109,6 @@
   "setupConfirm": "تأكيد وبدء التسجيل",
   "setupBack": "تغيير النوع",
   "errLedgerInvalid": "الأعمدة غير صالحة. راجع الأسماء وحاول مرة أخرى.",
-
   "captureDate": "تاريخ الصفحة",
   "captureDateToday": "اليوم",
   "captureUpload": "إرسال الصفحة للقراءة",
@@ -115,13 +119,16 @@
   "errCaptureLimitDaily": "وصلت إلى حد الصفحات لليوم. جرّب غداً أو أدخل يدوياً.",
   "errCaptureNotInPlan": "قراءة الصفحات غير متاحة في اشتراكك.",
   "errNotReady": "الصفحة غير جاهزة بعد.",
-
   "homePages": "صفحاتي",
   "pagesTitle": "صفحاتي",
   "pagesEmpty": "لم تصوّر أي صفحة بعد",
   "pageOf": "صفحة {date}",
   "@pageOf": {
-    "placeholders": { "date": { "type": "String" } }
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "pageStatusQueued": "بانتظار القراءة",
   "pageStatusProcessing": "جاري القراءة...",
@@ -135,17 +142,24 @@
   "pageUndo": "تراجع",
   "pageUndoTitle": "التراجع عن هذه الصفحة؟",
   "pageUndoBody": "ستُلغى كل القيود التي أنشأتها هذه الصفحة.",
-
   "reviewTitle": "مراجعة الصفحة",
   "reviewLoading": "جاري تحميل نتيجة القراءة...",
   "reviewSave": "حفظ {count} قيد",
   "@reviewSave": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "reviewNothingSelected": "اختر قيداً واحداً على الأقل",
   "reviewRowNumber": "سطر {n}",
   "@reviewRowNumber": {
-    "placeholders": { "n": { "type": "int" } }
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
   },
   "reviewFieldName": "الاسم",
   "reviewFieldCustomer": "الزبون",
@@ -165,19 +179,25 @@
   "reviewWarnRepeat": "هذه الصفحة تبدو مكررة لصفحة سبق تصويرها.",
   "reviewWarnWrongDate": "قد تكون الصفحة ليوم {date}.",
   "@reviewWarnWrongDate": {
-    "placeholders": { "date": { "type": "String" } }
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "reviewUseDate": "استخدم هذا التاريخ لكل الأسطر",
   "reviewWarnWritten": "مكتوب في الصفحة تاريخ {date}.",
   "@reviewWarnWritten": {
-    "placeholders": { "date": { "type": "String" } }
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "reviewContinuation": "هذه تكملة لصفحة سابقة.",
   "reviewAmountInvalid": "اكتب مبلغاً صحيحاً",
   "reviewCustomerRequired": "اسم الزبون مطلوب",
-
   "unknownName": "بدون اسم",
-
   "ledgerSearch": "بحث بالاسم أو الجوال",
   "ledgerRange": "نطاق التاريخ",
   "ledgerAllDays": "كل الأيام",
@@ -185,7 +205,6 @@
   "entryDuplicateBadge": "مشتبه بتكرار",
   "entryKindDebt": "دين",
   "entryKindRepayment": "سداد",
-
   "entryNewTitle": "إضافة دفعة",
   "entryNewDebt": "إضافة دين",
   "entryNewRepayment": "تسجيل سداد",
@@ -194,7 +213,6 @@
   "entryTime": "الوقت",
   "entryCurrency": "العملة",
   "entryAmountLabel": "المبلغ",
-
   "entryDetailsTitle": "تفاصيل القيد",
   "entryEdit": "تعديل",
   "entryVoid": "إلغاء القيد",
@@ -208,37 +226,45 @@
   "entryDuplicateDiscard": "مكرر، احذفه",
   "entryDuplicateMerge": "ادمجهما",
   "entryStatusChange": "تغيير الحالة",
-
   "settingsChannels": "القنوات",
   "channelsTitle": "القنوات",
   "channelsHint": "أخفِ القنوات التي لا تستخدمها، فلا تظهر عند التسجيل.",
-
   "customersTitle": "الزبائن",
   "customersOnlyOwing": "عليهم دين",
   "customersEmpty": "لا يوجد زبائن",
   "customerOwes": "عليه {amount}",
   "@customerOwes": {
-    "placeholders": { "amount": { "type": "String" } }
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "customerSettled": "مسدّد",
   "customerCredit": "له رصيد {amount}",
   "@customerCredit": {
-    "placeholders": { "amount": { "type": "String" } }
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "customerBalance": "الرصيد",
   "customerEntries": "القيود",
   "customerPayAll": "سداد كامل",
   "homeCustomers": "الزبائن",
-
   "ledgerNeedsInternet": "هذا العرض يحتاج إنترنت، لأن بياناته أقدم من آخر {days} يوماً المحفوظة على هاتفك.",
   "@ledgerNeedsInternet": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "ledgerRetry": "أعد المحاولة",
   "ledgerFromServer": "من الإنترنت، ولا تُحفظ على هاتفك",
   "customerOlder": "عرض القيود الأقدم",
   "customerOlderTitle": "قيود أقدم (من الإنترنت)",
-
   "settingsBusiness": "النشاط التجاري",
   "settingsLedgerType": "نوع الدفتر",
   "settingsLedgerPayments": "حوالات ومدفوعات",
@@ -248,11 +274,46 @@
   "settingsLocalDays": "المحفوظ على هاتفك",
   "settingsLocalDaysValue": "آخر {days} يوماً",
   "@settingsLocalDaysValue": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "settingsAppVersion": "إصدار التطبيق",
-
   "syncSuspended": "تم إيقاف هذا النشاط التجاري. تواصل مع الدعم.",
   "syncUpgrade": "يلزم تحديث التطبيق لمتابعة المزامنة.",
-  "errSubscriptionInactive": "اشتراكك غير فعّال. تستطيع قراءة بياناتك وتسجيل القيود، وتُرسل بعد التجديد."
+  "errSubscriptionInactive": "اشتراكك غير فعّال. تستطيع قراءة بياناتك وتسجيل القيود، وتُرسل بعد التجديد.",
+  "navCash": "دفتر النقدية",
+  "navDebts": "دفتر الديون",
+  "navMore": "المزيد",
+  "cashBalance": "الرصيد",
+  "cashIncome": "الدخل",
+  "cashExpense": "المصروف",
+  "cashAddIncome": "دخل",
+  "cashAddExpense": "مصروف",
+  "cashShortcutRead": "قراءة صفحة",
+  "cashShortcutPages": "صفحاتي",
+  "cashShortcutRecords": "السجل",
+  "cashRecent": "المعاملات",
+  "cashRecentEmpty": "لا معاملات بعد. سجّل أول دخل أو مصروف.",
+  "entryKindIncome": "دخل",
+  "entryKindExpense": "مصروف",
+  "entryNewIncome": "دخل جديد",
+  "entryNewExpenseTitle": "مصروف جديد",
+  "entryNoteHint": "ماذا كان؟",
+  "settingsCurrencies": "العملات",
+  "settingsCurrenciesHelp": "اختر حتى 3 عملات تتعامل بها. الأولى هي الافتراضية وتظهر مسبقاً في كل قيد.",
+  "currencyDefault": "الافتراضية",
+  "currencyMakeDefault": "اجعلها افتراضية",
+  "currencyMaxReached": "الحد الأقصى 3 عملات",
+  "customerBalancesNone": "لا ديون",
+  "entryDateLabel": "التاريخ",
+  "customersOwedToYou": "ديون لك عند العملاء",
+  "setupWelcome": "مرحباً! جهّز دفترك",
+  "setupCurrenciesTitle": "بأي عملة تتعامل؟",
+  "setupOpeningTitle": "كم في الدرج الآن؟",
+  "setupOpeningHelp": "اختياري. منه يبدأ رصيدك النقدي، ثم يزيد بالدخل وينقص بالمصروف.",
+  "setupOpeningField": "النقد الحالي",
+  "setupStart": "ابدأ"
 }

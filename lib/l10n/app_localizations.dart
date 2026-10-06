@@ -1251,6 +1251,198 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اشتراكك غير فعّال. تستطيع قراءة بياناتك وتسجيل القيود، وتُرسل بعد التجديد.'**
   String get errSubscriptionInactive;
+
+  /// No description provided for @navCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفتر النقدية'**
+  String get navCash;
+
+  /// No description provided for @navDebts.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفتر الديون'**
+  String get navDebts;
+
+  /// No description provided for @navMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get navMore;
+
+  /// No description provided for @cashBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد'**
+  String get cashBalance;
+
+  /// No description provided for @cashIncome.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدخل'**
+  String get cashIncome;
+
+  /// No description provided for @cashExpense.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصروف'**
+  String get cashExpense;
+
+  /// No description provided for @cashAddIncome.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخل'**
+  String get cashAddIncome;
+
+  /// No description provided for @cashAddExpense.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف'**
+  String get cashAddExpense;
+
+  /// No description provided for @cashShortcutRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة صفحة'**
+  String get cashShortcutRead;
+
+  /// No description provided for @cashShortcutPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحاتي'**
+  String get cashShortcutPages;
+
+  /// No description provided for @cashShortcutRecords.
+  ///
+  /// In ar, this message translates to:
+  /// **'السجل'**
+  String get cashShortcutRecords;
+
+  /// No description provided for @cashRecent.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعاملات'**
+  String get cashRecent;
+
+  /// No description provided for @cashRecentEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا معاملات بعد. سجّل أول دخل أو مصروف.'**
+  String get cashRecentEmpty;
+
+  /// No description provided for @entryKindIncome.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخل'**
+  String get entryKindIncome;
+
+  /// No description provided for @entryKindExpense.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف'**
+  String get entryKindExpense;
+
+  /// No description provided for @entryNewIncome.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخل جديد'**
+  String get entryNewIncome;
+
+  /// No description provided for @entryNewExpenseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف جديد'**
+  String get entryNewExpenseTitle;
+
+  /// No description provided for @entryNoteHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماذا كان؟'**
+  String get entryNoteHint;
+
+  /// No description provided for @settingsCurrencies.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملات'**
+  String get settingsCurrencies;
+
+  /// No description provided for @settingsCurrenciesHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر حتى 3 عملات تتعامل بها. الأولى هي الافتراضية وتظهر مسبقاً في كل قيد.'**
+  String get settingsCurrenciesHelp;
+
+  /// No description provided for @currencyDefault.
+  ///
+  /// In ar, this message translates to:
+  /// **'الافتراضية'**
+  String get currencyDefault;
+
+  /// No description provided for @currencyMakeDefault.
+  ///
+  /// In ar, this message translates to:
+  /// **'اجعلها افتراضية'**
+  String get currencyMakeDefault;
+
+  /// No description provided for @currencyMaxReached.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحد الأقصى 3 عملات'**
+  String get currencyMaxReached;
+
+  /// No description provided for @customerBalancesNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا ديون'**
+  String get customerBalancesNone;
+
+  /// No description provided for @entryDateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get entryDateLabel;
+
+  /// No description provided for @customersOwedToYou.
+  ///
+  /// In ar, this message translates to:
+  /// **'ديون لك عند العملاء'**
+  String get customersOwedToYou;
+
+  /// No description provided for @setupWelcome.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحباً! جهّز دفترك'**
+  String get setupWelcome;
+
+  /// No description provided for @setupCurrenciesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بأي عملة تتعامل؟'**
+  String get setupCurrenciesTitle;
+
+  /// No description provided for @setupOpeningTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كم في الدرج الآن؟'**
+  String get setupOpeningTitle;
+
+  /// No description provided for @setupOpeningHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختياري. منه يبدأ رصيدك النقدي، ثم يزيد بالدخل وينقص بالمصروف.'**
+  String get setupOpeningHelp;
+
+  /// No description provided for @setupOpeningField.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقد الحالي'**
+  String get setupOpeningField;
+
+  /// No description provided for @setupStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ'**
+  String get setupStart;
 }
 
 class _AppLocalizationsDelegate

@@ -3,9 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oktop_app/core/services/service_locator.dart';
 import 'package:oktop_app/features/auth/presentation/cubit/logout_cubit.dart';
-import 'package:oktop_app/features/entries/presentation/cubit/entries_list_cubit.dart';
-import 'package:oktop_app/features/entries/presentation/views/ledger_view.dart';
-import 'package:oktop_app/features/home/presentation/cubit/dashboard_cubit.dart';
+import 'package:oktop_app/features/customers/presentation/cubit/customers_cubits.dart';
+import 'package:oktop_app/features/customers/presentation/views/customers_view.dart';
+import 'package:oktop_app/features/home/presentation/cubit/cash_book_cubit.dart';
 import 'package:oktop_app/features/home/presentation/views/home_view.dart';
 import 'package:oktop_app/features/ledger_setup/domain/entities/ledger_setup_entities.dart';
 import 'package:oktop_app/features/ledger_setup/presentation/cubit/ledger_gate_cubit.dart';
@@ -48,7 +48,7 @@ class _HomeShellState extends State<HomeShell> {
     return MultiBlocProvider(
       providers: [
         BlocProvider.value(value: _gate),
-        BlocProvider(create: (_) => getIt<DashboardCubit>()..load()),
+        BlocProvider(create: (_) => getIt<CashBookCubit>()..load()),
         BlocProvider(create: (_) => getIt<LogoutCubit>()),
         BlocProvider(create: (_) => getIt<BusinessInfoCubit>()..load()),
       ],
@@ -71,8 +71,8 @@ class _HomeShellState extends State<HomeShell> {
             children: [
               const HomeView(),
               BlocProvider(
-                create: (_) => getIt<EntriesListCubit>(),
-                child: const LedgerView(),
+                create: (_) => getIt<CustomersListCubit>(),
+                child: const CustomersView(),
               ),
               const SettingsView(),
             ],
@@ -82,17 +82,17 @@ class _HomeShellState extends State<HomeShell> {
             onDestinationSelected: (i) => setState(() => _index = i),
             destinations: [
               NavigationDestination(
-                  icon: const Icon(Icons.home_outlined),
-                  selectedIcon: const Icon(Icons.home),
-                  label: t.navHome),
+                  icon: const Icon(Icons.account_balance_wallet_outlined),
+                  selectedIcon: const Icon(Icons.account_balance_wallet),
+                  label: t.navCash),
               NavigationDestination(
-                  icon: const Icon(Icons.receipt_long_outlined),
-                  selectedIcon: const Icon(Icons.receipt_long),
-                  label: t.navRecords),
+                  icon: const Icon(Icons.menu_book_outlined),
+                  selectedIcon: const Icon(Icons.menu_book),
+                  label: t.navDebts),
               NavigationDestination(
-                  icon: const Icon(Icons.settings_outlined),
-                  selectedIcon: const Icon(Icons.settings),
-                  label: t.navSettings),
+                  icon: const Icon(Icons.grid_view_outlined),
+                  selectedIcon: const Icon(Icons.grid_view_rounded),
+                  label: t.navMore),
             ],
           ),
         ),

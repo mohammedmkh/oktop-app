@@ -44,6 +44,22 @@ class DioConsumer extends ApiConsumer {
     }
   }
 
+//!PUT
+  @override
+  Future put(
+    String path, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    try {
+      final res =
+          await dio.put(path, data: data, queryParameters: queryParameters);
+      return res.data;
+    } on DioException catch (e) {
+      handleDioException(e);
+    }
+  }
+
 //!DELETE
   @override
   Future delete(

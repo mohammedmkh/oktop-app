@@ -1,3 +1,4 @@
+import 'package:oktop_app/features/currencies/data/repositories/currencies_repository_impl.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oktop_app/core/connection/network_info.dart';
 import 'package:oktop_app/core/database/api/api_consumer.dart';
@@ -15,6 +16,9 @@ import 'package:oktop_app/features/sync/data/datasources/sync_state_store.dart';
 
 class _NoApi implements ApiConsumer {
   @override
+  Future put(String path, {data, Map<String, dynamic>? queryParameters}) =>
+      throw UnimplementedError();
+  @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('no API in this test');
 }
@@ -31,6 +35,32 @@ void main() {
   setUp(() => n = 0);
 
   group('the push items', () {
+    test('an expense: its kind travels, it is confirmed, no channel, no customer',
+        () {
+      final p = EntryPayloads.create(
+        const NewEntry(
+          businessDate: '2026-10-03',
+          amount: 1200,
+          currency: 'ILS',
+          channelId: 'ch1',
+          status: 'unverified',
+          note: ' كهرباء ',
+          entryKind: 'expense',
+        ),
+        debts: false,
+        knownContacts: const [],
+        now: now,
+        newId: id,
+      );
+      expect(p.contact, isNull);
+      final t = p.transaction;
+      expect(t['entryKind'], 'expense');
+      expect(t['status'], 'confirmed');
+      expect(t.containsKey('channelId'), isFalse);
+      expect(t['note'], 'كهرباء');
+      expect(t['contactId'], isNull);
+    });
+
     test(
         'a payment: no entry kind, a channel, the extra columns in fields, blanks are null',
         () {
@@ -146,6 +176,11 @@ void main() {
         db: db,
         outbox: OutboxStore(db, nowMs: () => 1),
         state: SyncStateStore(db),
+        currenciesRepository: CurrenciesRepositoryImpl(
+            db: db,
+            state: SyncStateStore(db),
+            api: _NoApi(),
+            networkInfo: _Online()),
         api: _NoApi(),
         networkInfo: _Online(),
         clock: () => now,
@@ -233,6 +268,10 @@ void main() {
         {'code': 'JOD', 'symbol': 'JD', 'exponent': 3, 'enabled': true},
         {'code': 'EUR', 'symbol': '€', 'exponent': 2, 'enabled': false},
       ]);
+      // the vendor works in the shekel and the dinar (the form offers only those)
+      await state.writeJson(SyncStateStore.settingsKey, {
+        'currencies': ['JOD']
+      });
     });
     tearDown(() => db.close());
 

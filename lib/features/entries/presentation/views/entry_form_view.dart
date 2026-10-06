@@ -98,11 +98,12 @@ class _EntryFormViewState extends State<EntryFormView> {
         final ctx = s.context;
         final title = s.isEditing
             ? t.entryEditTitle
-            : s.entryKind == 'repayment'
-                ? t.entryNewRepayment
-                : (ctx?.debts ?? false)
-                    ? t.entryNewDebt
-                    : t.entryNewTitle;
+            : switch (s.entryKind) {
+                'repayment' => t.entryNewRepayment,
+                'debt' => t.entryNewDebt,
+                'expense' => t.entryNewExpenseTitle,
+                _ => t.entryNewIncome,
+              };
         if (ctx == null) {
           return Scaffold(
               appBar: AppBar(title: Text(title)),
@@ -138,25 +139,30 @@ class _EntryFormViewState extends State<EntryFormView> {
                         ),
                         onChanged: cubit.setAmountText,
                       ),
-                      if (!ctx.debts && ctx.currencies.length > 1) ...[
+                      // two or more currencies: a light choice; one currency shows nothing
+                      if (ctx.currencies.length > 1 ||
+                          (ctx.currencies.isNotEmpty &&
+                              !ctx.currencies.any((c) => c.code == s.currency))) ...[
                         const SizedBox(height: 12),
-                        DropdownButtonFormField<String>(
-                          initialValue: s.currency,
-                          decoration:
-                              InputDecoration(labelText: t.entryCurrency),
-                          items: [
-                            for (final c in ctx.currencies)
-                              DropdownMenuItem(
-                                  value: c.code,
-                                  child: Text('${c.code}  ${c.symbol}')),
+                        Wrap(
+                          spacing: 8,
+                          alignment: WrapAlignment.center,
+                          children: [
+                            for (final c in {
+                              ...ctx.currencies.map((c) => c.code),
+                              s.currency,
+                            })
+                              ChoiceChip(
+                                label: Text(c),
+                                selected: c == s.currency,
+                                onSelected:
+                                    busy ? null : (_) => cubit.setCurrency(c),
+                              ),
                           ],
-                          onChanged: busy
-                              ? null
-                              : (v) => v == null ? null : cubit.setCurrency(v),
                         ),
                       ],
                       const SizedBox(height: 12),
-                      if (ctx.debts && !s.isEditing)
+                      if (s.needsCustomer && !s.isEditing)
                         SegmentedButton<String>(
                           segments: [
                             ButtonSegment(
@@ -169,10 +175,13 @@ class _EntryFormViewState extends State<EntryFormView> {
                           onSelectionChanged:
                               busy ? null : (v) => cubit.setEntryKind(v.first),
                         ),
-                      if (ctx.debts && !s.isEditing) const SizedBox(height: 12),
-                      for (final column in ctx.columns)
-                        ..._field(context, s, ctx, column, busy),
-                      if (!ctx.debts) ...[
+                      if (s.needsCustomer && !s.isEditing) const SizedBox(height: 12),
+                      if (s.isExpense)
+                        ..._expenseFields(context, s, ctx, busy)
+                      else
+                        for (final column in ctx.columns)
+                          ..._field(context, s, ctx, column, busy),
+                      if (!s.needsCustomer && !s.isExpense) ...[
                         DropdownButtonFormField<String>(
                           initialValue: s.status,
                           decoration:
@@ -221,6 +230,34 @@ class _EntryFormViewState extends State<EntryFormView> {
     );
   }
 
+  /// An expense is the amount and what it was: a date (today) and a note, nothing else.
+  List<Widget> _expenseFields(
+      BuildContext context, EntryFormState s, EntryFormContext ctx, bool busy) {
+    final t = AppLocalizations.of(context)!;
+    final cubit = context.read<EntryFormCubit>();
+    return [
+      TextFormField(
+        initialValue: s.note,
+        enabled: !busy,
+        maxLength: maxFieldText,
+        buildCounter: (_,
+                {required currentLength, required isFocused, maxLength}) =>
+            null,
+        decoration: InputDecoration(labelText: t.entryNoteHint),
+        onChanged: cubit.setNote,
+      ),
+      const SizedBox(height: 12),
+      OutlinedButton.icon(
+        style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(AppTheme.buttonHeight)),
+        onPressed: busy ? null : () => _pickDate(s),
+        icon: const Icon(Icons.event),
+        label: Text('${ctx.column('date')?.label ?? t.entryDateLabel}: ${s.date}'),
+      ),
+      const SizedBox(height: 12),
+    ];
+  }
+
   List<Widget> _field(BuildContext context, EntryFormState s,
       EntryFormContext ctx, FormColumn c, bool busy) {
     final t = AppLocalizations.of(context)!;
@@ -257,7 +294,7 @@ class _EntryFormViewState extends State<EntryFormView> {
             controller: _name,
             enabled: !busy,
             decoration: InputDecoration(
-                labelText: ctx.debts ? t.reviewFieldCustomer : c.label),
+                labelText: s.needsCustomer ? t.reviewFieldCustomer : c.label),
             onChanged: cubit.setName,
           ),
           // existing contacts that match what is typed
@@ -290,7 +327,7 @@ class _EntryFormViewState extends State<EntryFormView> {
           gap,
         ];
       case 'channel':
-        if (ctx.debts) return const [];
+        if (s.needsCustomer) return const [];
         return [
           DropdownButtonFormField<String?>(
             initialValue: ctx.channels.any((k) => k.id == s.channelId)

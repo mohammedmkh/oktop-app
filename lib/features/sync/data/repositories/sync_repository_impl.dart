@@ -61,6 +61,7 @@ class SyncRepositoryImpl extends SyncRepository {
     await state.writeJson(SyncStateStore.tenantKey, data['tenant']);
     await state.writeJson(SyncStateStore.settingsKey, data['settings']);
     await state.writeJson(SyncStateStore.currenciesKey, data['currencies']);
+    await state.writeJson(SyncStateStore.cashKey, data['cash']);
     await state.writeJson(SyncStateStore.entitlementsKey, data['entitlements']);
     await state.write(SyncStateStore.localWindowDaysKey,
         '${(data['localWindowDays'] as num?)?.toInt() ?? SyncStateStore.defaultLocalWindowDays}');
@@ -112,6 +113,7 @@ class SyncRepositoryImpl extends SyncRepository {
       final data = await remote.pull(since: since, limit: _pageSize);
       await applier.apply(Map<String, dynamic>.from(data['changes'] as Map));
       await state.writeJson(SyncStateStore.currenciesKey, data['currencies']);
+      await state.writeJson(SyncStateStore.cashKey, data['cash']);
       await state.setCursor((data['nextCursor'] as num).toInt());
       hasMore = data['hasMore'] == true;
     }

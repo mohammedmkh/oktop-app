@@ -11,6 +11,8 @@ class EntryItem {
     required this.status,
     required this.entryKind,
     required this.isDuplicateSuspected,
+    this.note = '',
+    this.recordedAt = '',
   });
 
   final String id;
@@ -30,15 +32,26 @@ class EntryItem {
   /// `unverified`, `confirmed` or `debt` (voided entries are not listed).
   final String status;
 
-  /// `payment`, `debt` or `repayment`.
+  /// `payment` (cash income), `expense`, `debt` or `repayment`.
   final String entryKind;
   final bool isDuplicateSuspected;
+
+  /// What the vendor wrote beside the amount.
+  final String note;
+
+  /// When it was recorded (ISO), to show the time of day.
+  final String recordedAt;
 }
 
 /// What the list shows: a search text over name and phone, and an inclusive range of days.
 class EntryQuery {
   const EntryQuery(
-      {this.search = '', this.from, this.to, this.contactId, this.limit = 50});
+      {this.search = '',
+      this.from,
+      this.to,
+      this.contactId,
+      this.kinds,
+      this.limit = 50});
 
   /// How many entries one online page holds.
   static const onlinePageSize = 50;
@@ -51,6 +64,9 @@ class EntryQuery {
 
   /// Only this customer's (or contact's) entries.
   final String? contactId;
+
+  /// Only these kinds of entry (`payment`, `expense`, `debt`, `repayment`); `null` = all.
+  final Set<String>? kinds;
 
   /// How many entries to read; the list asks for more as it scrolls.
   final int limit;
@@ -66,6 +82,7 @@ class EntryQuery {
         from: clearRange ? null : (from ?? this.from),
         to: clearRange ? null : (to ?? this.to),
         contactId: contactId,
+        kinds: kinds,
         limit: limit ?? this.limit,
       );
 }

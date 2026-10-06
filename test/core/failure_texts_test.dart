@@ -10,7 +10,7 @@ void main() {
   test('a phone registered to another account has its own message', () {
     final f = Failure(
       code: 'VALIDATION_FAILED',
-      errors: [FieldError(field: 'device.id', code: 'device_id_taken', message: 'in use')],
+      errors: [const FieldError(field: 'device.id', code: 'device_id_taken', message: 'in use')],
     );
     expect(t.failureText(f), t.errDeviceTaken);
   });

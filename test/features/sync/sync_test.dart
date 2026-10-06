@@ -20,6 +20,9 @@ class FakeNetwork implements NetworkInfo {
 
 /// Answers bootstrap and pull from lists the test prepares.
 class FakeApi implements ApiConsumer {
+  @override
+  Future put(String path, {data, Map<String, dynamic>? queryParameters}) =>
+      throw UnimplementedError();
   Map<String, dynamic> bootstrap = {};
   final List<Map<String, dynamic>> pulls = [];
   final sinceSeen = <int>[];

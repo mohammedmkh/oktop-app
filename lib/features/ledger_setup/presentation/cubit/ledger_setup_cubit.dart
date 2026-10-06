@@ -1,60 +1,53 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:oktop_app/core/utils/money.dart';
+import 'package:oktop_app/features/currencies/domain/usecases/currencies_usecases.dart';
 import 'package:oktop_app/features/ledger_setup/domain/entities/ledger_setup_entities.dart';
 import 'package:oktop_app/features/ledger_setup/domain/usecases/ledger_setup_usecases.dart';
 import 'package:oktop_app/features/ledger_setup/presentation/cubit/ledger_setup_state.dart';
 
+/// The first-run setup of a business: the currencies (chosen on the same screen, saved as they are ticked) and the cash
+/// in the drawer. Every business gets the same notebook (income, expense, debts), so there is no type to choose.
 class LedgerSetupCubit extends Cubit<LedgerSetupState> {
   final SetupLedgerUseCase setupLedgerUseCase;
+  final SaveOpeningCashUseCase saveOpeningCashUseCase;
+  final WatchCurrenciesUseCase watchCurrenciesUseCase;
 
-  LedgerSetupCubit({required this.setupLedgerUseCase})
-      : super(const LedgerSetupState());
+  LedgerSetupCubit({
+    required this.setupLedgerUseCase,
+    required this.saveOpeningCashUseCase,
+    required this.watchCurrenciesUseCase,
+  }) : super(const LedgerSetupState());
 
-  var _nextExtraId = 0;
+  void setOpening(String currency, String text) =>
+      emit(state.copyWith(opening: {...state.opening, currency: text}));
 
-  /// Choosing a type starts from its default columns; going back forgets what was typed.
-  void pickType(LedgerType type) => emit(LedgerSetupState(type: type));
-
-  void back() => emit(const LedgerSetupState());
-
-  void rename(String key, String label) =>
-      emit(state.copyWith(renamed: {...state.renamed, key: label}));
-
-  void setHidden(String key, bool hidden) {
-    final next = {...state.hidden};
-    hidden ? next.add(key) : next.remove(key);
-    emit(state.copyWith(hidden: next));
-  }
-
-  void setShowTime(bool value) => emit(state.copyWith(showTime: value));
-
-  void addExtra() {
-    if (!state.canAddExtra) return;
-    emit(state
-        .copyWith(extra: [...state.extra, ExtraDraft(_nextExtraId++, '')]));
-  }
-
-  void renameExtra(int id, String label) => emit(state.copyWith(extra: [
-        for (final e in state.extra) e.id == id ? ExtraDraft(id, label) : e,
-      ]));
-
-  void removeExtra(int id) => emit(state.copyWith(extra: [
-        for (final e in state.extra)
-          if (e.id != id) e
-      ]));
-
-  /// Sends the choice once. After a success the screen leaves; after a failure the choices stay for another try.
+  /// Saves the cash the vendor typed (only for the currencies he kept), then sets the notebook up. After a failure the
+  /// typed values stay for another try.
   Future<void> submit() async {
-    final type = state.type;
-    if (type == null || !state.canSubmit) return;
+    if (state.submitting) return;
     emit(state.copyWith(submitting: true, clearFailure: true));
-    final result = await setupLedgerUseCase(SetupDraft(
-      type: type,
-      showTime: state.showTime,
-      renamed: {
-        for (final e in state.renamed.entries) e.key: e.value.trim(),
-      },
-      hidden: state.hidden,
-      extra: [for (final e in state.extra) e.label.trim()],
+    final currencies = await watchCurrenciesUseCase().first;
+    final opening = <String, int>{};
+    for (final code in currencies.chosen) {
+      final minor = Money.parse(state.opening[code] ?? '',
+          exponent: currencies.exponentOf(code));
+      if (minor != null && minor > 0) opening[code] = minor;
+    }
+    if (opening.isNotEmpty) {
+      final saved = await saveOpeningCashUseCase(opening);
+      if (saved.isLeft()) {
+        emit(state.copyWith(
+            submitting: false,
+            failureCode: saved.fold((f) => f.code, (_) => null)));
+        return;
+      }
+    }
+    final result = await setupLedgerUseCase(const SetupDraft(
+      type: LedgerType.payments,
+      showTime: false,
+      renamed: {},
+      hidden: {},
+      extra: [],
     ));
     result.fold(
       (failure) =>

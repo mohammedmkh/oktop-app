@@ -6,6 +6,7 @@ import 'package:oktop_app/core/database/api/end_points.dart';
 import 'package:oktop_app/core/database/local/app_database.dart';
 import 'package:oktop_app/core/errors/expentions.dart';
 import 'package:oktop_app/core/errors/failure.dart';
+import 'package:oktop_app/features/currencies/domain/repositories/currencies_repository.dart';
 import 'package:oktop_app/features/entries/domain/entities/channel_setting.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_form.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
@@ -21,6 +22,7 @@ class EntriesRepositoryImpl extends EntriesRepository {
     required this.db,
     required this.outbox,
     required this.state,
+    required this.currenciesRepository,
     required this.api,
     required this.networkInfo,
     DateTime Function()? clock,
@@ -31,6 +33,7 @@ class EntriesRepositoryImpl extends EntriesRepository {
   final AppDatabase db;
   final OutboxStore outbox;
   final SyncStateStore state;
+  final CurrenciesRepository currenciesRepository;
   final ApiConsumer api;
   final NetworkInfo networkInfo;
   final DateTime Function() _clock;
@@ -51,6 +54,9 @@ class EntriesRepositoryImpl extends EntriesRepository {
         }
         if (query.contactId != null) {
           cond = cond & t.contactId.equals(query.contactId!);
+        }
+        if (query.kinds != null) {
+          cond = cond & t.entryKind.isIn(query.kinds!);
         }
         final q = query.search.trim();
         if (q.isNotEmpty) {
@@ -80,6 +86,8 @@ class EntriesRepositoryImpl extends EntriesRepository {
             status: r.status,
             entryKind: r.entryKind,
             isDuplicateSuspected: r.duplicateState == 'suspected',
+            note: r.note ?? '',
+            recordedAt: r.recordedAt,
           ),
       ];
     });
@@ -178,8 +186,7 @@ class EntriesRepositoryImpl extends EntriesRepository {
           ..where((t) => t.hidden.equals(false))
           ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
         .get();
-    final tenant = await state.readJson(SyncStateStore.tenantKey);
-    final currencies = await state.readJson(SyncStateStore.currenciesKey);
+    final mine = await currenciesRepository.read();
     return EntryFormContext(
       debts: ledger?.type == 'debts',
       showTime: ledger?.showTime ?? false,
@@ -196,17 +203,15 @@ class EntriesRepositoryImpl extends EntriesRepository {
         for (final c in await _channels())
           if (!c.hidden) ChannelOption(id: c.id, label: c.label),
       ],
+      // only the currencies the vendor works in, the default first
       currencies: [
-        if (currencies is List)
-          for (final c in currencies.cast<Map<String, dynamic>>())
-            if (c['enabled'] != false)
-              CurrencyOption(
-                code: c['code'] as String,
-                symbol: c['symbol'] as String? ?? c['code'] as String,
-                exponent: (c['exponent'] as num).toInt(),
-              ),
+        for (final code in mine.chosen)
+          CurrencyOption(
+              code: code,
+              symbol: mine.symbolOf(code),
+              exponent: mine.exponentOf(code)),
       ],
-      currency: tenant is Map ? tenant['currency'] as String? ?? '' : '',
+      currency: mine.defaultCode,
     );
   }
 
@@ -251,10 +256,9 @@ class EntriesRepositoryImpl extends EntriesRepository {
 
   @override
   Future<Either<Failure, void>> addEntry(NewEntry entry) => _write(() async {
-        final context = await formContext();
         final plan = EntryPayloads.create(
           entry,
-          debts: context.debts,
+          debts: entry.entryKind == 'debt' || entry.entryKind == 'repayment',
           knownContacts: [
             for (final c in await db.select(db.contacts).get())
               KnownContact(id: c.id, name: c.name, phone: c.phone),

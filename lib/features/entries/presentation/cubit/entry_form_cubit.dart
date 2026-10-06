@@ -54,12 +54,15 @@ class EntryFormState {
   final String note;
   final Map<String, String> fields;
 
-  /// `payment`, `debt` or `repayment`.
+  /// `payment` (cash income), `expense`, `debt` or `repayment`.
   final String entryKind;
   final List<KnownContact> suggestions;
   final String? failureCode;
 
-  bool get _debts => context?.debts ?? false;
+  /// A debt or a repayment belongs to a customer.
+  bool get needsCustomer => entryKind == 'debt' || entryKind == 'repayment';
+
+  bool get isExpense => entryKind == 'expense';
 
   bool get isEditing => editingId != null;
 
@@ -69,7 +72,7 @@ class EntryFormState {
       amount != null &&
       amount! > 0 &&
       date.isNotEmpty &&
-      (!_debts || name.trim().isNotEmpty) &&
+      (!needsCustomer || name.trim().isNotEmpty) &&
       note.length <= maxFieldText &&
       fields.values.every((v) => v.length <= maxFieldText);
 
@@ -139,20 +142,29 @@ class EntryFormCubit extends Cubit<EntryFormState> {
   static String iso(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-  /// A new entry. [kind] is `debt` or `repayment` in a debts ledger.
+  /// A new entry. [kind] is `payment` (cash income), `expense`, `debt` or `repayment`.
   /// [contact] and [amount] (minor units) come from the customer's screen: a debt or a repayment for them.
   Future<void> startNew(
-      {String kind = 'payment', KnownContact? contact, int? amount}) async {
+      {String kind = 'payment',
+      KnownContact? contact,
+      int? amount,
+      String? currency}) async {
     final context = await getEntryFormContextUseCase();
     emit(EntryFormState(
       phase: EntryFormPhase.ready,
       context: context,
-      currency: context.currency,
+      currency: currency ?? context.currency,
       date: iso(_clock()),
       time: context.showTime ? _clock() : null,
-      entryKind: context.debts
-          ? (kind == 'repayment' ? 'repayment' : 'debt')
-          : 'payment',
+      entryKind: switch (kind) {
+        'debt' || 'repayment' || 'expense' => kind,
+        _ => 'payment',
+      },
+      // from a customer's screen: a debt or a repayment for them, a full repayment with its amount
+      contactId: contact?.id,
+      name: contact?.name ?? '',
+      phone: contact?.phone ?? '',
+      amount: amount,
     ));
   }
 

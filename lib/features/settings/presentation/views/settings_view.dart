@@ -37,7 +37,7 @@ class SettingsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(t.navSettings)),
+      appBar: AppBar(title: Text(t.navMore)),
       body: BlocConsumer<LogoutCubit, LoginState>(
         listener: (context, state) {
           if (state is LoginSuccessState) context.go('/login');
@@ -51,11 +51,6 @@ class SettingsView extends StatelessWidget {
             BlocBuilder<BusinessInfoCubit, BusinessInfo?>(
               builder: (context, info) {
                 if (info == null) return const SizedBox.shrink();
-                final ledger = switch (info.ledgerType) {
-                  'payments' => t.settingsLedgerPayments,
-                  'debts' => t.settingsLedgerDebts,
-                  _ => t.settingsLedgerNotSet,
-                };
                 return Column(
                   children: [
                     ListTile(
@@ -64,9 +59,11 @@ class SettingsView extends StatelessWidget {
                       subtitle: Text(info.name),
                     ),
                     ListTile(
-                      leading: const Icon(Icons.menu_book_outlined),
-                      title: Text(t.settingsLedgerType),
-                      subtitle: Text('$ledger  •  ${info.currency}'),
+                      leading: const Icon(Icons.currency_exchange),
+                      title: Text(t.settingsCurrencies),
+                      subtitle: Text(info.currency),
+                      trailing: const Icon(Icons.chevron_left),
+                      onTap: () => context.push('/currencies'),
                     ),
                     ListTile(
                       leading: const Icon(Icons.phone_android),
@@ -83,6 +80,11 @@ class SettingsView extends StatelessWidget {
                   ],
                 );
               },
+            ),
+            ListTile(
+              leading: const Icon(Icons.receipt_long_outlined),
+              title: Text(t.cashShortcutRecords),
+              onTap: () => context.push('/records'),
             ),
             ListTile(
               leading: const Icon(Icons.account_balance_wallet_outlined),

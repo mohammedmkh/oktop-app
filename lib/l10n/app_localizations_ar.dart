@@ -629,4 +629,102 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get errSubscriptionInactive =>
       'اشتراكك غير فعّال. تستطيع قراءة بياناتك وتسجيل القيود، وتُرسل بعد التجديد.';
+
+  @override
+  String get navCash => 'دفتر النقدية';
+
+  @override
+  String get navDebts => 'دفتر الديون';
+
+  @override
+  String get navMore => 'المزيد';
+
+  @override
+  String get cashBalance => 'الرصيد';
+
+  @override
+  String get cashIncome => 'الدخل';
+
+  @override
+  String get cashExpense => 'المصروف';
+
+  @override
+  String get cashAddIncome => 'دخل';
+
+  @override
+  String get cashAddExpense => 'مصروف';
+
+  @override
+  String get cashShortcutRead => 'قراءة صفحة';
+
+  @override
+  String get cashShortcutPages => 'صفحاتي';
+
+  @override
+  String get cashShortcutRecords => 'السجل';
+
+  @override
+  String get cashRecent => 'المعاملات';
+
+  @override
+  String get cashRecentEmpty => 'لا معاملات بعد. سجّل أول دخل أو مصروف.';
+
+  @override
+  String get entryKindIncome => 'دخل';
+
+  @override
+  String get entryKindExpense => 'مصروف';
+
+  @override
+  String get entryNewIncome => 'دخل جديد';
+
+  @override
+  String get entryNewExpenseTitle => 'مصروف جديد';
+
+  @override
+  String get entryNoteHint => 'ماذا كان؟';
+
+  @override
+  String get settingsCurrencies => 'العملات';
+
+  @override
+  String get settingsCurrenciesHelp =>
+      'اختر حتى 3 عملات تتعامل بها. الأولى هي الافتراضية وتظهر مسبقاً في كل قيد.';
+
+  @override
+  String get currencyDefault => 'الافتراضية';
+
+  @override
+  String get currencyMakeDefault => 'اجعلها افتراضية';
+
+  @override
+  String get currencyMaxReached => 'الحد الأقصى 3 عملات';
+
+  @override
+  String get customerBalancesNone => 'لا ديون';
+
+  @override
+  String get entryDateLabel => 'التاريخ';
+
+  @override
+  String get customersOwedToYou => 'ديون لك عند العملاء';
+
+  @override
+  String get setupWelcome => 'مرحباً! جهّز دفترك';
+
+  @override
+  String get setupCurrenciesTitle => 'بأي عملة تتعامل؟';
+
+  @override
+  String get setupOpeningTitle => 'كم في الدرج الآن؟';
+
+  @override
+  String get setupOpeningHelp =>
+      'اختياري. منه يبدأ رصيدك النقدي، ثم يزيد بالدخل وينقص بالمصروف.';
+
+  @override
+  String get setupOpeningField => 'النقد الحالي';
+
+  @override
+  String get setupStart => 'ابدأ';
 }

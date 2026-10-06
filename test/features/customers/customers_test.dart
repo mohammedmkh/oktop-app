@@ -1,3 +1,4 @@
+import 'package:oktop_app/features/currencies/data/repositories/currencies_repository_impl.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oktop_app/core/connection/network_info.dart';
 import 'package:oktop_app/core/database/api/api_consumer.dart';
@@ -44,6 +45,9 @@ Map<String, dynamic> tx(
     };
 
 class _NoApi implements ApiConsumer {
+  @override
+  Future put(String path, {data, Map<String, dynamic>? queryParameters}) =>
+      throw UnimplementedError();
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('no API in this test');
@@ -93,9 +97,10 @@ void main() {
     });
     final a =
         (await repo.watchCustomers().first).firstWhere((c) => c.id == 'a');
-    expect(a.balance, 30000);
+    expect(a.balances.single.amount, 30000);
+    expect(a.balances.single.currency, 'ILS');
     expect(a.standing, CustomerStanding.owes);
-    expect(a.exponent, 2);
+    expect(a.balances.single.exponent, 2);
   });
 
   test('standing: owes, settled (no balance), credit (negative)', () async {
@@ -142,6 +147,11 @@ void main() {
         db: db,
         outbox: OutboxStore(db),
         state: SyncStateStore(db),
+        currenciesRepository: CurrenciesRepositoryImpl(
+            db: db,
+            state: SyncStateStore(db),
+            api: _NoApi(),
+            networkInfo: _Online()),
         api: _NoApi(),
         networkInfo: _Online());
     final list =

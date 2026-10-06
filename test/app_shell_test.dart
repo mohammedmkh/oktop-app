@@ -11,10 +11,14 @@ import 'package:oktop_app/core/utils/app_theme.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_form.dart';
 import 'package:oktop_app/features/entries/domain/repositories/entries_repository.dart';
 import 'package:oktop_app/features/entries/domain/usecases/entries_usecases.dart';
-import 'package:oktop_app/features/home/data/datasources/mock_dashboard_data_source.dart';
-import 'package:oktop_app/features/home/data/repositories/dashboard_repository_impl.dart';
-import 'package:oktop_app/features/home/domain/usecases/get_dashboard_usecase.dart';
-import 'package:oktop_app/features/home/presentation/cubit/dashboard_cubit.dart';
+import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
+import 'package:oktop_app/features/home/domain/entities/cash_figure.dart';
+import 'package:oktop_app/features/home/domain/repositories/cash_repository.dart';
+import 'package:oktop_app/features/home/domain/usecases/watch_cash_usecase.dart';
+import 'package:oktop_app/features/home/presentation/cubit/cash_book_cubit.dart';
+import 'package:oktop_app/features/settings/domain/repositories/settings_repository.dart';
+import 'package:oktop_app/features/settings/domain/usecases/get_business_info_usecase.dart';
+import 'package:oktop_app/features/settings/presentation/cubit/business_info_cubit.dart';
 import 'package:oktop_app/features/home/presentation/views/home_view.dart';
 import 'package:oktop_app/features/sync/domain/repositories/sync_repository.dart';
 import 'package:oktop_app/features/sync/domain/usecases/sync_info_usecase.dart';
@@ -46,6 +50,27 @@ class FakeEntries implements EntriesRepository {
       currency: 'ILS');
 
   @override
+  Stream<List<EntryItem>> watchEntries(EntryQuery query) =>
+      Stream.value(const []);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class FakeCash extends CashRepository {
+  @override
+  Stream<List<CashFigure>> watchCash() => Stream.value(const [
+        CashFigure(
+            currency: 'ILS',
+            exponent: 2,
+            balance: 49500,
+            income: 52500,
+            expense: 3000),
+      ]);
+}
+
+class FakeSettings extends SettingsRepository {
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -72,14 +97,15 @@ Widget app(SyncCubit sync) => MaterialApp(
         providers: [
           BlocProvider.value(value: sync),
           BlocProvider(
-            create: (_) => DashboardCubit(
-              getEntryFormContextUseCase:
-                  GetEntryFormContextUseCase(repository: FakeEntries()),
-              getDashboardUseCase: GetDashboardUseCase(
-                repository:
-                    DashboardRepositoryImpl(source: MockDashboardDataSource()),
-              ),
+            create: (_) => CashBookCubit(
+              watchCashUseCase: WatchCashUseCase(repository: FakeCash()),
+              watchEntriesUseCase: WatchEntriesUseCase(repository: FakeEntries()),
             )..load(),
+          ),
+          BlocProvider(
+            create: (_) => BusinessInfoCubit(
+                getBusinessInfoUseCase:
+                    GetBusinessInfoUseCase(repository: FakeSettings())),
           ),
         ],
         child: const HomeView(),
@@ -94,7 +120,8 @@ void main() {
     await sync.sync();
     await tester.pumpWidget(app(sync));
     await tester.pumpAndSettle();
-    expect(find.text('تصوير'), findsOneWidget);
+    expect(find.text('قراءة صفحة'), findsOneWidget);
+    expect(find.textContaining('495.00'), findsOneWidget); // the cash balance
     expect(find.text('محدّث'), findsOneWidget);
     final direction = Directionality.of(tester.element(find.byType(Scaffold)));
     expect(direction, TextDirection.rtl);

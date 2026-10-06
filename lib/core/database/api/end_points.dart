@@ -9,6 +9,10 @@ abstract class EndPoints {
 
   // ledger
   static const String ledgerSetup = 'v1/ledger/setup';
+  static const String ledgerCurrencies = 'v1/ledger/currencies';
+
+  // the business's settings (opening cash...)
+  static const String settings = 'v1/settings';
 
   // entries older than the phone keeps, read online
   static const String transactions = 'v1/transactions';
