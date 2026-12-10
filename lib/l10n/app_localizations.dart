@@ -1177,7 +1177,7 @@ abstract class AppLocalizations {
   /// No description provided for @errSubscriptionInactive.
   ///
   /// In ar, this message translates to:
-  /// **'اشتراكك غير فعّال. تستطيع قراءة بياناتك وتسجيل القيود، وتُرسل بعد التجديد.'**
+  /// **'انتهى اشتراكك: تستطيع عرض بياناتك فقط. جدّد الاشتراك لتسجيل قيود جديدة، وما سجّلته قبل الانتهاء محفوظ ويُرسل.'**
   String get errSubscriptionInactive;
 
   /// No description provided for @navCash.

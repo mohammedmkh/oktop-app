@@ -24,9 +24,8 @@ class CustomersRepositoryImpl extends CustomersRepository {
 
   /// Re-reads when a contact changes, when something is waiting to be sent (it changes a balance) or when the
   /// currencies change.
-  Stream<void> get _changes => db
-      .customSelect('select 1',
-          readsFrom: {db.contacts, db.outbox, db.syncState}).watch();
+  Stream<void> get _changes => db.customSelect('select 1',
+      readsFrom: {db.contacts, db.outbox, db.syncState}).watch();
 
   @override
   Stream<List<CustomerItem>> watchCustomers(
@@ -58,7 +57,8 @@ class CustomersRepositoryImpl extends CustomersRepository {
   }
 
   @override
-  Stream<CustomerItem?> watchCustomer(String id) => _changes.asyncMap((_) async {
+  Stream<CustomerItem?> watchCustomer(String id) =>
+      _changes.asyncMap((_) async {
         final r = await (db.select(db.contacts)..where((t) => t.id.equals(id)))
             .getSingleOrNull();
         return r == null ? null : _item(r, await _context());
@@ -98,6 +98,8 @@ class CustomersRepositoryImpl extends CustomersRepository {
             ),
       );
       return Right(id);
+    } on SubscriptionInactiveException {
+      return Left(SubscriptionInactiveException.failure);
     } catch (e) {
       return Left(Failure(code: 'UNKNOWN', errMessage: e.toString()));
     }

@@ -209,6 +209,8 @@ class CapturePagesRepositoryImpl extends CapturePagesRepository {
         );
       });
       return const Right(null);
+    } on SubscriptionInactiveException {
+      return Left(SubscriptionInactiveException.failure);
     } catch (e) {
       return Left(Failure(code: 'UNKNOWN', errMessage: e.toString()));
     }
@@ -234,6 +236,8 @@ class CapturePagesRepositoryImpl extends CapturePagesRepository {
         },
       );
       return const Right(null);
+    } on SubscriptionInactiveException {
+      return Left(SubscriptionInactiveException.failure);
     } catch (e) {
       return Left(Failure(code: 'UNKNOWN', errMessage: e.toString()));
     }

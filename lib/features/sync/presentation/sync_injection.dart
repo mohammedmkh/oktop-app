@@ -19,7 +19,15 @@ void initSyncDependencies() {
   getIt.registerLazySingleton(() => SyncRemoteDataSource(getIt()));
   getIt.registerLazySingleton(() => ChangesApplier(getIt<AppDatabase>()));
   getIt.registerLazySingleton(() => SyncStateStore(getIt<AppDatabase>()));
-  getIt.registerLazySingleton(() => OutboxStore(getIt<AppDatabase>()));
+  getIt.registerLazySingleton(() => OutboxStore(
+        getIt<AppDatabase>(),
+        // the last sync's word on the subscription: read only = nothing new is recorded
+        readOnly: () async {
+          final e = await getIt<SyncStateStore>()
+              .readJson(SyncStateStore.entitlementsKey);
+          return e is Map && e['readOnly'] == true;
+        },
+      ));
   getIt.registerLazySingleton(
       () => EntriesLimit(getIt<AppDatabase>(), getIt<SyncStateStore>()));
   getIt.registerLazySingleton(() => Pruner(getIt<AppDatabase>(), getIt()));

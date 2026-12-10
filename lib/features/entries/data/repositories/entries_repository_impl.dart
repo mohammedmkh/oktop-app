@@ -542,6 +542,8 @@ class EntriesRepositoryImpl extends EntriesRepository {
     try {
       await action();
       return const Right(null);
+    } on SubscriptionInactiveException {
+      return Left(SubscriptionInactiveException.failure);
     } catch (e) {
       return Left(Failure(code: 'UNKNOWN', errMessage: e.toString()));
     }

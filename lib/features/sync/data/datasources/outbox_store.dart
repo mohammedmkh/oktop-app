@@ -2,6 +2,15 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:oktop_app/core/database/local/app_database.dart';
+import 'package:oktop_app/core/errors/failure.dart';
+
+/// The subscription is read only (the server said so on the last sync): nothing new is recorded until it is renewed.
+class SubscriptionInactiveException implements Exception {
+  const SubscriptionInactiveException();
+
+  /// What a repository returns for it; the screens show its text by the code.
+  static Failure get failure => Failure(code: 'SUBSCRIPTION_INACTIVE');
+}
 
 /// The queue of facts made on the phone that the server has not accepted yet, oldest first.
 ///
@@ -10,31 +19,40 @@ import 'package:oktop_app/core/database/local/app_database.dart';
 /// so a crash can never leave one without the other. Ids (`id`, `eventId`) are UUIDv7 made by the caller on the phone;
 /// they are what makes sending the same item twice harmless.
 class OutboxStore {
-  OutboxStore(this._db, {int Function()? nowMs})
-      : _nowMs = nowMs ?? (() => DateTime.now().millisecondsSinceEpoch);
+  OutboxStore(this._db,
+      {int Function()? nowMs, Future<bool> Function()? readOnly})
+      : _nowMs = nowMs ?? (() => DateTime.now().millisecondsSinceEpoch),
+        _readOnly = readOnly ?? (() async => false);
 
   final AppDatabase _db;
   final int Function() _nowMs;
+
+  /// Is the subscription read only? Read from what the last sync stored; renewing lifts it on the next pull.
+  final Future<bool> Function() _readOnly;
 
   /// The most items one push may carry (the server's limit).
   static const batchSize = 100;
 
   /// Runs [applyLocal] (the writes to the phone's tables) and queues the fact, atomically.
   /// [kind] and [payload] are the protocol's push item (`mobile-sync-protocol.md`, section 4).
+  /// Throws [SubscriptionInactiveException], writing nothing, while the subscription is read only. What was recorded
+  /// before stays queued and is still sent: the server accepts it, so nothing is lost.
   Future<void> record({
     required String kind,
     required Map<String, dynamic> payload,
     required Future<void> Function() applyLocal,
-  }) =>
-      _db.transaction(() async {
-        await applyLocal();
-        await _db.into(_db.outbox).insert(OutboxCompanion.insert(
-              kind: kind,
-              payload: payload,
-              itemId: Value(_itemId(payload)),
-              createdAtMs: _nowMs(),
-            ));
-      });
+  }) async {
+    if (await _readOnly()) throw const SubscriptionInactiveException();
+    return _db.transaction(() async {
+      await applyLocal();
+      await _db.into(_db.outbox).insert(OutboxCompanion.insert(
+            kind: kind,
+            payload: payload,
+            itemId: Value(_itemId(payload)),
+            createdAtMs: _nowMs(),
+          ));
+    });
+  }
 
   /// The oldest unsent items, at most [limit], in the order they were made.
   Future<List<OutboxRow>> pending({int limit = batchSize}) =>

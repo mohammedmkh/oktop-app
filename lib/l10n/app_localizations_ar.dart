@@ -592,7 +592,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errSubscriptionInactive =>
-      'اشتراكك غير فعّال. تستطيع قراءة بياناتك وتسجيل القيود، وتُرسل بعد التجديد.';
+      'انتهى اشتراكك: تستطيع عرض بياناتك فقط. جدّد الاشتراك لتسجيل قيود جديدة، وما سجّلته قبل الانتهاء محفوظ ويُرسل.';
 
   @override
   String get navCash => 'دفتر النقدية';

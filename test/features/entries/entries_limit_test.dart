@@ -35,7 +35,12 @@ void main() {
     limit = EntriesLimit(db, state);
     repo = EntriesRepositoryImpl(
       db: db,
-      outbox: OutboxStore(db, nowMs: () => 1),
+      outbox: OutboxStore(db,
+          nowMs: () => 1,
+          readOnly: () async {
+            final e = await state.readJson(SyncStateStore.entitlementsKey);
+            return e is Map && e['readOnly'] == true;
+          }),
       state: state,
       limit: limit,
       currenciesRepository: CurrenciesRepositoryImpl(
@@ -65,7 +70,8 @@ void main() {
   });
   tearDown(() => db.close());
 
-  Future<void> plan({int? entriesLimit, int used = 0, String whatsapp = ''}) async {
+  Future<void> plan(
+      {int? entriesLimit, int used = 0, String whatsapp = ''}) async {
     await state.writeJson(SyncStateStore.entitlementsKey, {
       'features': {},
       'limits': {'entries_total': entriesLimit},
@@ -77,6 +83,21 @@ void main() {
   NewEntry entry() => const NewEntry(
       businessDate: '2026-10-03', amount: 1000, currency: 'ILS', note: 'x');
 
+  test(
+      'subscription read only: nothing new is recorded; renewed: recorded again',
+      () async {
+    await state.writeJson(SyncStateStore.entitlementsKey,
+        {'features': {}, 'limits': {}, 'usage': {}, 'readOnly': true});
+    final refused = await repo.addEntry(entry());
+    expect(refused.fold((f) => f.code, (_) => null), 'SUBSCRIPTION_INACTIVE');
+    expect(await db.select(db.transactions).get(), isEmpty);
+    expect(await db.select(db.outbox).get(), isEmpty);
+    // the next pull after renewal says false
+    await state.writeJson(SyncStateStore.entitlementsKey,
+        {'features': {}, 'limits': {}, 'usage': {}, 'readOnly': false});
+    expect((await repo.addEntry(entry())).isRight(), isTrue);
+  });
+
   test('no limit (a paid plan): entries are recorded', () async {
     await plan(entriesLimit: null, used: 999999);
     expect((await repo.addEntry(entry())).isRight(), isTrue);
@@ -86,7 +107,8 @@ void main() {
       () async {
     await plan(entriesLimit: 3, used: 1, whatsapp: '970599123456');
     expect((await repo.addEntry(entry())).isRight(), isTrue); // 2 of 3
-    expect((await repo.addEntry(entry())).isRight(), isTrue); // 3 of 3 (the one waiting counts)
+    expect((await repo.addEntry(entry())).isRight(),
+        isTrue); // 3 of 3 (the one waiting counts)
     final refused = await repo.addEntry(entry());
     final info = refused.fold(LimitInfo.of, (_) => null);
     expect(info, isNotNull);
