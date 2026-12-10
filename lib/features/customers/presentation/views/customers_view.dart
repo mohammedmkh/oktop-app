@@ -3,160 +3,348 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/core/utils/money.dart';
+import 'package:oktop_app/core/widgets/brand_header.dart';
+import 'package:oktop_app/core/widgets/person_avatar.dart';
+import 'package:oktop_app/core/widgets/round_action.dart';
+import 'package:oktop_app/core/widgets/soft_card.dart';
+import 'package:oktop_app/core/widgets/total_tile.dart';
 import 'package:oktop_app/features/customers/domain/entities/customer_item.dart';
 import 'package:oktop_app/features/customers/presentation/cubit/customers_cubits.dart';
+import 'package:oktop_app/features/settings/domain/entities/business_info.dart';
+import 'package:oktop_app/features/settings/presentation/cubit/business_info_cubit.dart';
 import 'package:oktop_app/features/sync/presentation/widgets/sync_status_chip.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
 
-/// The customers of a debts ledger with what each owes. The balances come from the server with each customer.
+/// The debts book: the customers (what they owe the vendor) or the traders (what the vendor owes them), a summary card
+/// on the green, the shortcuts, a search and a filter, and the list with each one's balance.
 class CustomersView extends StatelessWidget {
-  const CustomersView({super.key});
+  const CustomersView({super.key, this.onReports});
+
+  /// Opens the reports tab.
+  final VoidCallback? onReports;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(t.customersTitle),
-        actions: [
-          IconButton(
-            tooltip: t.remindersTitle,
-            icon: const Icon(Icons.notifications_none),
-            onPressed: () => context.push('/reminders'),
+    return BlocBuilder<CustomersListCubit, CustomersListState>(
+      builder: (context, state) {
+        final cubit = context.read<CustomersListCubit>();
+        final visible = state.visible;
+        return Scaffold(
+          floatingActionButton: FloatingActionButton.extended(
+            backgroundColor: AppColors.brand,
+            foregroundColor: Colors.white,
+            onPressed: () => context.push('/customers/new?kind=${state.kind}'),
+            icon: const Icon(Icons.person_add_alt_1),
+            label: Text(state.traders ? t.addTrader : t.addCustomerShort,
+                style: const TextStyle(fontWeight: FontWeight.w700)),
           ),
-          const Padding(
-            padding: EdgeInsetsDirectional.only(end: 16),
-            child: Center(child: SyncStatusChip()),
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/customers/new'),
-        icon: const Icon(Icons.person_add_alt),
-        label: Text(t.addCustomerTitle),
-      ),
-      body: BlocBuilder<CustomersListCubit, CustomersListState>(
-        builder: (context, state) {
-          final cubit = context.read<CustomersListCubit>();
-          return Column(
-            children: [
-              _OwedTotals(customers: state.customers),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(44)),
-                  onPressed: () => context.push('/entries/new?kind=debt'),
-                  icon: const Icon(Icons.add),
-                  label: Text(t.customersAddDebt),
+          body: CustomScrollView(
+            physics: const BouncingScrollPhysics(),
+            slivers: [
+              SliverToBoxAdapter(
+                child: Stack(
+                  children: [
+                    BlocBuilder<BusinessInfoCubit, BusinessInfo?>(
+                      builder: (context, info) => BrandHeader(
+                        subtitle: info?.name,
+                        title: t.navDebts,
+                        trailing: const SyncStatusChip(),
+                        overlap: 64,
+                      ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.only(
+                          top: MediaQuery.paddingOf(context).top + 74),
+                      child: _Summary(state: state, onReports: onReports),
+                    ),
+                  ],
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                child: TextField(
-                  onChanged: cubit.setSearch,
-                  decoration: InputDecoration(
-                    hintText: t.ledgerSearch,
-                    prefixIcon: const Icon(Icons.search),
-                    isDense: true,
-                  ),
-                ),
-              ),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
+              SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: FilterChip(
-                    label: Text(t.customersOnlyOwing),
-                    selected: state.onlyOwing,
-                    onSelected: cubit.setOnlyOwing,
+                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
+                  child: TextField(
+                    onChanged: cubit.setSearch,
+                    decoration: InputDecoration(
+                      hintText:
+                          state.traders ? t.searchTraders : t.searchCustomers,
+                      prefixIcon:
+                          const Icon(Icons.search, color: AppColors.ink3),
+                      isDense: true,
+                    ),
                   ),
                 ),
               ),
-              Expanded(child: _list(context, state, t)),
+              SliverToBoxAdapter(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Row(
+                    children: [
+                      for (final f in PeopleFilter.values)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 6),
+                          child: ChoiceChip(
+                            label: Text(switch (f) {
+                              PeopleFilter.all => t.filterAll,
+                              PeopleFilter.owing =>
+                                state.traders ? t.filterWeOwe : t.filterOwing,
+                              PeopleFilter.late => t.filterLate,
+                              PeopleFilter.settled => t.filterSettled,
+                            }),
+                            selected: state.filter == f,
+                            onSelected: (_) => cubit.setFilter(f),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              if (visible == null)
+                const SliverFillRemaining(
+                    child: Center(child: CircularProgressIndicator()))
+              else if (visible.isEmpty)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Padding(
+                    padding: const EdgeInsets.all(32),
+                    child: Text(
+                        state.traders ? t.tradersEmpty : t.customersEmpty,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: AppColors.ink2)),
+                  ),
+                )
+              else
+                SliverToBoxAdapter(
+                  child: SoftCard(
+                    padding: EdgeInsets.zero,
+                    margin: const EdgeInsets.fromLTRB(14, 8, 14, 96),
+                    child: Column(
+                      children: [
+                        for (var i = 0; i < visible.length; i++) ...[
+                          if (i > 0)
+                            const Divider(height: 1, color: AppColors.line),
+                          _PersonRow(person: visible[i]),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
             ],
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _list(
-      BuildContext context, CustomersListState state, AppLocalizations t) {
-    final customers = state.customers;
-    if (customers == null) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    if (customers.isEmpty) return Center(child: Text(t.customersEmpty));
-    return ListView.separated(
-      itemCount: customers.length,
-      separatorBuilder: (_, __) => const Divider(height: 1),
-      itemBuilder: (context, i) {
-        final c = customers[i];
-        return ListTile(
-          title: Text(c.name),
-          subtitle: c.phone.isEmpty ? null : Text(c.phone),
-          trailing: StandingText(customer: c),
-          onTap: () => context.push('/customers/${c.id}'),
+          ),
         );
       },
     );
   }
 }
 
-/// The total owed to the vendor, one figure per currency (never added across currencies).
-class _OwedTotals extends StatelessWidget {
-  const _OwedTotals({required this.customers});
+/// The card on the green: customers | traders, the two totals, the shortcuts.
+class _Summary extends StatelessWidget {
+  const _Summary({required this.state, this.onReports});
 
-  final List<CustomerItem>? customers;
+  final CustomersListState state;
+  final VoidCallback? onReports;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
-    final totals = <String, (int, int)>{}; // currency -> (amount, exponent)
-    for (final c in customers ?? const <CustomerItem>[]) {
-      for (final b in c.owed) {
-        final old = totals[b.currency];
-        totals[b.currency] = ((old?.$1 ?? 0) + b.amount, b.exponent);
-      }
-    }
-    if (totals.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
+    final cubit = context.read<CustomersListCubit>();
+    final owed = state.owedTotal;
+    final moved = state.movedThisMonth.entries.toList();
+    String show(CurrencyAmount a) => Money.show(a.amount,
+        exponent: a.exponent, currency: a.currency, whole: true);
+    final exponents = {for (final a in owed) a.currency: a.exponent};
+    String showMoved(MapEntry<String, int> m) => Money.show(m.value,
+        exponent: exponents[m.key] ?? 2, currency: m.key, whole: true);
+    return SoftCard(
+      raised: true,
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+                color: AppColors.background,
+                borderRadius: BorderRadius.circular(14)),
+            child: Row(
+              children: [
+                for (final k in const ['customer', 'trader'])
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => cubit.setKind(k),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 9),
+                        decoration: BoxDecoration(
+                          color: state.kind == k ? Colors.white : null,
+                          borderRadius: BorderRadius.circular(11),
+                          boxShadow: state.kind == k
+                              ? const [
+                                  BoxShadow(
+                                      color: Color(0x14000000), blurRadius: 4)
+                                ]
+                              : null,
+                        ),
+                        child: Text(
+                          k == 'trader' ? t.tabTraders : t.tabCustomers,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: state.kind == k
+                                  ? AppColors.brand
+                                  : AppColors.ink2),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text(t.customersOwedToYou,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(color: AppColors.brand)),
+                child: TotalTile(
+                  label: state.traders ? t.totalWeOwe : t.totalOwedToYou,
+                  value: owed.isEmpty ? '0' : show(owed.first),
+                  more: [for (final a in owed.skip(1)) show(a)],
+                  color: state.traders ? AppColors.payable : AppColors.expense,
+                  background: state.traders
+                      ? AppColors.payableSoft
+                      : AppColors.expenseSoft,
+                ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  for (final e in totals.entries)
-                    Text(
-                      '${Money.format(e.value.$1, exponent: e.value.$2)} ${e.key}',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: AppColors.accent, fontWeight: FontWeight.w700),
-                    ),
-                ],
+              const SizedBox(width: 10),
+              Expanded(
+                child: TotalTile(
+                  label:
+                      state.traders ? t.totalPaidMonth : t.totalReceivedMonth,
+                  value: moved.isEmpty ? '0' : showMoved(moved.first),
+                  more: [for (final m in moved.skip(1)) showMoved(m)],
+                  color: AppColors.income,
+                  background: AppColors.incomeSoft,
+                ),
               ),
             ],
           ),
-        ),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 10),
+            child: Divider(height: 1, color: AppColors.line),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              if (!state.traders)
+                RoundAction(
+                  icon: Icons.notifications_none_rounded,
+                  label: t.actionCollect,
+                  badge: state.lateCount,
+                  onTap: () => context.push('/reminders'),
+                ),
+              RoundAction(
+                icon: Icons.bar_chart_rounded,
+                label: t.navReports,
+                onTap: onReports,
+              ),
+              RoundAction(
+                icon: Icons.history_rounded,
+                label: t.settingsRecords,
+                onTap: () => context.push('/records'),
+              ),
+              RoundAction(
+                icon: Icons.add_rounded,
+                label: state.traders ? t.quickPurchase : t.quickDebt,
+                onTap: () => context.push('/entries/new?kind=debt'
+                    '${state.traders ? '&trader=1' : ''}'),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 }
 
-/// What a customer owes, one line per currency ("owes 115.00 ILS", "owes 20.00 USD"); "no debts" when settled and
-/// "credit ..." when they paid more. Calm colors: a debt is the bronze accent (money to collect), a credit the income
-/// green, settled is grey.
+class _PersonRow extends StatelessWidget {
+  const _PersonRow({required this.person});
+
+  final CustomerItem person;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final late = CustomersListState.isLate(person, DateTime.now());
+    final last = DateTime.tryParse(person.lastEntryAt ?? '')?.toLocal();
+    return InkWell(
+      onTap: () => context.push('/customers/${person.id}'),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+        child: Row(
+          children: [
+            PersonAvatar(name: person.name, size: 42),
+            const SizedBox(width: 11),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(person.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontSize: 15.5, fontWeight: FontWeight.w600)),
+                      ),
+                      if (late && last != null) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 1),
+                          decoration: BoxDecoration(
+                              color: AppColors.accentSoft,
+                              borderRadius: BorderRadius.circular(6)),
+                          child: Text(
+                              t.lateDays(
+                                  DateTime.now().difference(last).inDays),
+                              style: const TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF9A6400))),
+                        ),
+                      ],
+                    ],
+                  ),
+                  Text(
+                      last == null
+                          ? t.noMovesYet
+                          : '${t.lastMove}: ${_when(t, last)}',
+                      style:
+                          const TextStyle(fontSize: 12, color: AppColors.ink3)),
+                ],
+              ),
+            ),
+            StandingText(customer: person),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String _when(AppLocalizations t, DateTime d) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final day = DateTime(d.year, d.month, d.day);
+    final hm =
+        '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+    if (day == today) return '${t.quickToday} $hm';
+    if (today.difference(day).inDays == 1) return t.yesterday;
+    return '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+  }
+}
+
+/// A person's balance as the lists show it: red (a customer owes) or amber (the vendor owes a trader), «مسدّد», or a
+/// credit; one line per currency.
 class StandingText extends StatelessWidget {
   const StandingText({super.key, required this.customer, this.large = false});
 
@@ -166,29 +354,35 @@ class StandingText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
-    final style = large
-        ? Theme.of(context).textTheme.headlineSmall
-        : Theme.of(context).textTheme.titleSmall;
-    Widget line(String text, Color color) => Text(
-          text,
-          style: style?.copyWith(color: color, fontWeight: FontWeight.w700),
-        );
-    if (customer.balances.isEmpty) {
-      return line(t.customerSettled, Colors.grey.shade600);
+    final size = large ? 30.0 : 15.5;
+    if (customer.standing == CustomerStanding.settled) {
+      return Text(t.customerSettled,
+          style: TextStyle(
+              fontSize: large ? 22 : 14,
+              fontWeight: FontWeight.w600,
+              color: AppColors.ink3));
     }
+    final owes = customer.standing == CustomerStanding.owes;
+    final color = !owes
+        ? AppColors.income
+        : customer.isTrader
+            ? AppColors.payable
+            : AppColors.expense;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment:
+          large ? CrossAxisAlignment.start : CrossAxisAlignment.end,
       children: [
         for (final b in customer.balances)
-          line(
-            b.amount > 0
-                ? t.customerOwes(
-                    '${Money.format(b.amount, exponent: b.exponent)} ${b.currency}')
-                : t.customerCredit(
-                    '${Money.format(b.amount.abs(), exponent: b.exponent)} ${b.currency}'),
-            b.amount > 0 ? AppColors.accent : AppColors.income,
-          ),
+          Text(
+              Money.show(b.amount.abs(),
+                  exponent: b.exponent, currency: b.currency),
+              style: TextStyle(
+                  fontSize: size, fontWeight: FontWeight.w700, color: color)),
+        Text(
+            owes
+                ? (customer.isTrader ? t.traderOwedLabel : t.customerOwesLabel)
+                : t.personInCredit,
+            style: TextStyle(fontSize: large ? 13 : 11, color: AppColors.ink3)),
       ],
     );
   }

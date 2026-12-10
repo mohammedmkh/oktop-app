@@ -95,6 +95,7 @@ class EntriesRepositoryImpl extends EntriesRepository {
             note: r.note ?? '',
             recordedAt: r.recordedAt,
             source: r.source,
+            contactId: r.contactId,
           ),
       ];
     });
@@ -148,6 +149,7 @@ class EntriesRepositoryImpl extends EntriesRepository {
               isDuplicateSuspected: r['duplicateState'] == 'suspected',
               note: r['note'] as String? ?? '',
               source: r['source'] as String? ?? 'manual',
+              contactId: r['contactId'] as String?,
             ),
         ],
         total: ((answer['meta'] as Map?)?['total'] as num?)?.toInt() ?? 0,
@@ -428,6 +430,7 @@ class EntriesRepositoryImpl extends EntriesRepository {
             note: r.note ?? '',
             recordedAt: r.recordedAt,
             source: r.source,
+            contactId: r.contactId,
           ),
       ];
     });

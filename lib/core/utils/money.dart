@@ -18,6 +18,36 @@ abstract class Money {
     return arabicDigits ? toArabicDigits(text) : text;
   }
 
+  /// The sign people write for [currency]: ₪, \$, د.أ; the code itself for any other.
+  static String symbol(String currency) => switch (currency) {
+        'ILS' => '₪',
+        'USD' => '\$',
+        'JOD' => 'د.أ',
+        'EUR' => '€',
+        'EGP' => 'ج.م',
+        'SAR' => 'ر.س',
+        _ => currency,
+      };
+
+  /// [minor] with its currency's sign, as the screens show money: `1,245.00 ₪`. [whole] drops the decimals of a round
+  /// amount (`1,245 ₪`), for big summary figures.
+  static String show(int minor,
+      {required int exponent, required String currency, bool whole = false}) {
+    var text = format(minor, exponent: exponent);
+    if (whole && exponent > 0 && minor % _pow10(exponent) == 0) {
+      text = text.substring(0, text.length - exponent - 1);
+    }
+    return '$text ${symbol(currency)}';
+  }
+
+  static int _pow10(int e) {
+    var v = 1;
+    for (var i = 0; i < e; i++) {
+      v *= 10;
+    }
+    return v;
+  }
+
   /// The amount a person typed (`150`, `150.5`, `150,50`, `١٥٠٫٥٠`, `1,250.00`) as the smallest unit, or `null` when
   /// it is not an amount (empty, a letter, more decimals than the currency has, a sum too large).
   static int? parse(String input, {required int exponent}) {

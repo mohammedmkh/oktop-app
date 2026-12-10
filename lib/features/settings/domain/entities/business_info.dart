@@ -6,7 +6,11 @@ class BusinessInfo {
     required this.currency,
     required this.localWindowDays,
     required this.appVersion,
+    this.supportWhatsapp = '',
   });
+
+  /// The platform's support number on WhatsApp (the operator sets it); empty = none.
+  final String supportWhatsapp;
 
   final String name;
 

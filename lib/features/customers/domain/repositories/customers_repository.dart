@@ -4,14 +4,16 @@ import 'package:oktop_app/features/customers/domain/entities/customer_item.dart'
 
 abstract class CustomersRepository {
   /// Customers, the one with the latest entry first. [search] matches name or phone; [onlyOwing] keeps those who owe.
+  /// [kind] keeps the customers or the traders only (`null` = both).
   Stream<List<CustomerItem>> watchCustomers(
-      {String search = '', bool onlyOwing = false});
+      {String search = '', bool onlyOwing = false, String? kind});
 
   /// One customer, kept current; `null` if it does not exist (any more).
   Stream<CustomerItem?> watchCustomer(String id);
 
   /// A new customer, written on the phone and queued to be sent. A customer with the same phone number already exists:
   /// no second one is made, its id is returned. Right = the id.
+  /// [kind] is `customer` or `trader`; it never changes afterwards.
   Future<Either<Failure, String>> addCustomer(
-      {required String name, String phone = ''});
+      {required String name, String phone = '', String kind = 'customer'});
 }

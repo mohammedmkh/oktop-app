@@ -14,9 +14,13 @@ class EntryItem {
     this.note = '',
     this.recordedAt = '',
     this.source = 'manual',
+    this.contactId,
   });
 
   final String id;
+
+  /// The customer or trader the entry is about (a debt, a repayment); `null` for cash income and expenses.
+  final String? contactId;
 
   /// `manual` or `capture` (read from a photographed page).
   final String source;

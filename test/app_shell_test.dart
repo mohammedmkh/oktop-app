@@ -8,6 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/core/utils/app_theme.dart';
+import 'package:oktop_app/features/customers/domain/entities/customer_item.dart';
+import 'package:oktop_app/features/customers/domain/repositories/customers_repository.dart';
+import 'package:oktop_app/features/customers/domain/usecases/customers_usecases.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_form.dart';
 import 'package:oktop_app/features/entries/domain/repositories/entries_repository.dart';
 import 'package:oktop_app/features/entries/domain/usecases/entries_usecases.dart';
@@ -76,6 +79,13 @@ class FakeSettings extends SettingsRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class FakeCustomers extends Fake implements CustomersRepository {
+  @override
+  Stream<List<CustomerItem>> watchCustomers(
+          {String search = '', bool onlyOwing = false, String? kind}) =>
+      Stream.value(const []);
+}
+
 class FakeConnectivity extends Fake implements Connectivity {
   final changes = StreamController<List<ConnectivityResult>>.broadcast();
   @override
@@ -101,7 +111,10 @@ Widget app(SyncCubit sync) => MaterialApp(
           BlocProvider(
             create: (_) => CashBookCubit(
               watchCashUseCase: WatchCashUseCase(repository: FakeCash()),
-              watchEntriesUseCase: WatchEntriesUseCase(repository: FakeEntries()),
+              watchEntriesUseCase:
+                  WatchEntriesUseCase(repository: FakeEntries()),
+              watchCustomersUseCase:
+                  WatchCustomersUseCase(repository: FakeCustomers()),
               watchCaptureEnabledUseCase:
                   WatchCaptureEnabledUseCase(repository: FakeSyncRepository()),
             )..load(),

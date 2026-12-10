@@ -7,41 +7,149 @@ import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
 import 'package:oktop_app/features/entries/domain/logic/local_window.dart';
 import 'package:oktop_app/features/entries/domain/usecases/entries_usecases.dart';
 
-class CustomersListState {
-  const CustomersListState(
-      {this.customers, this.search = '', this.onlyOwing = false});
+/// Which people the debts book lists.
+enum PeopleFilter { all, owing, late, settled }
 
-  /// `null` until the first read.
-  final List<CustomerItem>? customers;
+class CustomersListState {
+  const CustomersListState({
+    this.people,
+    this.kind = 'customer',
+    this.search = '',
+    this.filter = PeopleFilter.all,
+    this.movedThisMonth = const {},
+  });
+
+  /// Every customer (or every trader) of the chosen [kind], the latest entry first; `null` until the first read.
+  final List<CustomerItem>? people;
+  final String kind;
   final String search;
-  final bool onlyOwing;
+  final PeopleFilter filter;
+
+  /// Repayments received from the customers (or paid to the traders) since the first of the month, per currency.
+  final Map<String, int> movedThisMonth;
+
+  bool get traders => kind == 'trader';
+
+  /// Owes and nothing moved for [lateAfterDays] days.
+  static const lateAfterDays = 30;
+
+  static bool isLate(CustomerItem c, DateTime now) {
+    if (c.standing != CustomerStanding.owes) return false;
+    final last = DateTime.tryParse(c.lastEntryAt ?? '');
+    return last == null ||
+        now.difference(last.toLocal()).inDays >= lateAfterDays;
+  }
+
+  /// What the list shows: the search, then the filter.
+  List<CustomerItem>? get visible {
+    final all = people;
+    if (all == null) return null;
+    final q = search.trim();
+    final now = DateTime.now();
+    return [
+      for (final c in all)
+        if ((q.isEmpty || c.name.contains(q) || c.phone.contains(q)) &&
+            switch (filter) {
+              PeopleFilter.all => true,
+              PeopleFilter.owing => c.standing == CustomerStanding.owes,
+              PeopleFilter.late => isLate(c, now),
+              PeopleFilter.settled => c.standing != CustomerStanding.owes,
+            })
+          c
+    ];
+  }
+
+  /// What all of them owe (traders: what the vendor owes them), per currency, the default currency first.
+  List<CurrencyAmount> get owedTotal {
+    final sums = <String, CurrencyAmount>{};
+    for (final c in people ?? const <CustomerItem>[]) {
+      for (final b in c.owed) {
+        final had = sums[b.currency]?.amount ?? 0;
+        sums[b.currency] = CurrencyAmount(
+            currency: b.currency, exponent: b.exponent, amount: had + b.amount);
+      }
+    }
+    return sums.values.toList();
+  }
+
+  int get lateCount {
+    final now = DateTime.now();
+    return (people ?? const <CustomerItem>[])
+        .where((c) => isLate(c, now))
+        .length;
+  }
+
+  CustomersListState copyWith({
+    List<CustomerItem>? people,
+    String? kind,
+    String? search,
+    PeopleFilter? filter,
+    Map<String, int>? movedThisMonth,
+  }) =>
+      CustomersListState(
+        people: people ?? this.people,
+        kind: kind ?? this.kind,
+        search: search ?? this.search,
+        filter: filter ?? this.filter,
+        movedThisMonth: movedThisMonth ?? this.movedThisMonth,
+      );
 }
 
-/// The customers with their balances; a search and the "owes" filter.
+/// The debts book: the customers or the traders with their balances, a search and a filter, and what moved this month.
 class CustomersListCubit extends Cubit<CustomersListState> {
   final WatchCustomersUseCase watchCustomersUseCase;
+  final WatchEntriesUseCase watchEntriesUseCase;
+  final DateTime Function() _clock;
 
-  CustomersListCubit({required this.watchCustomersUseCase})
-      : super(const CustomersListState()) {
-    _watch('', false);
+  CustomersListCubit({
+    required this.watchCustomersUseCase,
+    required this.watchEntriesUseCase,
+    DateTime Function()? clock,
+  })  : _clock = clock ?? DateTime.now,
+        super(const CustomersListState()) {
+    _watch('customer');
   }
 
-  StreamSubscription<List<CustomerItem>>? _subscription;
+  StreamSubscription<List<CustomerItem>>? _people;
+  StreamSubscription<List<EntryItem>>? _month;
 
-  void _watch(String search, bool onlyOwing) {
-    _subscription?.cancel();
-    _subscription = watchCustomersUseCase(search: search, onlyOwing: onlyOwing)
-        .listen((c) => emit(CustomersListState(
-            customers: c, search: search, onlyOwing: onlyOwing)));
+  void _watch(String kind) {
+    _people?.cancel();
+    _month?.cancel();
+    emit(CustomersListState(
+        kind: kind, search: state.search, filter: state.filter));
+    _people = watchCustomersUseCase(kind: kind)
+        .listen((p) => emit(state.copyWith(people: p)));
+    final now = _clock();
+    final first =
+        '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-01';
+    _month = watchEntriesUseCase(
+            EntryQuery(from: first, kinds: const {'repayment'}, limit: 5000))
+        .listen((entries) {
+      final ids = {
+        for (final p in state.people ?? const <CustomerItem>[]) p.id
+      };
+      final sums = <String, int>{};
+      for (final e in entries) {
+        if (e.contactId == null || !ids.contains(e.contactId)) continue;
+        sums[e.currency] = (sums[e.currency] ?? 0) + e.amount;
+      }
+      emit(state.copyWith(movedThisMonth: sums));
+    });
   }
 
-  void setSearch(String text) => _watch(text, state.onlyOwing);
+  void setKind(String kind) {
+    if (kind != state.kind) _watch(kind);
+  }
 
-  void setOnlyOwing(bool value) => _watch(state.search, value);
+  void setSearch(String text) => emit(state.copyWith(search: text));
+
+  void setFilter(PeopleFilter f) => emit(state.copyWith(filter: f));
 
   @override
   Future<void> close() {
-    _subscription?.cancel();
+    _people?.cancel();
+    _month?.cancel();
     return super.close();
   }
 }

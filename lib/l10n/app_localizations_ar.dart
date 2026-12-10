@@ -934,4 +934,282 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get guideExampleCaption =>
       'صفحة مكتوبة بخط اليد. اضغط عليها لتكبيرها. صوّر صفحتك كاملة وواضحة بهذا الشكل.';
+
+  @override
+  String get actionCall => 'اتصال';
+
+  @override
+  String get actionCollect => 'تحصيل';
+
+  @override
+  String get actionRemind => 'تذكير';
+
+  @override
+  String get actionStatement => 'كشف حساب';
+
+  @override
+  String get addCustomerShort => 'إضافة زبون';
+
+  @override
+  String get addTrader => 'إضافة تاجر';
+
+  @override
+  String get addPersonTitle => 'إضافة شخص';
+
+  @override
+  String get addPersonAsk => 'زبون أم تاجر؟';
+
+  @override
+  String get addPersonPickKind => 'اختر: زبون أم تاجر';
+
+  @override
+  String get addTraderConfirm => 'حفظ التاجر';
+
+  @override
+  String get addTraderName => 'اسم التاجر أو الشركة';
+
+  @override
+  String get balanceAfter => 'الرصيد';
+
+  @override
+  String get cashCustomerRepayment => 'تسديد';
+
+  @override
+  String get cashTraderPayment => 'دفعة لتاجر';
+
+  @override
+  String get cashInBox => 'في الصندوق الآن';
+
+  @override
+  String get cashInToday => 'دخل اليوم';
+
+  @override
+  String get cashOutToday => 'مصروف اليوم';
+
+  @override
+  String get customerBalanceTitle => 'الرصيد: عليه لك';
+
+  @override
+  String get traderBalanceTitle => 'الرصيد: له عندك';
+
+  @override
+  String get customerOwesLabel => 'عليه';
+
+  @override
+  String get traderOwedLabel => 'له عندك';
+
+  @override
+  String get customerOwesNow => 'عليه الآن';
+
+  @override
+  String get traderOwedNow => 'له الآن';
+
+  @override
+  String get customerTook => 'أخذ بالدين';
+
+  @override
+  String get customerPaid => 'سدّد';
+
+  @override
+  String get traderBought => 'اشتريت منه';
+
+  @override
+  String get traderPaid => 'دفعت له';
+
+  @override
+  String get customerWillOwe => 'سيصبح عليه';
+
+  @override
+  String get traderWillOwe => 'سيصبح له';
+
+  @override
+  String get traderPayAll => 'ادفع كامل';
+
+  @override
+  String get daySat => 'سبت';
+
+  @override
+  String get daySun => 'أحد';
+
+  @override
+  String get dayMon => 'اثنين';
+
+  @override
+  String get dayTue => 'ثلاثاء';
+
+  @override
+  String get dayWed => 'أربعاء';
+
+  @override
+  String get dayThu => 'خميس';
+
+  @override
+  String get dayFri => 'جمعة';
+
+  @override
+  String get dayNet => 'صافي';
+
+  @override
+  String get filterAll => 'الكل';
+
+  @override
+  String get filterOwing => 'عليهم دين';
+
+  @override
+  String get filterWeOwe => 'لهم عندك';
+
+  @override
+  String get filterLate => 'متأخرون';
+
+  @override
+  String get filterSettled => 'مسدّدون';
+
+  @override
+  String get fromDebtsBook => 'من دفتر الديون';
+
+  @override
+  String get kindCustomer => 'زبون';
+
+  @override
+  String get kindTrader => 'تاجر';
+
+  @override
+  String get kindCustomerHint => 'يأخذ منك بالدين ويسدّد';
+
+  @override
+  String get kindTraderHint => 'تشتري منه وتدفع له';
+
+  @override
+  String get lastMove => 'آخر حركة';
+
+  @override
+  String get noMovesYet => 'لا حركات بعد';
+
+  @override
+  String get moreSync => 'المزامنة';
+
+  @override
+  String get moreSupport => 'الدعم على الواتساب';
+
+  @override
+  String get moreSupportHint => 'نرد خلال ساعات العمل';
+
+  @override
+  String get moreSupportHello => 'مرحباً، أحتاج مساعدة في تطبيق زاده-دفتر';
+
+  @override
+  String get navReports => 'التقارير';
+
+  @override
+  String get periodWeek => 'آخر 7 أيام';
+
+  @override
+  String get periodMonth => 'هذا الشهر';
+
+  @override
+  String get periodQuarter => 'آخر 90 يوماً';
+
+  @override
+  String get personNoEntries => 'لا حركات بعد. اضغط «أخذ» أو «سدّد» تحت.';
+
+  @override
+  String get quickCancel => 'إلغاء';
+
+  @override
+  String get quickDone => 'تم';
+
+  @override
+  String get quickNote => 'ملاحظة';
+
+  @override
+  String get quickToday => 'اليوم';
+
+  @override
+  String get yesterday => 'أمس';
+
+  @override
+  String get quickDebt => 'دين سريع';
+
+  @override
+  String get quickPurchase => 'شراء سريع';
+
+  @override
+  String get reportDebtsAndRepayments => 'ديون وتسديدات الزبائن';
+
+  @override
+  String get reportEmpty => 'لا حركات في هذه المدة';
+
+  @override
+  String get reportNewDebts => 'ديون جديدة';
+
+  @override
+  String get reportRepayments => 'تسديدات';
+
+  @override
+  String get reportPurchases => 'مشتريات من التجار';
+
+  @override
+  String get reportTraderPayments => 'دفعات للتجار';
+
+  @override
+  String get reportIncome => 'دخل نقدي';
+
+  @override
+  String get reportExpenses => 'مصروفات';
+
+  @override
+  String get reportSendWhatsapp => 'إرسال التقرير على الواتساب';
+
+  @override
+  String get searchCustomers => 'ابحث بالاسم أو رقم الجوال';
+
+  @override
+  String get searchTraders => 'ابحث عن تاجر';
+
+  @override
+  String get statementTitle => 'كشف حساب';
+
+  @override
+  String get tabCustomers => 'الزبائن';
+
+  @override
+  String get tabTraders => 'التجار';
+
+  @override
+  String get totalOwedToYou => 'لك على الزبائن';
+
+  @override
+  String get totalWeOwe => 'عليك للتجار';
+
+  @override
+  String get totalReceivedMonth => 'استلمت هذا الشهر';
+
+  @override
+  String get totalPaidMonth => 'دفعت هذا الشهر';
+
+  @override
+  String get personInCredit => 'رصيد لصالحه';
+
+  @override
+  String get tradersEmpty => 'لا تجار بعد. أضف التاجر الذي تشتري منه بالدين.';
+
+  @override
+  String lateDays(int days) {
+    return 'متأخر $days يوم';
+  }
+
+  @override
+  String movesCount(int count) {
+    return '$count حركة';
+  }
+
+  @override
+  String reportSearch(int count) {
+    return 'ابحث في $count حركة';
+  }
+
+  @override
+  String reminderMessage(String name, String business, String amounts) {
+    return 'مرحباً $name، رصيدك لدى $business: $amounts. شكراً لك.';
+  }
 }

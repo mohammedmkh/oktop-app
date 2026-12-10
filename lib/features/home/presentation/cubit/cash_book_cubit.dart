@@ -1,3 +1,4 @@
+import 'package:oktop_app/features/customers/domain/usecases/customers_usecases.dart';
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,7 +10,14 @@ import 'package:oktop_app/features/sync/domain/usecases/sync_info_usecase.dart';
 
 class CashBookState {
   const CashBookState(
-      {this.figures, this.selected, this.recent, this.captureEnabled = true});
+      {this.figures,
+      this.selected,
+      this.recent,
+      this.captureEnabled = true,
+      this.traderIds = const {}});
+
+  /// The traders: a repayment on one of them is money paid out, not received (Z209).
+  final Set<String> traderIds;
 
   /// `null` until the first read. One figure per currency of the business (the default first).
   final List<CashFigure>? figures;
@@ -47,8 +55,10 @@ class CashBookState {
           {List<CashFigure>? figures,
           String? selected,
           List<EntryItem>? recent,
-          bool? captureEnabled}) =>
+          bool? captureEnabled,
+          Set<String>? traderIds}) =>
       CashBookState(
+        traderIds: traderIds ?? this.traderIds,
         figures: figures ?? this.figures,
         selected: selected ?? this.selected,
         recent: recent ?? this.recent,
@@ -62,7 +72,10 @@ class CashBookCubit extends Cubit<CashBookState> {
     required this.watchCashUseCase,
     required this.watchEntriesUseCase,
     required this.watchCaptureEnabledUseCase,
+    required this.watchCustomersUseCase,
   }) : super(const CashBookState());
+
+  final WatchCustomersUseCase watchCustomersUseCase;
 
   final WatchCashUseCase watchCashUseCase;
   final WatchEntriesUseCase watchEntriesUseCase;
@@ -75,8 +88,10 @@ class CashBookCubit extends Cubit<CashBookState> {
       ..add(watchCaptureEnabledUseCase()
           .listen((on) => emit(state.copyWith(captureEnabled: on))))
       ..add(watchEntriesUseCase(const EntryQuery(
-              kinds: {'payment', 'expense', 'repayment'}, limit: 40))
-          .listen((e) => emit(state.copyWith(recent: e))));
+              kinds: {'payment', 'expense', 'repayment'}, limit: 200))
+          .listen((e) => emit(state.copyWith(recent: e))))
+      ..add(watchCustomersUseCase(kind: 'trader').listen(
+          (t) => emit(state.copyWith(traderIds: {for (final x in t) x.id}))));
   }
 
   void select(String currency) => emit(state.copyWith(selected: currency));

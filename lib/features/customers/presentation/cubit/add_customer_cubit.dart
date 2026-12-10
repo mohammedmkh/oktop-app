@@ -10,8 +10,11 @@ class AddCustomerState {
     this.createdId,
     this.failureCode,
     this.pickedVersion = 0,
+    this.kind,
   });
 
+  /// `customer` or `trader`: asked first and required (Z209); `null` until the vendor picks.
+  final String? kind;
   final String name;
   final String phone;
   final bool saving;
@@ -23,7 +26,7 @@ class AddCustomerState {
   /// Grows each time the vendor picks a contact, so the form fields refill with what was picked.
   final int pickedVersion;
 
-  bool get canSave => name.trim().isNotEmpty && !saving;
+  bool get canSave => kind != null && name.trim().isNotEmpty && !saving;
 
   AddCustomerState copyWith({
     String? name,
@@ -33,8 +36,10 @@ class AddCustomerState {
     String? failureCode,
     bool clearFailure = false,
     int? pickedVersion,
+    String? kind,
   }) =>
       AddCustomerState(
+        kind: kind ?? this.kind,
         name: name ?? this.name,
         phone: phone ?? this.phone,
         saving: saving ?? this.saving,
@@ -51,6 +56,8 @@ class AddCustomerCubit extends Cubit<AddCustomerState> {
 
   final AddCustomerUseCase addCustomerUseCase;
   final PhoneContactsSource contacts;
+
+  void setKind(String v) => emit(state.copyWith(kind: v));
 
   void setName(String v) => emit(state.copyWith(name: v));
 
@@ -76,8 +83,8 @@ class AddCustomerCubit extends Cubit<AddCustomerState> {
   Future<void> save() async {
     if (!state.canSave) return;
     emit(state.copyWith(saving: true, clearFailure: true));
-    final result =
-        await addCustomerUseCase(name: state.name, phone: state.phone);
+    final result = await addCustomerUseCase(
+        name: state.name, phone: state.phone, kind: state.kind!);
     if (isClosed) return;
     result.fold(
       (f) => emit(state.copyWith(saving: false, failureCode: f.code)),

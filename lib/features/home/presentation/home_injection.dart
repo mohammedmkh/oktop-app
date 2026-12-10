@@ -18,5 +18,6 @@ void initHomeDependencies() {
         watchCashUseCase: getIt(),
         watchEntriesUseCase: getIt(),
         watchCaptureEnabledUseCase: getIt(),
+        watchCustomersUseCase: getIt(),
       ));
 }

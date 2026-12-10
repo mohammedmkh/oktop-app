@@ -10,8 +10,8 @@ import 'package:oktop_app/features/customers/presentation/cubit/customers_cubits
 
 void initCustomersDependencies() {
   // 1. Repository (reads the phone's database)
-  getIt.registerLazySingleton<CustomersRepository>(
-      () => CustomersRepositoryImpl(
+  getIt.registerLazySingleton<CustomersRepository>(() =>
+      CustomersRepositoryImpl(
           db: getIt<AppDatabase>(), state: getIt(), outbox: getIt()));
   getIt.registerLazySingleton<PhoneContactsSource>(
       () => PhoneContactsSourceImpl());
@@ -22,8 +22,8 @@ void initCustomersDependencies() {
   getIt.registerLazySingleton(() => AddCustomerUseCase(repository: getIt()));
 
   // 3. Cubits
-  getIt.registerFactory(
-      () => CustomersListCubit(watchCustomersUseCase: getIt()));
+  getIt.registerFactory(() => CustomersListCubit(
+      watchCustomersUseCase: getIt(), watchEntriesUseCase: getIt()));
   getIt.registerFactory(() => AddCustomerCubit(
         addCustomerUseCase: getIt(),
         contacts: getIt(),

@@ -7,7 +7,7 @@ import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/features/customers/presentation/cubit/add_customer_cubit.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
 
-/// Add a customer: from the phone's contacts (name and number come filled, the vendor corrects them) or by typing.
+/// Adding a person: first «زبون أم تاجر؟» (required), then the name and the phone (typed, or from the phone's contacts).
 class AddCustomerView extends StatelessWidget {
   const AddCustomerView({super.key});
 
@@ -17,15 +17,22 @@ class AddCustomerView extends StatelessWidget {
     return BlocConsumer<AddCustomerCubit, AddCustomerState>(
       listenWhen: (a, b) => a.createdId != b.createdId,
       listener: (context, state) {
-        // to the customer's page, which replaces this form
+        // to the person's page, which replaces this form
         if (state.createdId != null) {
           context.pushReplacement('/customers/${state.createdId}');
         }
       },
       builder: (context, s) {
         final cubit = context.read<AddCustomerCubit>();
+        final trader = s.kind == 'trader';
         return Scaffold(
-          appBar: AppBar(title: Text(t.addCustomerTitle)),
+          backgroundColor: Colors.white,
+          appBar: AppBar(
+            backgroundColor: Colors.white,
+            foregroundColor: AppColors.ink,
+            title: Text(t.addPersonTitle,
+                style: const TextStyle(fontWeight: FontWeight.w700)),
+          ),
           body: SafeArea(
             child: Column(
               children: [
@@ -33,24 +40,50 @@ class AddCustomerView extends StatelessWidget {
                   child: ListView(
                     padding: const EdgeInsets.all(16),
                     children: [
-                      OutlinedButton.icon(
-                        onPressed: s.saving ? null : cubit.pickFromContacts,
-                        icon: const Icon(Icons.contacts_outlined,
-                            color: AppColors.brand),
-                        label: Text(t.addCustomerFromContacts),
+                      Text(t.addPersonAsk,
+                          style: const TextStyle(
+                              fontSize: 15, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _KindCard(
+                              icon: Icons.person_outline,
+                              title: t.kindCustomer,
+                              hint: t.kindCustomerHint,
+                              selected: s.kind == 'customer',
+                              onTap: s.saving
+                                  ? null
+                                  : () => cubit.setKind('customer'),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _KindCard(
+                              icon: Icons.local_shipping_outlined,
+                              title: t.kindTrader,
+                              hint: t.kindTraderHint,
+                              selected: trader,
+                              onTap: s.saving
+                                  ? null
+                                  : () => cubit.setKind('trader'),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 18),
                       // refilled when a contact is picked
                       TextFormField(
                         key: ValueKey('name-${s.pickedVersion}'),
                         initialValue: s.name,
                         enabled: !s.saving,
                         textInputAction: TextInputAction.next,
-                        decoration:
-                            InputDecoration(labelText: t.addCustomerName),
+                        decoration: InputDecoration(
+                            labelText:
+                                trader ? t.addTraderName : t.addCustomerName),
                         onChanged: cubit.setName,
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 10),
                       TextFormField(
                         key: ValueKey('phone-${s.pickedVersion}'),
                         initialValue: s.phone,
@@ -60,9 +93,18 @@ class AddCustomerView extends StatelessWidget {
                             InputDecoration(labelText: t.addCustomerPhone),
                         onChanged: cubit.setPhone,
                       ),
+                      const SizedBox(height: 4),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          onPressed: s.saving ? null : cubit.pickFromContacts,
+                          icon: const Icon(Icons.contacts_outlined),
+                          label: Text(t.addCustomerFromContacts),
+                        ),
+                      ),
                       if (s.failureCode != null)
                         Padding(
-                          padding: const EdgeInsets.only(top: 12),
+                          padding: const EdgeInsets.only(top: 8),
                           child: Text(
                               s.failureCode == 'CONTACTS_DENIED'
                                   ? t.addCustomerDenied
@@ -70,8 +112,7 @@ class AddCustomerView extends StatelessWidget {
                                       ? t.addCustomerNameRequired
                                       : t.failureText(
                                           Failure(code: s.failureCode!)),
-                              style: TextStyle(
-                                  color: Theme.of(context).colorScheme.error)),
+                              style: const TextStyle(color: AppColors.expense)),
                         ),
                     ],
                   ),
@@ -85,7 +126,11 @@ class AddCustomerView extends StatelessWidget {
                             width: 24,
                             height: 24,
                             child: CircularProgressIndicator(strokeWidth: 2.5))
-                        : Text(t.addCustomerConfirm),
+                        : Text(s.kind == null
+                            ? t.addPersonPickKind
+                            : trader
+                                ? t.addTraderConfirm
+                                : t.addCustomerConfirm),
                   ),
                 ),
               ],
@@ -93,6 +138,54 @@ class AddCustomerView extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _KindCard extends StatelessWidget {
+  const _KindCard({
+    required this.icon,
+    required this.title,
+    required this.hint,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String hint;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? AppColors.brandSoft : Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+            color: selected ? AppColors.brand : AppColors.line, width: 2),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+          child: Column(
+            children: [
+              Icon(icon, color: AppColors.brand, size: 28),
+              const SizedBox(height: 6),
+              Text(title,
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 3),
+              Text(hint,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 12, color: AppColors.ink2)),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

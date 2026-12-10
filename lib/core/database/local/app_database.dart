@@ -41,11 +41,15 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) => m.createAll(),
-        // The next schema version adds its `onUpgrade` step here (and a test for it): never drop a vendor's data.
+        // Each schema version adds its step here: never drop a vendor's data.
+        onUpgrade: (m, from, to) async {
+          // 2: a person is a customer or a trader (Z209); the ones already on the phone are customers
+          if (from < 2) await m.addColumn(contacts, contacts.kind);
+        },
       );
 }

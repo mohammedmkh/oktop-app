@@ -9,8 +9,9 @@ class WatchCustomersUseCase {
   final CustomersRepository repository;
 
   Stream<List<CustomerItem>> call(
-          {String search = '', bool onlyOwing = false}) =>
-      repository.watchCustomers(search: search, onlyOwing: onlyOwing);
+          {String search = '', bool onlyOwing = false, String? kind}) =>
+      repository.watchCustomers(
+          search: search, onlyOwing: onlyOwing, kind: kind);
 }
 
 class WatchCustomerUseCase {
@@ -27,6 +28,8 @@ class AddCustomerUseCase {
   final CustomersRepository repository;
 
   Future<Either<Failure, String>> call(
-          {required String name, String phone = ''}) =>
-      repository.addCustomer(name: name, phone: phone);
+          {required String name,
+          String phone = '',
+          String kind = 'customer'}) =>
+      repository.addCustomer(name: name, phone: phone, kind: kind);
 }

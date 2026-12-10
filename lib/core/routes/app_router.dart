@@ -22,6 +22,8 @@ import 'package:oktop_app/features/entries/presentation/cubit/entry_details_cubi
 import 'package:oktop_app/features/entries/presentation/cubit/entry_form_cubit.dart';
 import 'package:oktop_app/features/entries/presentation/views/entry_details_view.dart';
 import 'package:oktop_app/features/entries/presentation/views/entry_form_view.dart';
+import 'package:oktop_app/features/entries/presentation/views/quick_entry_view.dart';
+import 'package:oktop_app/features/settings/presentation/cubit/business_info_cubit.dart';
 import 'package:oktop_app/features/entries/presentation/cubit/trash_cubit.dart';
 import 'package:oktop_app/features/entries/presentation/views/ledger_view.dart';
 import 'package:oktop_app/features/entries/presentation/views/trash_view.dart';
@@ -111,7 +113,11 @@ final GoRouter router = GoRouter(
               currency: q['currency'],
             );
         },
-        child: const EntryFormView(),
+        // the amount keypad with a calculator; `trader=1` words it for a trader, `balance` shows what it becomes
+        child: QuickEntryView(
+          trader: state.uri.queryParameters['trader'] == '1',
+          balance: int.tryParse(state.uri.queryParameters['balance'] ?? ''),
+        ),
       ),
     ),
     GoRoute(
@@ -140,7 +146,13 @@ final GoRouter router = GoRouter(
     GoRoute(
       path: "/customers/new",
       builder: (context, state) => BlocProvider(
-        create: (context) => getIt<AddCustomerCubit>(),
+        // `?kind=trader` comes from the traders tab: the question starts on «تاجر»
+        create: (context) {
+          final cubit = getIt<AddCustomerCubit>();
+          final kind = state.uri.queryParameters['kind'];
+          if (kind == 'customer' || kind == 'trader') cubit.setKind(kind!);
+          return cubit;
+        },
         child: const AddCustomerView(),
       ),
     ),
@@ -153,9 +165,14 @@ final GoRouter router = GoRouter(
     ),
     GoRoute(
       path: "/customers/:id",
-      builder: (context, state) => BlocProvider(
-        create: (context) =>
-            getIt<CustomerCubit>()..load(state.pathParameters['id']!),
+      builder: (context, state) => MultiBlocProvider(
+        providers: [
+          BlocProvider(
+              create: (context) =>
+                  getIt<CustomerCubit>()..load(state.pathParameters['id']!)),
+          // the business's name goes in the WhatsApp reminder
+          BlocProvider(create: (context) => getIt<BusinessInfoCubit>()..load()),
+        ],
         child: const CustomerView(),
       ),
     ),

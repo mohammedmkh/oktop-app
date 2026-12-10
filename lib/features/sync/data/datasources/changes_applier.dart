@@ -59,6 +59,7 @@ class ChangesApplier {
                 ContactsCompanion.insert(
                   id: _id(m),
                   name: m['name'] as String,
+                  kind: Value(m['kind'] as String? ?? 'customer'),
                   phone: Value(m['phone'] as String?),
                   notes: Value(m['notes'] as String?),
                   balances: Value({

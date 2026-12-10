@@ -15,6 +15,7 @@ class SettingsRepositoryImpl extends SettingsRepository {
     final tenant = await state.readJson(SyncStateStore.tenantKey);
     final settings = await state.readJson(SyncStateStore.settingsKey);
     final ledger = await (db.select(db.ledgers)..limit(1)).getSingleOrNull();
+    final support = await state.readJson(SyncStateStore.supportKey);
     final tenantName = tenant is Map ? tenant['name'] as String? : null;
     final businessName =
         settings is Map ? settings['businessName'] as String? : null;
@@ -26,6 +27,8 @@ class SettingsRepositoryImpl extends SettingsRepository {
       currency: tenant is Map ? tenant['currency'] as String? ?? '' : '',
       localWindowDays: await state.localWindowDays,
       appVersion: ApiConfig.appVersion,
+      supportWhatsapp:
+          support is Map ? support['whatsapp']?.toString() ?? '' : '',
     );
   }
 }

@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
-import 'package:oktop_app/core/utils/app_theme.dart';
 import 'package:oktop_app/core/utils/money.dart';
+import 'package:oktop_app/core/widgets/brand_header.dart';
+import 'package:oktop_app/core/widgets/soft_card.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
 import 'package:oktop_app/features/home/domain/entities/cash_figure.dart';
 import 'package:oktop_app/features/home/presentation/cubit/cash_book_cubit.dart';
@@ -12,175 +13,253 @@ import 'package:oktop_app/features/settings/presentation/cubit/business_info_cub
 import 'package:oktop_app/features/sync/presentation/widgets/sync_status_chip.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
 
-/// The cash book: the cash per currency, two big buttons (income, expense), a few shortcuts and the latest entries.
+/// The cash book: what is in the box now (big, on the green), today's in and out, two big buttons, and the entries by
+/// day; a customer's repayment and a payment to a trader land here by themselves.
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
+
+  static String _iso(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  /// Is this entry money out of the box?
+  static bool isOut(EntryItem e, Set<String> traders) =>
+      e.entryKind == 'expense' ||
+      (e.entryKind == 'repayment' && traders.contains(e.contactId));
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: AppBar(
-        title: BlocBuilder<BusinessInfoCubit, BusinessInfo?>(
-          builder: (context, info) => Text(
-              (info?.name.isNotEmpty ?? false) ? info!.name : t.navCash,
-              overflow: TextOverflow.ellipsis),
-        ),
-        actions: const [
-          Padding(
-            padding: EdgeInsetsDirectional.only(end: 16),
-            child: Center(child: SyncStatusChip()),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: BlocBuilder<CashBookCubit, CashBookState>(
-          builder: (context, state) {
-            if (!state.loaded) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            final recent = state.recentOfCurrent;
-            return ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                _BalanceCard(state: state),
-                const SizedBox(height: 12),
-                Row(
+    return BlocBuilder<CashBookCubit, CashBookState>(
+      builder: (context, state) {
+        if (!state.loaded) {
+          return const Scaffold(
+              body: Center(child: CircularProgressIndicator()));
+        }
+        final f = state.current ??
+            const CashFigure(
+                currency: '', exponent: 2, balance: 0, income: 0, expense: 0);
+        final recent = state.recentOfCurrent;
+        final today = _iso(DateTime.now());
+        var inToday = 0;
+        var outToday = 0;
+        for (final e in recent.where((e) => e.businessDate == today)) {
+          if (isOut(e, state.traderIds)) {
+            outToday += e.amount;
+          } else {
+            inToday += e.amount;
+          }
+        }
+        return Scaffold(
+          body: CustomScrollView(
+            physics: const BouncingScrollPhysics(),
+            slivers: [
+              SliverToBoxAdapter(
+                child: Stack(
+                  clipBehavior: Clip.none,
                   children: [
-                    Expanded(
-                      child: _BigAction(
-                        label: t.cashAddIncome,
-                        icon: Icons.add,
-                        color: AppColors.income,
-                        onTap: () => context.push('/entries/new?kind=payment'),
+                    BlocBuilder<BusinessInfoCubit, BusinessInfo?>(
+                      builder: (context, info) => BrandHeader(
+                        subtitle: info?.name,
+                        title: t.navCash,
+                        trailing: const SyncStatusChip(),
+                        overlap: 46,
+                        bottom: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Text(t.cashInBox,
+                                    style: const TextStyle(
+                                        color: Color(0xCCFFFFFF),
+                                        fontSize: 13)),
+                                const Spacer(),
+                                if ((state.figures?.length ?? 0) > 1)
+                                  for (final x in state.figures!)
+                                    Padding(
+                                      padding: const EdgeInsetsDirectional.only(
+                                          start: 6),
+                                      child: GestureDetector(
+                                        onTap: () => context
+                                            .read<CashBookCubit>()
+                                            .select(x.currency),
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 9, vertical: 3),
+                                          decoration: BoxDecoration(
+                                            color: x.currency == f.currency
+                                                ? Colors.white
+                                                : const Color(0x24FFFFFF),
+                                            borderRadius:
+                                                BorderRadius.circular(20),
+                                          ),
+                                          child: Text(x.currency,
+                                              style: TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w700,
+                                                  color:
+                                                      x.currency == f.currency
+                                                          ? AppColors.brand
+                                                          : Colors.white)),
+                                        ),
+                                      ),
+                                    ),
+                              ],
+                            ),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                Money.show(f.balance,
+                                    exponent: f.exponent, currency: f.currency),
+                                style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 32,
+                                    fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _BigAction(
-                        label: t.cashAddExpense,
-                        icon: Icons.remove,
-                        color: AppColors.expense,
-                        onTap: () => context.push('/entries/new?kind=expense'),
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: -34,
+                      child: Row(
+                        children: [
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: _TodayTile(
+                                label: t.cashInToday,
+                                value:
+                                    '+${Money.format(inToday, exponent: f.exponent)}',
+                                color: AppColors.income),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _TodayTile(
+                                label: t.cashOutToday,
+                                value:
+                                    '−${Money.format(outToday, exponent: f.exponent)}',
+                                color: AppColors.expense),
+                          ),
+                          const SizedBox(width: 14),
+                        ],
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 24),
-                Text('${t.cashRecent} (${recent.length})',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: AppColors.brand, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 8),
-                if (recent.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 32),
-                    child: Center(
-                      child: Text(t.cashRecentEmpty,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: Colors.grey.shade600)),
-                    ),
-                  )
-                else
-                  for (final e in recent) _EntryTile(entry: e),
-              ],
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-String _amount(int minor, int exponent) =>
-    Money.format(minor, exponent: exponent);
-
-class _BalanceCard extends StatelessWidget {
-  const _BalanceCard({required this.state});
-
-  final CashBookState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final figures = state.figures!;
-    final f = state.current ??
-        const CashFigure(
-            currency: '', exponent: 2, balance: 0, income: 0, expense: 0);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Text(t.cashBalance,
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(color: AppColors.brand)),
-                const Spacer(),
-                // more than one currency: a light switch between them, never one mixed total
-                if (figures.length > 1)
-                  Wrap(
-                    spacing: 6,
+              ),
+              // room for the tiles that hang under the green
+              const SliverToBoxAdapter(child: SizedBox(height: 40)),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+                  child: Row(
                     children: [
-                      for (final x in figures)
-                        ChoiceChip(
-                          label: Text(x.currency),
-                          selected: x.currency == f.currency,
-                          visualDensity: VisualDensity.compact,
-                          onSelected: (_) => context
-                              .read<CashBookCubit>()
-                              .select(x.currency),
+                      Expanded(
+                        child: _BigAction(
+                          label: t.cashAddIncome,
+                          icon: Icons.add,
+                          color: AppColors.income,
+                          background: AppColors.incomeSoft,
+                          onTap: () =>
+                              context.push('/entries/new?kind=payment'),
                         ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _BigAction(
+                          label: t.cashAddExpense,
+                          icon: Icons.remove,
+                          color: AppColors.expense,
+                          background: AppColors.expenseSoft,
+                          onTap: () =>
+                              context.push('/entries/new?kind=expense'),
+                        ),
+                      ),
                     ],
                   ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '${_amount(f.balance, f.exponent)} ${f.currency}',
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: f.balance < 0 ? AppColors.expense : AppColors.brand,
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                _Flow(
-                    label: t.cashIncome,
-                    value: _amount(f.income, f.exponent),
-                    color: AppColors.income),
-                const SizedBox(width: 24),
-                _Flow(
-                    label: t.cashExpense,
-                    value: _amount(f.expense, f.exponent),
-                    color: AppColors.expense),
-              ],
-            ),
-          ],
-        ),
-      ),
+              if (recent.isEmpty)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Padding(
+                    padding: const EdgeInsets.all(32),
+                    child: Text(t.cashRecentEmpty,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: AppColors.ink2)),
+                  ),
+                )
+              else
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
+                  sliver: SliverList.list(
+                      children: _byDay(context, t, recent, state.traderIds)),
+                ),
+            ],
+          ),
+        );
+      },
     );
+  }
+
+  List<Widget> _byDay(BuildContext context, AppLocalizations t,
+      List<EntryItem> entries, Set<String> traders) {
+    final out = <Widget>[];
+    final now = DateTime.now();
+    final today = _iso(now);
+    final yesterday = _iso(now.subtract(const Duration(days: 1)));
+    String? day;
+    for (final e in entries) {
+      if (e.businessDate != day) {
+        day = e.businessDate;
+        var net = 0;
+        for (final x in entries.where((x) => x.businessDate == day)) {
+          net += isOut(x, traders) ? -x.amount : x.amount;
+        }
+        final title = day == today
+            ? t.quickToday
+            : day == yesterday
+                ? t.yesterday
+                : day;
+        out.add(Padding(
+          padding: const EdgeInsets.fromLTRB(4, 14, 4, 6),
+          child: Text(
+              '$title · ${t.dayNet} ${net >= 0 ? '+' : '−'}${Money.show(net.abs(), exponent: e.exponent, currency: e.currency)}',
+              style: const TextStyle(fontSize: 12.5, color: AppColors.ink3)),
+        ));
+      }
+      out.add(_EntryTile(entry: e, out: isOut(e, traders)));
+    }
+    return out;
   }
 }
 
-class _Flow extends StatelessWidget {
-  const _Flow({required this.label, required this.value, required this.color});
+class _TodayTile extends StatelessWidget {
+  const _TodayTile(
+      {required this.label, required this.value, required this.color});
 
   final String label;
   final String value;
   final Color color;
 
   @override
-  Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: TextStyle(color: Colors.grey.shade600)),
-          Text(value,
-              style: TextStyle(color: color, fontWeight: FontWeight.w700)),
-        ],
+  Widget build(BuildContext context) => SoftCard(
+        raised: true,
+        margin: EdgeInsets.zero,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label,
+                style: const TextStyle(fontSize: 12.5, color: AppColors.ink2)),
+            Text(value,
+                textDirection: TextDirection.ltr,
+                style: TextStyle(
+                    fontSize: 19, fontWeight: FontWeight.w700, color: color)),
+          ],
+        ),
       );
 }
 
@@ -189,23 +268,25 @@ class _BigAction extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.color,
+    required this.background,
     required this.onTap,
   });
 
   final String label;
   final IconData icon;
   final Color color;
+  final Color background;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Material(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(AppTheme.radius),
+        color: background,
+        borderRadius: BorderRadius.circular(16),
         child: InkWell(
-          borderRadius: BorderRadius.circular(AppTheme.radius),
+          borderRadius: BorderRadius.circular(16),
           onTap: onTap,
           child: SizedBox(
-            height: 64,
+            height: 56,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -214,7 +295,7 @@ class _BigAction extends StatelessWidget {
                 Text(label,
                     style: TextStyle(
                         color: color,
-                        fontSize: 18,
+                        fontSize: 17,
                         fontWeight: FontWeight.w700)),
               ],
             ),
@@ -224,47 +305,81 @@ class _BigAction extends StatelessWidget {
 }
 
 class _EntryTile extends StatelessWidget {
-  const _EntryTile({required this.entry});
+  const _EntryTile({required this.entry, required this.out});
 
   final EntryItem entry;
-
-  /// "09:05" from the ISO instant the entry was recorded.
-  String _time() {
-    final d = DateTime.tryParse(entry.recordedAt)?.toLocal();
-    if (d == null) return entry.businessDate;
-    final hh = d.hour.toString().padLeft(2, '0');
-    final mm = d.minute.toString().padLeft(2, '0');
-    return '${entry.businessDate}  $hh:$mm';
-  }
+  final bool out;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
-    final out = entry.entryKind == 'expense';
     final color = out ? AppColors.expense : AppColors.income;
+    final what = switch (entry.entryKind) {
+      'repayment' => out ? t.cashTraderPayment : t.cashCustomerRepayment,
+      'expense' => t.entryKindExpense,
+      _ => t.entryKindIncome,
+    };
     final title = entry.name.isNotEmpty
-        ? entry.name
-        : (entry.note.isNotEmpty
-            ? entry.note
-            : (out ? t.entryKindExpense : t.entryKindIncome));
-    final subtitle = [
-      _time(),
+        ? '$what · ${entry.name}'
+        : (entry.note.isNotEmpty ? entry.note : what);
+    final d = DateTime.tryParse(entry.recordedAt)?.toLocal();
+    final sub = [
+      if (d != null)
+        '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}',
       if (entry.name.isNotEmpty && entry.note.isNotEmpty) entry.note,
-      if (entry.entryKind == 'repayment') t.entryKindRepayment,
-    ].join('  •  ');
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: CircleAvatar(
-        backgroundColor: color.withValues(alpha: 0.12),
-        child: Icon(out ? Icons.remove : Icons.add, color: color),
+      if (entry.entryKind == 'repayment') t.fromDebtsBook,
+    ].join(' · ');
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => context.push('/entries/${entry.id}'),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            child: Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12)),
+                  child: Icon(out ? Icons.arrow_upward : Icons.arrow_downward,
+                      color: color, size: 19),
+                ),
+                const SizedBox(width: 11),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontSize: 14.5, fontWeight: FontWeight.w600)),
+                      if (sub.isNotEmpty)
+                        Text(sub,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontSize: 12, color: AppColors.ink3)),
+                    ],
+                  ),
+                ),
+                Text(
+                  '${out ? '−' : '+'}${Money.format(entry.amount, exponent: entry.exponent)}',
+                  textDirection: TextDirection.ltr,
+                  style: TextStyle(
+                      color: color, fontSize: 15, fontWeight: FontWeight.w700),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
-      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(subtitle),
-      trailing: Text(
-        '${out ? '−' : '+'}${_amount(entry.amount, entry.exponent)} ${entry.currency}',
-        style: TextStyle(color: color, fontWeight: FontWeight.w700),
-      ),
-      onTap: () => context.push('/entries/${entry.id}'),
     );
   }
 }

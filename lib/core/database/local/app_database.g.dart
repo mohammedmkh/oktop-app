@@ -859,6 +859,13 @@ class $ContactsTable extends Contacts
   late final GeneratedColumn<String> notes = GeneratedColumn<String>(
       'notes', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+      'kind', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('customer'));
   @override
   late final GeneratedColumnWithTypeConverter<Map<String, int>, String>
       balances = GeneratedColumn<String>('balances', aliasedName, false,
@@ -882,7 +889,7 @@ class $ContactsTable extends Contacts
       defaultValue: const Constant(0));
   @override
   List<GeneratedColumn> get $columns =>
-      [id, name, phone, notes, balances, lastEntryAt, syncVersion];
+      [id, name, phone, notes, kind, balances, lastEntryAt, syncVersion];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -911,6 +918,10 @@ class $ContactsTable extends Contacts
     if (data.containsKey('notes')) {
       context.handle(
           _notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+          _kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
     }
     if (data.containsKey('last_entry_at')) {
       context.handle(
@@ -941,6 +952,8 @@ class $ContactsTable extends Contacts
           .read(DriftSqlType.string, data['${effectivePrefix}phone']),
       notes: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}notes']),
+      kind: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
       balances: $ContactsTable.$converterbalances.fromSql(attachedDatabase
           .typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}balances'])!),
@@ -965,6 +978,10 @@ class ContactRow extends DataClass implements Insertable<ContactRow> {
   final String name;
   final String? phone;
   final String? notes;
+
+  /// `customer` or `trader` (a supplier); set when the person is added, never changed. On a trader the balance is what
+  /// the vendor owes him, a `debt` entry is a purchase on credit and a `repayment` is a payment to him (cash out).
+  final String kind;
   final Map<String, int> balances;
   final String? lastEntryAt;
   final int syncVersion;
@@ -973,6 +990,7 @@ class ContactRow extends DataClass implements Insertable<ContactRow> {
       required this.name,
       this.phone,
       this.notes,
+      required this.kind,
       required this.balances,
       this.lastEntryAt,
       required this.syncVersion});
@@ -987,6 +1005,7 @@ class ContactRow extends DataClass implements Insertable<ContactRow> {
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
     }
+    map['kind'] = Variable<String>(kind);
     {
       map['balances'] =
           Variable<String>($ContactsTable.$converterbalances.toSql(balances));
@@ -1006,6 +1025,7 @@ class ContactRow extends DataClass implements Insertable<ContactRow> {
           phone == null && nullToAbsent ? const Value.absent() : Value(phone),
       notes:
           notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      kind: Value(kind),
       balances: Value(balances),
       lastEntryAt: lastEntryAt == null && nullToAbsent
           ? const Value.absent()
@@ -1022,6 +1042,7 @@ class ContactRow extends DataClass implements Insertable<ContactRow> {
       name: serializer.fromJson<String>(json['name']),
       phone: serializer.fromJson<String?>(json['phone']),
       notes: serializer.fromJson<String?>(json['notes']),
+      kind: serializer.fromJson<String>(json['kind']),
       balances: serializer.fromJson<Map<String, int>>(json['balances']),
       lastEntryAt: serializer.fromJson<String?>(json['lastEntryAt']),
       syncVersion: serializer.fromJson<int>(json['syncVersion']),
@@ -1035,6 +1056,7 @@ class ContactRow extends DataClass implements Insertable<ContactRow> {
       'name': serializer.toJson<String>(name),
       'phone': serializer.toJson<String?>(phone),
       'notes': serializer.toJson<String?>(notes),
+      'kind': serializer.toJson<String>(kind),
       'balances': serializer.toJson<Map<String, int>>(balances),
       'lastEntryAt': serializer.toJson<String?>(lastEntryAt),
       'syncVersion': serializer.toJson<int>(syncVersion),
@@ -1046,6 +1068,7 @@ class ContactRow extends DataClass implements Insertable<ContactRow> {
           String? name,
           Value<String?> phone = const Value.absent(),
           Value<String?> notes = const Value.absent(),
+          String? kind,
           Map<String, int>? balances,
           Value<String?> lastEntryAt = const Value.absent(),
           int? syncVersion}) =>
@@ -1054,6 +1077,7 @@ class ContactRow extends DataClass implements Insertable<ContactRow> {
         name: name ?? this.name,
         phone: phone.present ? phone.value : this.phone,
         notes: notes.present ? notes.value : this.notes,
+        kind: kind ?? this.kind,
         balances: balances ?? this.balances,
         lastEntryAt: lastEntryAt.present ? lastEntryAt.value : this.lastEntryAt,
         syncVersion: syncVersion ?? this.syncVersion,
@@ -1064,6 +1088,7 @@ class ContactRow extends DataClass implements Insertable<ContactRow> {
       name: data.name.present ? data.name.value : this.name,
       phone: data.phone.present ? data.phone.value : this.phone,
       notes: data.notes.present ? data.notes.value : this.notes,
+      kind: data.kind.present ? data.kind.value : this.kind,
       balances: data.balances.present ? data.balances.value : this.balances,
       lastEntryAt:
           data.lastEntryAt.present ? data.lastEntryAt.value : this.lastEntryAt,
@@ -1079,6 +1104,7 @@ class ContactRow extends DataClass implements Insertable<ContactRow> {
           ..write('name: $name, ')
           ..write('phone: $phone, ')
           ..write('notes: $notes, ')
+          ..write('kind: $kind, ')
           ..write('balances: $balances, ')
           ..write('lastEntryAt: $lastEntryAt, ')
           ..write('syncVersion: $syncVersion')
@@ -1087,8 +1113,8 @@ class ContactRow extends DataClass implements Insertable<ContactRow> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, phone, notes, balances, lastEntryAt, syncVersion);
+  int get hashCode => Object.hash(
+      id, name, phone, notes, kind, balances, lastEntryAt, syncVersion);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1097,6 +1123,7 @@ class ContactRow extends DataClass implements Insertable<ContactRow> {
           other.name == this.name &&
           other.phone == this.phone &&
           other.notes == this.notes &&
+          other.kind == this.kind &&
           other.balances == this.balances &&
           other.lastEntryAt == this.lastEntryAt &&
           other.syncVersion == this.syncVersion);
@@ -1107,6 +1134,7 @@ class ContactsCompanion extends UpdateCompanion<ContactRow> {
   final Value<String> name;
   final Value<String?> phone;
   final Value<String?> notes;
+  final Value<String> kind;
   final Value<Map<String, int>> balances;
   final Value<String?> lastEntryAt;
   final Value<int> syncVersion;
@@ -1116,6 +1144,7 @@ class ContactsCompanion extends UpdateCompanion<ContactRow> {
     this.name = const Value.absent(),
     this.phone = const Value.absent(),
     this.notes = const Value.absent(),
+    this.kind = const Value.absent(),
     this.balances = const Value.absent(),
     this.lastEntryAt = const Value.absent(),
     this.syncVersion = const Value.absent(),
@@ -1126,6 +1155,7 @@ class ContactsCompanion extends UpdateCompanion<ContactRow> {
     required String name,
     this.phone = const Value.absent(),
     this.notes = const Value.absent(),
+    this.kind = const Value.absent(),
     this.balances = const Value.absent(),
     this.lastEntryAt = const Value.absent(),
     this.syncVersion = const Value.absent(),
@@ -1137,6 +1167,7 @@ class ContactsCompanion extends UpdateCompanion<ContactRow> {
     Expression<String>? name,
     Expression<String>? phone,
     Expression<String>? notes,
+    Expression<String>? kind,
     Expression<String>? balances,
     Expression<String>? lastEntryAt,
     Expression<int>? syncVersion,
@@ -1147,6 +1178,7 @@ class ContactsCompanion extends UpdateCompanion<ContactRow> {
       if (name != null) 'name': name,
       if (phone != null) 'phone': phone,
       if (notes != null) 'notes': notes,
+      if (kind != null) 'kind': kind,
       if (balances != null) 'balances': balances,
       if (lastEntryAt != null) 'last_entry_at': lastEntryAt,
       if (syncVersion != null) 'sync_version': syncVersion,
@@ -1159,6 +1191,7 @@ class ContactsCompanion extends UpdateCompanion<ContactRow> {
       Value<String>? name,
       Value<String?>? phone,
       Value<String?>? notes,
+      Value<String>? kind,
       Value<Map<String, int>>? balances,
       Value<String?>? lastEntryAt,
       Value<int>? syncVersion,
@@ -1168,6 +1201,7 @@ class ContactsCompanion extends UpdateCompanion<ContactRow> {
       name: name ?? this.name,
       phone: phone ?? this.phone,
       notes: notes ?? this.notes,
+      kind: kind ?? this.kind,
       balances: balances ?? this.balances,
       lastEntryAt: lastEntryAt ?? this.lastEntryAt,
       syncVersion: syncVersion ?? this.syncVersion,
@@ -1189,6 +1223,9 @@ class ContactsCompanion extends UpdateCompanion<ContactRow> {
     }
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
     }
     if (balances.present) {
       map['balances'] = Variable<String>(
@@ -1213,6 +1250,7 @@ class ContactsCompanion extends UpdateCompanion<ContactRow> {
           ..write('name: $name, ')
           ..write('phone: $phone, ')
           ..write('notes: $notes, ')
+          ..write('kind: $kind, ')
           ..write('balances: $balances, ')
           ..write('lastEntryAt: $lastEntryAt, ')
           ..write('syncVersion: $syncVersion, ')
@@ -4613,6 +4651,7 @@ typedef $$ContactsTableCreateCompanionBuilder = ContactsCompanion Function({
   required String name,
   Value<String?> phone,
   Value<String?> notes,
+  Value<String> kind,
   Value<Map<String, int>> balances,
   Value<String?> lastEntryAt,
   Value<int> syncVersion,
@@ -4623,6 +4662,7 @@ typedef $$ContactsTableUpdateCompanionBuilder = ContactsCompanion Function({
   Value<String> name,
   Value<String?> phone,
   Value<String?> notes,
+  Value<String> kind,
   Value<Map<String, int>> balances,
   Value<String?> lastEntryAt,
   Value<int> syncVersion,
@@ -4649,6 +4689,9 @@ class $$ContactsTableFilterComposer
 
   ColumnFilters<String> get notes => $composableBuilder(
       column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get kind => $composableBuilder(
+      column: $table.kind, builder: (column) => ColumnFilters(column));
 
   ColumnWithTypeConverterFilters<Map<String, int>, Map<String, int>, String>
       get balances => $composableBuilder(
@@ -4683,6 +4726,9 @@ class $$ContactsTableOrderingComposer
   ColumnOrderings<String> get notes => $composableBuilder(
       column: $table.notes, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get kind => $composableBuilder(
+      column: $table.kind, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get balances => $composableBuilder(
       column: $table.balances, builder: (column) => ColumnOrderings(column));
 
@@ -4713,6 +4759,9 @@ class $$ContactsTableAnnotationComposer
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<Map<String, int>, String> get balances =>
       $composableBuilder(column: $table.balances, builder: (column) => column);
@@ -4751,6 +4800,7 @@ class $$ContactsTableTableManager extends RootTableManager<
             Value<String> name = const Value.absent(),
             Value<String?> phone = const Value.absent(),
             Value<String?> notes = const Value.absent(),
+            Value<String> kind = const Value.absent(),
             Value<Map<String, int>> balances = const Value.absent(),
             Value<String?> lastEntryAt = const Value.absent(),
             Value<int> syncVersion = const Value.absent(),
@@ -4761,6 +4811,7 @@ class $$ContactsTableTableManager extends RootTableManager<
             name: name,
             phone: phone,
             notes: notes,
+            kind: kind,
             balances: balances,
             lastEntryAt: lastEntryAt,
             syncVersion: syncVersion,
@@ -4771,6 +4822,7 @@ class $$ContactsTableTableManager extends RootTableManager<
             required String name,
             Value<String?> phone = const Value.absent(),
             Value<String?> notes = const Value.absent(),
+            Value<String> kind = const Value.absent(),
             Value<Map<String, int>> balances = const Value.absent(),
             Value<String?> lastEntryAt = const Value.absent(),
             Value<int> syncVersion = const Value.absent(),
@@ -4781,6 +4833,7 @@ class $$ContactsTableTableManager extends RootTableManager<
             name: name,
             phone: phone,
             notes: notes,
+            kind: kind,
             balances: balances,
             lastEntryAt: lastEntryAt,
             syncVersion: syncVersion,

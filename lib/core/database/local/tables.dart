@@ -47,6 +47,10 @@ class Contacts extends Table {
   TextColumn get name => text()();
   TextColumn get phone => text().nullable()();
   TextColumn get notes => text().nullable()();
+
+  /// `customer` or `trader` (a supplier); set when the person is added, never changed. On a trader the balance is what
+  /// the vendor owes him, a `debt` entry is a purchase on credit and a `repayment` is a payment to him (cash out).
+  TextColumn get kind => text().withDefault(const Constant('customer'))();
   TextColumn get balances =>
       text().map(const BalancesConverter()).withDefault(const Constant('{}'))();
   TextColumn get lastEntryAt => text().nullable()();

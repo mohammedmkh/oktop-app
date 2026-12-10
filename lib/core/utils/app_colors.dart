@@ -1,22 +1,49 @@
 import 'package:flutter/material.dart';
 
-/// The colors of the app, in one place (the brand's palette). Green and red are used only for money: an amount that came in
-/// or went out. Everything else is the brand purple, the soft background and a warm accent, so the screens stay calm.
+/// The colors of the app, in one place (Zadah's notebook palette, the green of the icon). Green and red carry money:
+/// red is a debt outside (owed to the vendor, or money that went out), green is money that came in. Amber is what the
+/// vendor owes his traders. Everything else is the brand green and calm greys.
 abstract class AppColors {
-  /// The brand: headers, the main buttons and the active tab (deep royal purple).
-  static const Color brand = Color(0xFF581C87);
+  /// The brand: headers, the main buttons and the active tab (the icon's deep green).
+  static const Color brand = Color(0xFF0B6B4E);
+  static const Color brandDark = Color(0xFF07523B);
 
-  /// Behind every screen (a clean off-white).
-  static const Color background = Color(0xFFF8FAFC);
+  /// A light wash of the brand, behind icons and the active tab.
+  static const Color brandSoft = Color(0xFFE6F2EE);
 
-  /// Money that came in or a positive figure (emerald).
-  static const Color income = Color(0xFF10B981);
+  /// Behind every screen.
+  static const Color background = Color(0xFFF4F7F6);
 
-  /// Money that went out or a negative figure (warm red).
-  static const Color expense = Color(0xFFEF4444);
+  /// Cards and sheets.
+  static const Color card = Colors.white;
 
-  /// Highlights and things that need a look (warm bronze).
-  static const Color accent = Color(0xFFD97706);
+  /// Lines between rows and around fields.
+  static const Color line = Color(0xFFE7ECEA);
+
+  /// Text: main, secondary, faint.
+  static const Color ink = Color(0xFF14211C);
+  static const Color ink2 = Color(0xFF5B6B65);
+  static const Color ink3 = Color(0xFF93A29C);
+
+  /// Money that came in (a repayment, cash income).
+  static const Color income = Color(0xFF13915F);
+  static const Color incomeSoft = Color(0xFFE4F5EC);
+
+  /// A debt outside, or money that went out.
+  static const Color expense = Color(0xFFD9483B);
+  static const Color expenseSoft = Color(0xFFFCECEA);
+
+  /// What the vendor owes his traders.
+  static const Color payable = Color(0xFFB86E00);
+  static const Color payableSoft = Color(0xFFFFF4E0);
+
+  /// Highlights and things that need a look (late payers).
+  static const Color accent = Color(0xFFE8A317);
+  static const Color accentSoft = Color(0xFFFFF3D6);
+
+  /// WhatsApp's own green, on its buttons only.
+  static const Color whatsapp = Color(0xFF128C4B);
+  static const Color whatsappSoft = Color(0xFFE7F8EE);
 
   /// The seed of the Material color scheme (the brand).
   static const Color seed = brand;
@@ -26,4 +53,13 @@ abstract class AppColors {
   static const Color unconfirmed = accent;
   static const Color debt = expense;
   static const Color voided = Color(0xFF6B7280);
+
+  /// Soft backgrounds of the initials circles, picked by the name so a person keeps his color.
+  static const List<(Color, Color)> avatars = [
+    (Color(0xFFE3F0FF), Color(0xFF2563B8)),
+    (Color(0xFFFFF1DC), Color(0xFFB4690E)),
+    (Color(0xFFEDE7FF), Color(0xFF6A48C8)),
+    (Color(0xFFE4F5EC), Color(0xFF13804F)),
+    (Color(0xFFFDE8EF), Color(0xFFB83265)),
+  ];
 }

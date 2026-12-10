@@ -29,13 +29,15 @@ class CustomersRepositoryImpl extends CustomersRepository {
 
   @override
   Stream<List<CustomerItem>> watchCustomers(
-      {String search = '', bool onlyOwing = false}) {
+      {String search = '', bool onlyOwing = false, String? kind}) {
     final q = search.trim();
     return _changes.asyncMap((_) async {
       final rows = await (db.select(db.contacts)
-            ..where((t) => q.isEmpty
-                ? const Constant(true)
-                : (t.name.like('%$q%') | t.phone.like('%$q%')))
+            ..where((t) =>
+                (q.isEmpty
+                    ? const Constant(true)
+                    : (t.name.like('%$q%') | t.phone.like('%$q%'))) &
+                (kind == null ? const Constant(true) : t.kind.equals(kind)))
             // the last entry first; customers with none come last
             ..orderBy([
               (t) => OrderingTerm(
@@ -66,7 +68,9 @@ class CustomersRepositoryImpl extends CustomersRepository {
 
   @override
   Future<Either<Failure, String>> addCustomer(
-      {required String name, String phone = ''}) async {
+      {required String name,
+      String phone = '',
+      String kind = 'customer'}) async {
     final cleanName = name.trim();
     if (cleanName.isEmpty) return Left(Failure(code: 'NAME_REQUIRED'));
     final number = cleanPhone(phone);
@@ -85,6 +89,7 @@ class CustomersRepositoryImpl extends CustomersRepository {
         kind: 'contact',
         payload: {
           'id': id,
+          'kind': kind,
           'name': cleanName,
           'phone': number.isEmpty ? null : number,
           'notes': null,
@@ -93,6 +98,7 @@ class CustomersRepositoryImpl extends CustomersRepository {
               ContactsCompanion.insert(
                 id: id,
                 name: cleanName,
+                kind: Value(kind),
                 phone: Value(number.isEmpty ? null : number),
               ),
             ),
@@ -156,6 +162,7 @@ class CustomersRepositoryImpl extends CustomersRepository {
       id: r.id,
       name: r.name,
       phone: r.phone ?? '',
+      kind: r.kind,
       balances: [
         for (final c in codes)
           CurrencyAmount(

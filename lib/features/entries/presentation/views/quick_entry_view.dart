@@ -1,0 +1,394 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:oktop_app/core/errors/failure.dart';
+import 'package:oktop_app/core/utils/app_colors.dart';
+import 'package:oktop_app/core/utils/calculator.dart';
+import 'package:oktop_app/core/utils/money.dart';
+import 'package:oktop_app/core/widgets/calculator_pad.dart';
+import 'package:oktop_app/core/widgets/limit_reached_card.dart';
+import 'package:oktop_app/features/entries/presentation/cubit/entry_form_cubit.dart';
+import 'package:oktop_app/core/errors/failure_texts.dart';
+import 'package:oktop_app/features/sync/presentation/cubit/sync_cubit.dart';
+import 'package:oktop_app/l10n/app_localizations.dart';
+
+/// Recording an amount the quick way: a big figure typed on a keypad with a calculator (`12 + 8.5 + 25`), the kind as two
+/// tabs, and the date, currency and note one tap away. For a person (a customer or a trader) or for the cash book.
+class QuickEntryView extends StatefulWidget {
+  const QuickEntryView({super.key, this.trader = false, this.balance});
+
+  /// The person is a trader: «اشتريت منه» / «دفعت له» in place of «أخذ بالدين» / «سدّد».
+  final bool trader;
+
+  /// What the person owes now (minor units of the form's currency), to show what it will become.
+  final int? balance;
+
+  @override
+  State<QuickEntryView> createState() => _QuickEntryViewState();
+}
+
+class _QuickEntryViewState extends State<QuickEntryView> {
+  var _expression = '';
+  var _seeded = false;
+
+  void _key(String k, EntryFormState s) {
+    final exponent = s.context?.exponentOf(s.currency) ?? 2;
+    var e = _expression;
+    if (k == '⌫') {
+      e = e.isEmpty ? e : e.substring(0, e.length - 1);
+    } else if (Calculator.ops.contains(k)) {
+      if (e.isEmpty) return;
+      // a second operator in a row replaces the first
+      e = Calculator.ops.contains(e[e.length - 1])
+          ? '${e.substring(0, e.length - 1)}$k'
+          : '$e$k';
+    } else if (k == '.') {
+      final last = Calculator.tokenize(e).lastOrNull ?? '';
+      if (exponent == 0 || last.contains('.')) return;
+      e = (last.isEmpty || Calculator.ops.contains(last)) ? '${e}0.' : '$e.';
+    } else {
+      final last = Calculator.tokenize(e).lastOrNull ?? '';
+      final dot = last.indexOf('.');
+      if (dot >= 0 && last.length - dot - 1 >= exponent) return;
+      if (last.replaceAll('.', '').length >= 9) return;
+      e = '$e$k';
+    }
+    setState(() => _expression = e);
+    final total = Calculator.evaluate(e, exponent: exponent);
+    context.read<EntryFormCubit>().setAmountText(total == null
+        ? ''
+        : Money.format(total, exponent: exponent).replaceAll(',', ''));
+  }
+
+  /// A full repayment opens with its amount.
+  void _seed(EntryFormState s) {
+    if (_seeded || s.context == null) return;
+    _seeded = true;
+    if (s.amount != null) {
+      _expression =
+          Money.format(s.amount!, exponent: s.context!.exponentOf(s.currency))
+              .replaceAll(',', '');
+    }
+  }
+
+  Future<void> _pickDate(EntryFormState s) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime.tryParse(s.date) ?? today,
+      firstDate: today.subtract(const Duration(days: 30)),
+      lastDate: today,
+    );
+    if (picked != null && mounted) {
+      context.read<EntryFormCubit>().setDate(EntryFormCubit.iso(picked));
+    }
+  }
+
+  Future<void> _editNote(EntryFormState s) async {
+    final t = AppLocalizations.of(context)!;
+    final controller = TextEditingController(text: s.note);
+    final note = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(t.quickNote),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLength: 200,
+          decoration: InputDecoration(hintText: t.entryNoteHint),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(t.quickCancel)),
+          FilledButton(
+              onPressed: () => Navigator.pop(context, controller.text),
+              child: Text(t.quickDone)),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (note != null && mounted) context.read<EntryFormCubit>().setNote(note);
+  }
+
+  /// The two kinds this screen switches between, and the words of each.
+  List<(String, String)> _kinds(AppLocalizations t, EntryFormState s) {
+    if (s.needsCustomer) {
+      return widget.trader
+          ? [('debt', t.traderBought), ('repayment', t.traderPaid)]
+          : [('debt', t.customerTook), ('repayment', t.customerPaid)];
+    }
+    return [('payment', t.cashAddIncome), ('expense', t.cashAddExpense)];
+  }
+
+  /// Red for money that leaves or a debt outside, green for money in, amber for a purchase on credit.
+  Color _color(EntryFormState s) => switch (s.entryKind) {
+        'debt' => widget.trader ? AppColors.payable : AppColors.expense,
+        'repayment' => widget.trader ? AppColors.expense : AppColors.income,
+        'expense' => AppColors.expense,
+        _ => AppColors.income,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    return BlocConsumer<EntryFormCubit, EntryFormState>(
+      listenWhen: (a, b) => a.phase != b.phase,
+      listener: (context, s) {
+        if (s.phase == EntryFormPhase.saved) {
+          context.read<SyncCubit>().syncSoon();
+          context.pop();
+        }
+      },
+      builder: (context, s) {
+        final ctx = s.context;
+        if (ctx == null) {
+          return const Scaffold(
+              body: Center(child: CircularProgressIndicator()));
+        }
+        _seed(s);
+        final cubit = context.read<EntryFormCubit>();
+        final busy = s.phase == EntryFormPhase.saving;
+        final exponent = ctx.exponentOf(s.currency);
+        final color = _color(s);
+        final kinds = _kinds(t, s);
+        final label = kinds
+            .firstWhere((k) => k.$1 == s.entryKind, orElse: () => kinds.first)
+            .$2;
+        final total = s.amount;
+        final balance = widget.balance;
+        int? after;
+        if (balance != null && total != null && s.needsCustomer) {
+          after = s.entryKind == 'debt' ? balance + total : balance - total;
+        }
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          appBar: AppBar(
+            backgroundColor: Colors.white,
+            foregroundColor: AppColors.ink,
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(s.needsCustomer && s.name.isNotEmpty ? s.name : label,
+                    style: const TextStyle(
+                        fontSize: 17, fontWeight: FontWeight.w700)),
+                if (balance != null && s.needsCustomer)
+                  Text(
+                      '${widget.trader ? t.traderOwedNow : t.customerOwesNow} ${Money.show(balance, exponent: exponent, currency: s.currency)}',
+                      style: const TextStyle(
+                          fontSize: 12.5, color: AppColors.ink2)),
+              ],
+            ),
+          ),
+          body: SafeArea(
+            child: Column(
+              children: [
+                // the kind, as two tabs
+                Container(
+                  margin: const EdgeInsets.fromLTRB(14, 12, 14, 0),
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14)),
+                  child: Row(
+                    children: [
+                      for (final k in kinds)
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: busy ? null : () => cubit.setEntryKind(k.$1),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 150),
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              decoration: BoxDecoration(
+                                color: s.entryKind == k.$1
+                                    ? color
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(11),
+                              ),
+                              child: Text(k.$2,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      color: s.entryKind == k.$1
+                                          ? Colors.white
+                                          : AppColors.ink2)),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              _expression.isEmpty ? '0' : _expression,
+                              style: TextStyle(
+                                  fontSize: 44,
+                                  fontWeight: FontWeight.w700,
+                                  color: _expression.isEmpty
+                                      ? AppColors.ink3
+                                      : color),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Text(
+                        [
+                          if (Calculator.hasOperator(_expression) &&
+                              total != null)
+                            '= ${Money.show(total, exponent: exponent, currency: s.currency)}'
+                          else
+                            Money.symbol(s.currency),
+                          if (after != null)
+                            '${widget.trader ? t.traderWillOwe : t.customerWillOwe} ${Money.show(after, exponent: exponent, currency: s.currency)}',
+                        ].join('  ·  '),
+                        style: const TextStyle(
+                            color: AppColors.ink2, fontSize: 13.5),
+                      ),
+                      if (s.limitInfo != null)
+                        Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: LimitReachedCard(info: s.limitInfo!),
+                        )
+                      else if (s.failureCode != null)
+                        Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Text(
+                              t.failureText(Failure(code: s.failureCode!)),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: AppColors.expense)),
+                        ),
+                    ],
+                  ),
+                ),
+                // date, currency, note
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Row(
+                    children: [
+                      _Chip(
+                          icon: Icons.event_outlined,
+                          text: s.date == EntryFormCubit.iso(DateTime.now())
+                              ? t.quickToday
+                              : s.date,
+                          onTap: busy ? null : () => _pickDate(s)),
+                      for (final c in {
+                        ...ctx.currencies.map((c) => c.code),
+                        s.currency
+                      })
+                        if (ctx.currencies.length > 1 || c != s.currency)
+                          _Chip(
+                              icon: Icons.payments_outlined,
+                              text: '${Money.symbol(c)} $c',
+                              selected: c == s.currency,
+                              onTap: busy
+                                  ? null
+                                  : () {
+                                      cubit.setCurrency(c);
+                                      setState(() => _expression = '');
+                                      cubit.setAmountText('');
+                                    }),
+                      _Chip(
+                          icon: Icons.notes,
+                          text: s.note.isEmpty ? t.quickNote : s.note,
+                          onTap: busy ? null : () => _editNote(s)),
+                    ],
+                  ),
+                ),
+                Container(
+                  color: const Color(0xFFEAF0EE),
+                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+                  margin: const EdgeInsets.only(top: 10),
+                  child: Column(
+                    children: [
+                      SizedBox(
+                        width: double.infinity,
+                        height: 52,
+                        child: FilledButton(
+                          style: FilledButton.styleFrom(
+                              backgroundColor: color,
+                              minimumSize: const Size.fromHeight(52)),
+                          onPressed: s.canSubmit ? cubit.submit : null,
+                          child: busy
+                              ? const SizedBox(
+                                  width: 24,
+                                  height: 24,
+                                  child: CircularProgressIndicator(
+                                      strokeWidth: 2.5, color: Colors.white))
+                              : Text(total == null
+                                  ? t.entrySave
+                                  : '${t.entrySave} · $label ${Money.show(total, exponent: exponent, currency: s.currency)}'),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      CalculatorPad(enabled: !busy, onKey: (k) => _key(k, s)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _Chip extends StatelessWidget {
+  const _Chip(
+      {required this.icon,
+      required this.text,
+      this.onTap,
+      this.selected = false});
+
+  final IconData icon;
+  final String text;
+  final VoidCallback? onTap;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 8),
+      child: Material(
+        color: selected ? AppColors.brandSoft : Colors.white,
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side:
+                BorderSide(color: selected ? AppColors.brand : AppColors.line)),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 17, color: AppColors.brand),
+                const SizedBox(width: 6),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 160),
+                  child: Text(text,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style:
+                          const TextStyle(fontSize: 13, color: AppColors.ink2)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

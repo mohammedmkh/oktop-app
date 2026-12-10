@@ -20,11 +20,17 @@ class CustomerItem {
     required this.phone,
     required this.balances,
     required this.lastEntryAt,
+    this.kind = 'customer',
   });
 
   final String id;
   final String name;
   final String phone;
+
+  /// `customer` or `trader` (a supplier). On a trader the balance is what the vendor owes him.
+  final String kind;
+
+  bool get isTrader => kind == 'trader';
 
   /// Debts minus repayments per currency, only the ones that are not zero, the business's default currency first.
   /// Positive: the customer owes. Negative: a credit.

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oktop_app/core/utils/calculator.dart';
 import 'package:oktop_app/core/utils/money.dart';
 
 void main() {
@@ -113,5 +114,17 @@ void main() {
             reason: '$minor as "$arabic" ($exponent)');
       }
     }
+  });
+
+  test(
+      'the keypad calculator adds money in minor units and refuses what is not a total',
+      () {
+    expect(Calculator.evaluate('12+8.5+25', exponent: 2), 4550);
+    expect(Calculator.evaluate('3×4.5', exponent: 2), 1350);
+    expect(Calculator.evaluate('100÷3', exponent: 2), 3333);
+    expect(Calculator.evaluate('0.1+0.2', exponent: 2), 30);
+    expect(Calculator.evaluate('12+', exponent: 2), isNull);
+    expect(Calculator.evaluate('5÷0', exponent: 2), isNull);
+    expect(Calculator.evaluate('5−9', exponent: 2), isNull);
   });
 }

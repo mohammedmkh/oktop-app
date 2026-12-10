@@ -9,6 +9,8 @@ import 'package:oktop_app/features/home/presentation/cubit/cash_book_cubit.dart'
 import 'package:oktop_app/features/home/presentation/views/home_view.dart';
 import 'package:oktop_app/features/ledger_setup/domain/entities/ledger_setup_entities.dart';
 import 'package:oktop_app/features/ledger_setup/presentation/cubit/ledger_gate_cubit.dart';
+import 'package:oktop_app/features/reports/presentation/cubit/reports_cubit.dart';
+import 'package:oktop_app/features/reports/presentation/views/reports_view.dart';
 import 'package:oktop_app/features/settings/presentation/cubit/business_info_cubit.dart';
 import 'package:oktop_app/features/settings/presentation/views/settings_view.dart';
 import 'package:oktop_app/features/sync/presentation/cubit/sync_cubit.dart';
@@ -69,10 +71,15 @@ class _HomeShellState extends State<HomeShell> {
           body: IndexedStack(
             index: _index,
             children: [
-              const HomeView(),
               BlocProvider(
                 create: (_) => getIt<CustomersListCubit>(),
-                child: const CustomersView(),
+                child:
+                    CustomersView(onReports: () => setState(() => _index = 2)),
+              ),
+              const HomeView(),
+              BlocProvider(
+                create: (_) => getIt<ReportsCubit>(),
+                child: const ReportsView(),
               ),
               const SettingsView(),
             ],
@@ -82,13 +89,17 @@ class _HomeShellState extends State<HomeShell> {
             onDestinationSelected: (i) => setState(() => _index = i),
             destinations: [
               NavigationDestination(
+                  icon: const Icon(Icons.menu_book_outlined),
+                  selectedIcon: const Icon(Icons.menu_book),
+                  label: t.navDebts),
+              NavigationDestination(
                   icon: const Icon(Icons.account_balance_wallet_outlined),
                   selectedIcon: const Icon(Icons.account_balance_wallet),
                   label: t.navCash),
               NavigationDestination(
-                  icon: const Icon(Icons.menu_book_outlined),
-                  selectedIcon: const Icon(Icons.menu_book),
-                  label: t.navDebts),
+                  icon: const Icon(Icons.bar_chart_outlined),
+                  selectedIcon: const Icon(Icons.bar_chart_rounded),
+                  label: t.navReports),
               NavigationDestination(
                   icon: const Icon(Icons.grid_view_outlined),
                   selectedIcon: const Icon(Icons.grid_view_rounded),

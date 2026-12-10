@@ -3,21 +3,29 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/core/errors/failure_texts.dart';
+import 'package:oktop_app/core/functions/open_link.dart';
+import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/core/utils/money.dart';
+import 'package:oktop_app/core/widgets/person_avatar.dart';
+import 'package:oktop_app/core/widgets/round_action.dart';
+import 'package:oktop_app/core/widgets/soft_card.dart';
 import 'package:oktop_app/features/customers/domain/entities/customer_item.dart';
 import 'package:oktop_app/features/customers/presentation/cubit/customers_cubits.dart';
 import 'package:oktop_app/features/customers/presentation/views/customers_view.dart';
-import 'package:oktop_app/features/entries/presentation/entries_texts.dart';
+import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
 import 'package:oktop_app/features/reminders/presentation/views/reminder_section.dart';
+import 'package:oktop_app/features/settings/presentation/cubit/business_info_cubit.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
 
-/// One customer: the balance, the buttons to add a debt or record a repayment (all or part), and their entries.
+/// One customer or trader: the balance big on top, call / WhatsApp reminder / statement, the entries with the balance
+/// after each one, and two buttons that stay at the bottom: «أخذ بالدين» and «سدّد» (a trader: «اشتريت منه», «دفعت له»).
 class CustomerView extends StatelessWidget {
   const CustomerView({super.key});
 
-  /// The entry form for this customer; [amount] (minor units) pre-fills a full repayment.
+  /// The amount screen for this person; [amount] (minor units) fills a full repayment.
   static String _newEntry(CustomerItem c, String kind,
       {int? amount, String? currency}) {
+    final owed = c.balances.isEmpty ? null : c.balances.first;
     final q = Uri(queryParameters: {
       'kind': kind,
       'contact': c.id,
@@ -25,9 +33,45 @@ class CustomerView extends StatelessWidget {
       if (c.phone.isNotEmpty) 'phone': c.phone,
       if (amount != null) 'amount': '$amount',
       if (currency != null) 'currency': currency,
+      if (c.isTrader) 'trader': '1',
+      if (owed != null && (currency == null || currency == owed.currency))
+        'balance': '${owed.amount}',
     }).query;
     return '/entries/new?$q';
   }
+
+  /// The WhatsApp text: what the customer owes, per currency, from this business.
+  static String _reminder(AppLocalizations t, CustomerItem c, String business) {
+    final amounts = [
+      for (final b in c.owed)
+        Money.show(b.amount, exponent: b.exponent, currency: b.currency)
+    ].join(' + ');
+    return t.reminderMessage(c.name, business, amounts);
+  }
+
+  /// A plain-text statement of the entries on the phone, to send on WhatsApp.
+  static String _statement(AppLocalizations t, CustomerItem c,
+      List<EntryItem> entries, String business) {
+    final lines = <String>[
+      '${t.statementTitle} · ${c.name}',
+      if (business.isNotEmpty) business,
+      '',
+      for (final e in entries.take(40))
+        '${e.businessDate}  ${_kindWord(t, e.entryKind, c.isTrader)}  ${Money.show(e.amount, exponent: e.exponent, currency: e.currency)}${e.note.isEmpty ? '' : '  (${e.note})'}',
+      '',
+      for (final b in c.balances)
+        '${c.isTrader ? t.traderOwedLabel : t.customerBalance}: ${Money.show(b.amount, exponent: b.exponent, currency: b.currency)}',
+    ];
+    return lines.join('\n');
+  }
+
+  static String _kindWord(AppLocalizations t, String kind, bool trader) =>
+      switch (kind) {
+        'debt' => trader ? t.traderBought : t.customerTook,
+        'repayment' => trader ? t.traderPaid : t.customerPaid,
+        'expense' => t.entryKindExpense,
+        _ => t.entryKindIncome,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -36,122 +80,451 @@ class CustomerView extends StatelessWidget {
       builder: (context, state) {
         final c = state.customer;
         if (!state.loaded) {
-          return Scaffold(
-              appBar: AppBar(),
-              body: const Center(child: CircularProgressIndicator()));
+          return const Scaffold(
+              body: Center(child: CircularProgressIndicator()));
         }
         if (c == null) {
           return Scaffold(
               appBar: AppBar(), body: Center(child: Text(t.customersEmpty)));
         }
-        final entries = state.entries ?? const [];
+        final business = context.watch<BusinessInfoCubit>().state?.name ?? '';
+        final entries = state.entries ?? const <EntryItem>[];
+        final debtColor = c.isTrader ? AppColors.payable : AppColors.expense;
+        final payColor = c.isTrader ? AppColors.expense : AppColors.income;
         return Scaffold(
-          appBar: AppBar(title: Text(c.name)),
-          body: ListView(
-            padding: const EdgeInsets.all(16),
+          backgroundColor: AppColors.background,
+          body: Column(
             children: [
-              if (c.phone.isNotEmpty)
-                Text(c.phone, textDirection: TextDirection.ltr),
-              const SizedBox(height: 12),
-              Card(
-                elevation: 0,
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(t.customerBalance,
-                          style: Theme.of(context).textTheme.titleMedium),
-                      const SizedBox(height: 8),
-                      StandingText(customer: c, large: true),
-                    ],
-                  ),
+              Expanded(
+                child: CustomScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: Stack(
+                        children: [
+                          _Header(person: c),
+                          Padding(
+                            padding: EdgeInsets.only(
+                                top: MediaQuery.paddingOf(context).top + 72),
+                            child: _BalanceCard(
+                              person: c,
+                              entriesCount: entries.length,
+                              onRemind: c.owed.isEmpty
+                                  ? null
+                                  : () => OpenLink.whatsapp(
+                                      _reminder(t, c, business),
+                                      phone: c.phone),
+                              onStatement: () => OpenLink.whatsapp(
+                                  _statement(t, c, entries, business),
+                                  phone: c.phone),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (!c.isTrader && c.standing == CustomerStanding.owes)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
+                          child: ReminderSection(contactId: c.id),
+                        ),
+                      ),
+                    // a full repayment per currency
+                    if (c.owed.isNotEmpty)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 6,
+                            children: [
+                              for (final b in c.owed)
+                                ActionChip(
+                                  avatar: const Icon(Icons.done_all,
+                                      size: 18, color: AppColors.income),
+                                  label: Text(
+                                      '${c.isTrader ? t.traderPayAll : t.customerPayAll} ${Money.show(b.amount, exponent: b.exponent, currency: b.currency)}'),
+                                  onPressed: () => context.push(_newEntry(
+                                      c, 'repayment',
+                                      amount: b.amount, currency: b.currency)),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    SliverToBoxAdapter(
+                      child: _Timeline(person: c, entries: entries),
+                    ),
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 4, 14, 20),
+                        child: _Older(state: state, person: c),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 12),
-              if (c.standing == CustomerStanding.owes) ...[
-                ReminderSection(contactId: c.id),
-                const SizedBox(height: 12),
-              ],
-              FilledButton.icon(
-                onPressed: () => context.push(_newEntry(c, 'debt')),
-                icon: const Icon(Icons.add),
-                label: Text(t.entryNewDebt),
+              Container(
+                color: Colors.white,
+                padding: EdgeInsets.fromLTRB(
+                    14, 10, 14, 10 + MediaQuery.paddingOf(context).bottom),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton(
+                        style:
+                            FilledButton.styleFrom(backgroundColor: debtColor),
+                        onPressed: () => context.push(_newEntry(c, 'debt')),
+                        child:
+                            Text(c.isTrader ? t.traderBought : t.customerTook),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: FilledButton(
+                        style:
+                            FilledButton.styleFrom(backgroundColor: payColor),
+                        onPressed: () =>
+                            context.push(_newEntry(c, 'repayment')),
+                        child: Text(c.isTrader ? t.traderPaid : t.customerPaid),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 8),
-              FilledButton.tonalIcon(
-                onPressed: () => context.push(_newEntry(c, 'repayment')),
-                icon: const Icon(Icons.payments_outlined),
-                label: Text(t.entryNewRepayment),
-              ),
-              // a full repayment per currency the customer owes in
-              for (final b in c.owed) ...[
-                const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  onPressed: () => context.push(_newEntry(c, 'repayment',
-                      amount: b.amount, currency: b.currency)),
-                  icon: const Icon(Icons.done_all),
-                  label: Text(
-                      '${t.customerPayAll}  ${Money.format(b.amount, exponent: b.exponent)} ${b.currency}'),
-                ),
-              ],
-              const SizedBox(height: 20),
-              Text(t.customerEntries,
-                  style: Theme.of(context).textTheme.titleMedium),
-              for (final e in entries)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                      '${e.entryKind == 'repayment' ? '-' : ''}${Money.format(e.amount, exponent: e.exponent)} ${e.currency}'),
-                  subtitle:
-                      Text('${e.businessDate}  •  ${t.entryKind(e.entryKind)}'),
-                  onTap: () => context.push('/entries/${e.id}'),
-                ),
-              const SizedBox(height: 12),
-              if (state.older == null)
-                OutlinedButton.icon(
-                  onPressed: state.olderLoading
-                      ? null
-                      : context.read<CustomerCubit>().loadOlder,
-                  icon: state.olderLoading
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.history),
-                  label: Text(t.customerOlder),
-                )
-              else ...[
-                Text(t.customerOlderTitle,
-                    style: Theme.of(context).textTheme.titleSmall),
-                for (final e in state.older!)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                        '${e.entryKind == 'repayment' ? '-' : ''}${Money.format(e.amount, exponent: e.exponent)} ${e.currency}'),
-                    subtitle: Text(
-                        '${e.businessDate}  •  ${t.entryKind(e.entryKind)}'),
-                  ),
-                if (state.olderHasMore)
-                  TextButton(
-                    onPressed: state.olderLoading
-                        ? null
-                        : context.read<CustomerCubit>().loadOlder,
-                    child: Text(t.customerOlder),
-                  ),
-              ],
-              if (state.olderFailureCode != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                      t.failureText(Failure(code: state.olderFailureCode!)),
-                      style: TextStyle(
-                          color: Theme.of(context).colorScheme.error)),
-                ),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.person});
+
+  final CustomerItem person;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    return Container(
+      color: AppColors.brand,
+      padding:
+          EdgeInsets.fromLTRB(8, MediaQuery.paddingOf(context).top + 6, 14, 84),
+      child: Row(
+        children: [
+          IconButton(
+            icon: const BackButtonIcon(),
+            color: Colors.white,
+            onPressed: () => context.pop(),
+          ),
+          PersonAvatar(name: person.name, size: 38),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(person.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700)),
+                Text(
+                    person.phone.isNotEmpty
+                        ? person.phone
+                        : (person.isTrader ? t.kindTrader : t.kindCustomer),
+                    textDirection:
+                        person.phone.isNotEmpty ? TextDirection.ltr : null,
+                    style: const TextStyle(
+                        color: Color(0xCCFFFFFF), fontSize: 12.5)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BalanceCard extends StatelessWidget {
+  const _BalanceCard({
+    required this.person,
+    required this.entriesCount,
+    required this.onRemind,
+    required this.onStatement,
+  });
+
+  final CustomerItem person;
+  final int entriesCount;
+  final VoidCallback? onRemind;
+  final VoidCallback onStatement;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    return SoftCard(
+      raised: true,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(person.isTrader ? t.traderBalanceTitle : t.customerBalanceTitle,
+              style: const TextStyle(fontSize: 13, color: AppColors.ink2)),
+          const SizedBox(height: 4),
+          StandingText(customer: person, large: true),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            children: [
+              _Tag(person.isTrader ? t.kindTrader : t.kindCustomer),
+              _Tag(t.movesCount(entriesCount)),
+            ],
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: Divider(height: 1, color: AppColors.line),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              RoundAction(
+                icon: Icons.call_outlined,
+                label: t.actionCall,
+                onTap: person.phone.isEmpty
+                    ? null
+                    : () => OpenLink.call(person.phone),
+              ),
+              RoundAction(
+                icon: Icons.chat_outlined,
+                label: t.actionRemind,
+                color: AppColors.whatsapp,
+                background: AppColors.whatsappSoft,
+                onTap: onRemind,
+              ),
+              RoundAction(
+                icon: Icons.description_outlined,
+                label: t.actionStatement,
+                onTap: onStatement,
+              ),
+              RoundAction(
+                icon: Icons.history_rounded,
+                label: t.settingsRecords,
+                onTap: () => context.push('/records'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Tag extends StatelessWidget {
+  const _Tag(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+            color: AppColors.background,
+            borderRadius: BorderRadius.circular(8)),
+        child: Text(text,
+            style: const TextStyle(fontSize: 11.5, color: AppColors.ink2)),
+      );
+}
+
+/// The entries grouped by day, newest first, each with the balance right after it (worked back from today's balance).
+class _Timeline extends StatelessWidget {
+  const _Timeline({required this.person, required this.entries});
+
+  final CustomerItem person;
+  final List<EntryItem> entries;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    if (entries.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(32),
+        child: Text(t.personNoEntries,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.ink2)),
+      );
+    }
+    final running = <String, int>{
+      for (final b in person.balances) b.currency: b.amount
+    };
+    final children = <Widget>[];
+    String? day;
+    for (final e in entries) {
+      final after = running[e.currency] ?? 0;
+      final delta = e.entryKind == 'debt'
+          ? e.amount
+          : e.entryKind == 'repayment'
+              ? -e.amount
+              : 0;
+      running[e.currency] = after - delta;
+      if (e.businessDate != day) {
+        day = e.businessDate;
+        children.add(Padding(
+          padding: const EdgeInsets.fromLTRB(4, 14, 4, 6),
+          child: Text(_dayTitle(t, e.businessDate),
+              style: const TextStyle(fontSize: 12.5, color: AppColors.ink3)),
+        ));
+      }
+      children.add(_MoveTile(entry: e, trader: person.isTrader, after: after));
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start, children: children),
+    );
+  }
+
+  static String _dayTitle(AppLocalizations t, String date) {
+    final now = DateTime.now();
+    String iso(DateTime d) =>
+        '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    if (date == iso(now)) return t.quickToday;
+    if (date == iso(now.subtract(const Duration(days: 1)))) return t.yesterday;
+    return date;
+  }
+}
+
+class _MoveTile extends StatelessWidget {
+  const _MoveTile(
+      {required this.entry, required this.trader, required this.after});
+
+  final EntryItem entry;
+  final bool trader;
+  final int after;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final debt = entry.entryKind == 'debt';
+    final color = debt
+        ? (trader ? AppColors.payable : AppColors.expense)
+        : (trader ? AppColors.expense : AppColors.income);
+    final time = DateTime.tryParse(entry.recordedAt)?.toLocal();
+    final sub = [
+      if (time != null)
+        '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
+      if (entry.note.isNotEmpty) entry.note,
+    ].join(' · ');
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => context.push('/entries/${entry.id}'),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            child: Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12)),
+                  child: Icon(debt ? Icons.arrow_upward : Icons.arrow_downward,
+                      color: color, size: 19),
+                ),
+                const SizedBox(width: 11),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(CustomerView._kindWord(t, entry.entryKind, trader),
+                          style: const TextStyle(
+                              fontSize: 14.5, fontWeight: FontWeight.w600)),
+                      if (sub.isNotEmpty)
+                        Text(sub,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontSize: 12, color: AppColors.ink3)),
+                    ],
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                        '${debt ? '+' : '−'}${Money.format(entry.amount, exponent: entry.exponent)}',
+                        textDirection: TextDirection.ltr,
+                        style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: color)),
+                    Text(
+                        '${t.balanceAfter} ${Money.show(after, exponent: entry.exponent, currency: entry.currency)}',
+                        style: const TextStyle(
+                            fontSize: 11, color: AppColors.ink3)),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The entries older than the phone keeps, read from the server on request.
+class _Older extends StatelessWidget {
+  const _Older({required this.state, required this.person});
+
+  final CustomerState state;
+  final CustomerItem person;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final cubit = context.read<CustomerCubit>();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (state.older == null)
+          TextButton.icon(
+            onPressed: state.olderLoading ? null : cubit.loadOlder,
+            icon: state.olderLoading
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.history),
+            label: Text(t.customerOlder),
+          )
+        else ...[
+          Text(t.customerOlderTitle,
+              style: const TextStyle(fontWeight: FontWeight.w600)),
+          for (final e in state.older!)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                  '${CustomerView._kindWord(t, e.entryKind, person.isTrader)}  ${Money.show(e.amount, exponent: e.exponent, currency: e.currency)}'),
+              subtitle: Text(e.businessDate),
+            ),
+          if (state.olderHasMore)
+            TextButton(
+              onPressed: state.olderLoading ? null : cubit.loadOlder,
+              child: Text(t.customerOlder),
+            ),
+        ],
+        if (state.olderFailureCode != null)
+          Text(t.failureText(Failure(code: state.olderFailureCode!)),
+              style: const TextStyle(color: AppColors.expense)),
+      ],
     );
   }
 }

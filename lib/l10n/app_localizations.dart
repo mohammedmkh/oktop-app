@@ -1803,6 +1803,546 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'صفحة مكتوبة بخط اليد. اضغط عليها لتكبيرها. صوّر صفحتك كاملة وواضحة بهذا الشكل.'**
   String get guideExampleCaption;
+
+  /// No description provided for @actionCall.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصال'**
+  String get actionCall;
+
+  /// No description provided for @actionCollect.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحصيل'**
+  String get actionCollect;
+
+  /// No description provided for @actionRemind.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير'**
+  String get actionRemind;
+
+  /// No description provided for @actionStatement.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف حساب'**
+  String get actionStatement;
+
+  /// No description provided for @addCustomerShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة زبون'**
+  String get addCustomerShort;
+
+  /// No description provided for @addTrader.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة تاجر'**
+  String get addTrader;
+
+  /// No description provided for @addPersonTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة شخص'**
+  String get addPersonTitle;
+
+  /// No description provided for @addPersonAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'زبون أم تاجر؟'**
+  String get addPersonAsk;
+
+  /// No description provided for @addPersonPickKind.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر: زبون أم تاجر'**
+  String get addPersonPickKind;
+
+  /// No description provided for @addTraderConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التاجر'**
+  String get addTraderConfirm;
+
+  /// No description provided for @addTraderName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم التاجر أو الشركة'**
+  String get addTraderName;
+
+  /// No description provided for @balanceAfter.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد'**
+  String get balanceAfter;
+
+  /// No description provided for @cashCustomerRepayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسديد'**
+  String get cashCustomerRepayment;
+
+  /// No description provided for @cashTraderPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة لتاجر'**
+  String get cashTraderPayment;
+
+  /// No description provided for @cashInBox.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الصندوق الآن'**
+  String get cashInBox;
+
+  /// No description provided for @cashInToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخل اليوم'**
+  String get cashInToday;
+
+  /// No description provided for @cashOutToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف اليوم'**
+  String get cashOutToday;
+
+  /// No description provided for @customerBalanceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد: عليه لك'**
+  String get customerBalanceTitle;
+
+  /// No description provided for @traderBalanceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد: له عندك'**
+  String get traderBalanceTitle;
+
+  /// No description provided for @customerOwesLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليه'**
+  String get customerOwesLabel;
+
+  /// No description provided for @traderOwedLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'له عندك'**
+  String get traderOwedLabel;
+
+  /// No description provided for @customerOwesNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليه الآن'**
+  String get customerOwesNow;
+
+  /// No description provided for @traderOwedNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'له الآن'**
+  String get traderOwedNow;
+
+  /// No description provided for @customerTook.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخذ بالدين'**
+  String get customerTook;
+
+  /// No description provided for @customerPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'سدّد'**
+  String get customerPaid;
+
+  /// No description provided for @traderBought.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشتريت منه'**
+  String get traderBought;
+
+  /// No description provided for @traderPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعت له'**
+  String get traderPaid;
+
+  /// No description provided for @customerWillOwe.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيصبح عليه'**
+  String get customerWillOwe;
+
+  /// No description provided for @traderWillOwe.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيصبح له'**
+  String get traderWillOwe;
+
+  /// No description provided for @traderPayAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع كامل'**
+  String get traderPayAll;
+
+  /// No description provided for @daySat.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبت'**
+  String get daySat;
+
+  /// No description provided for @daySun.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحد'**
+  String get daySun;
+
+  /// No description provided for @dayMon.
+  ///
+  /// In ar, this message translates to:
+  /// **'اثنين'**
+  String get dayMon;
+
+  /// No description provided for @dayTue.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثلاثاء'**
+  String get dayTue;
+
+  /// No description provided for @dayWed.
+  ///
+  /// In ar, this message translates to:
+  /// **'أربعاء'**
+  String get dayWed;
+
+  /// No description provided for @dayThu.
+  ///
+  /// In ar, this message translates to:
+  /// **'خميس'**
+  String get dayThu;
+
+  /// No description provided for @dayFri.
+  ///
+  /// In ar, this message translates to:
+  /// **'جمعة'**
+  String get dayFri;
+
+  /// No description provided for @dayNet.
+  ///
+  /// In ar, this message translates to:
+  /// **'صافي'**
+  String get dayNet;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get filterAll;
+
+  /// No description provided for @filterOwing.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليهم دين'**
+  String get filterOwing;
+
+  /// No description provided for @filterWeOwe.
+  ///
+  /// In ar, this message translates to:
+  /// **'لهم عندك'**
+  String get filterWeOwe;
+
+  /// No description provided for @filterLate.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخرون'**
+  String get filterLate;
+
+  /// No description provided for @filterSettled.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسدّدون'**
+  String get filterSettled;
+
+  /// No description provided for @fromDebtsBook.
+  ///
+  /// In ar, this message translates to:
+  /// **'من دفتر الديون'**
+  String get fromDebtsBook;
+
+  /// No description provided for @kindCustomer.
+  ///
+  /// In ar, this message translates to:
+  /// **'زبون'**
+  String get kindCustomer;
+
+  /// No description provided for @kindTrader.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاجر'**
+  String get kindTrader;
+
+  /// No description provided for @kindCustomerHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'يأخذ منك بالدين ويسدّد'**
+  String get kindCustomerHint;
+
+  /// No description provided for @kindTraderHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشتري منه وتدفع له'**
+  String get kindTraderHint;
+
+  /// No description provided for @lastMove.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر حركة'**
+  String get lastMove;
+
+  /// No description provided for @noMovesYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا حركات بعد'**
+  String get noMovesYet;
+
+  /// No description provided for @moreSync.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزامنة'**
+  String get moreSync;
+
+  /// No description provided for @moreSupport.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدعم على الواتساب'**
+  String get moreSupport;
+
+  /// No description provided for @moreSupportHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'نرد خلال ساعات العمل'**
+  String get moreSupportHint;
+
+  /// No description provided for @moreSupportHello.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحباً، أحتاج مساعدة في تطبيق زاده-دفتر'**
+  String get moreSupportHello;
+
+  /// No description provided for @navReports.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقارير'**
+  String get navReports;
+
+  /// No description provided for @periodWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر 7 أيام'**
+  String get periodWeek;
+
+  /// No description provided for @periodMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الشهر'**
+  String get periodMonth;
+
+  /// No description provided for @periodQuarter.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر 90 يوماً'**
+  String get periodQuarter;
+
+  /// No description provided for @personNoEntries.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا حركات بعد. اضغط «أخذ» أو «سدّد» تحت.'**
+  String get personNoEntries;
+
+  /// No description provided for @quickCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get quickCancel;
+
+  /// No description provided for @quickDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم'**
+  String get quickDone;
+
+  /// No description provided for @quickNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get quickNote;
+
+  /// No description provided for @quickToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get quickToday;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمس'**
+  String get yesterday;
+
+  /// No description provided for @quickDebt.
+  ///
+  /// In ar, this message translates to:
+  /// **'دين سريع'**
+  String get quickDebt;
+
+  /// No description provided for @quickPurchase.
+  ///
+  /// In ar, this message translates to:
+  /// **'شراء سريع'**
+  String get quickPurchase;
+
+  /// No description provided for @reportDebtsAndRepayments.
+  ///
+  /// In ar, this message translates to:
+  /// **'ديون وتسديدات الزبائن'**
+  String get reportDebtsAndRepayments;
+
+  /// No description provided for @reportEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا حركات في هذه المدة'**
+  String get reportEmpty;
+
+  /// No description provided for @reportNewDebts.
+  ///
+  /// In ar, this message translates to:
+  /// **'ديون جديدة'**
+  String get reportNewDebts;
+
+  /// No description provided for @reportRepayments.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسديدات'**
+  String get reportRepayments;
+
+  /// No description provided for @reportPurchases.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشتريات من التجار'**
+  String get reportPurchases;
+
+  /// No description provided for @reportTraderPayments.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعات للتجار'**
+  String get reportTraderPayments;
+
+  /// No description provided for @reportIncome.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخل نقدي'**
+  String get reportIncome;
+
+  /// No description provided for @reportExpenses.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروفات'**
+  String get reportExpenses;
+
+  /// No description provided for @reportSendWhatsapp.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال التقرير على الواتساب'**
+  String get reportSendWhatsapp;
+
+  /// No description provided for @searchCustomers.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالاسم أو رقم الجوال'**
+  String get searchCustomers;
+
+  /// No description provided for @searchTraders.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن تاجر'**
+  String get searchTraders;
+
+  /// No description provided for @statementTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف حساب'**
+  String get statementTitle;
+
+  /// No description provided for @tabCustomers.
+  ///
+  /// In ar, this message translates to:
+  /// **'الزبائن'**
+  String get tabCustomers;
+
+  /// No description provided for @tabTraders.
+  ///
+  /// In ar, this message translates to:
+  /// **'التجار'**
+  String get tabTraders;
+
+  /// No description provided for @totalOwedToYou.
+  ///
+  /// In ar, this message translates to:
+  /// **'لك على الزبائن'**
+  String get totalOwedToYou;
+
+  /// No description provided for @totalWeOwe.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليك للتجار'**
+  String get totalWeOwe;
+
+  /// No description provided for @totalReceivedMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلمت هذا الشهر'**
+  String get totalReceivedMonth;
+
+  /// No description provided for @totalPaidMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعت هذا الشهر'**
+  String get totalPaidMonth;
+
+  /// No description provided for @personInCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد لصالحه'**
+  String get personInCredit;
+
+  /// No description provided for @tradersEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تجار بعد. أضف التاجر الذي تشتري منه بالدين.'**
+  String get tradersEmpty;
+
+  /// No description provided for @lateDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخر {days} يوم'**
+  String lateDays(int days);
+
+  /// No description provided for @movesCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} حركة'**
+  String movesCount(int count);
+
+  /// No description provided for @reportSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في {count} حركة'**
+  String reportSearch(int count);
+
+  /// No description provided for @reminderMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحباً {name}، رصيدك لدى {business}: {amounts}. شكراً لك.'**
+  String reminderMessage(String name, String business, String amounts);
 }
 
 class _AppLocalizationsDelegate
