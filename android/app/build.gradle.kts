@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    // Kept as the original id until the new Firebase project and application id are set up (the last phase).
+    // The Kotlin namespace stays the original one; the installed app id is applicationId below.
     namespace = "com.example.dalel"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
@@ -18,7 +18,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.dalel"
+        applicationId = "com.zadah.daftar"
         // the document scanner needs 24 or higher (ML Kit alone needs 21)
         minSdk = 24
         targetSdk = flutter.targetSdkVersion

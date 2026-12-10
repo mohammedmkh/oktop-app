@@ -235,7 +235,7 @@ The vendor works offline. The phone's local database is the **source of truth**;
 
 - Match surrounding code over personal preference; ask before introducing new patterns or packages.
 - Keep changes scoped to the feature requested; no drive-by refactors (list them instead).
-- Never commit secrets (tokens, keys, passwords). The Android `applicationId` (`com.example.dalel`) and any Firebase
+- Never commit secrets (tokens, keys, passwords). The Android `applicationId` is `com.zadah.daftar` (shown as «زاده-دفتر»; set before the first install outside Google Play, never change it again); the Kotlin `namespace` (`com.example.dalel`) and any Firebase
   config stay untouched until the last phase (new Firebase project, push).
 - Backend contract lives in `../backend` (NestJS). When wiring an endpoint, read the backend
   controller/DTO to match field names and response envelope instead of guessing.
