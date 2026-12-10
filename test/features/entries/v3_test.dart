@@ -6,8 +6,6 @@ import 'package:oktop_app/core/database/local/app_database.dart';
 import 'package:oktop_app/core/errors/error_model.dart';
 import 'package:oktop_app/core/errors/expentions.dart';
 import 'package:oktop_app/core/errors/failure.dart';
-import 'package:oktop_app/features/capture/data/models/capture_result_model.dart';
-import 'package:oktop_app/features/capture/domain/entities/review_row.dart';
 import 'package:oktop_app/features/currencies/data/repositories/currencies_repository_impl.dart';
 import 'package:oktop_app/features/entries/data/repositories/entries_repository_impl.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_form.dart';
@@ -43,75 +41,7 @@ class _Net implements NetworkInfo {
   Future<bool> get isConnected async => connected;
 }
 
-Map<String, dynamic> cell(Object? value, {bool missing = false, Map<String, Object?>? extra}) => {
-      'raw': value is String ? value : null,
-      'value': value,
-      'confidence': 0.95,
-      'isUncertain': false,
-      'missing': missing,
-      ...?extra,
-    };
-
-ReviewRow review({String? phone, String? note}) {
-  final row = {
-    'rowIndex': 0,
-    'state': 'new',
-    'matchedTransactionId': null,
-    'selected': true,
-    'crossedOut': false,
-    'fields': {
-      'name': cell(null, missing: true, extra: {'contactId': null}),
-      'phone': cell(phone, missing: phone == null),
-      'amount': cell(1000, extra: {'currency': 'ILS'}),
-      'channel': cell('ch1'),
-      'status': cell('unverified'),
-      'note': cell(note, missing: note == null),
-      'kind': cell('payment'),
-    },
-    'rowConfidence': 0.9,
-    'isUncertain': false,
-    'isDuplicate': false,
-    'duplicateCandidates': <Object>[],
-  };
-  return ReviewRow.fromResult(
-      CaptureResultModel.fromJson({
-        'captureId': 'cap1',
-        'businessDate': '2026-10-01',
-        'status': 'ready',
-        'instructionsVersion': 'v3',
-        'page': {
-          'kind': 'new',
-          'continuation': null,
-          'warnings': <Object>[],
-          'suggestedDate': null,
-          'total': null,
-        },
-        'rows': [row],
-      }).rows.single,
-      pageDate: '2026-10-01');
-}
-
 void main() {
-  group('the review line', () {
-    test('a phone on the page goes to the note; the app asks for no phone, channel or status', () {
-      final r = review(phone: '0599123456', note: 'بنك فلسطين');
-      expect(r.phone, '');
-      expect(r.note, 'بنك فلسطين - 0599123456');
-      expect(r.channelId, isNull);
-      expect(r.status, 'confirmed');
-    });
-
-    test('a phone alone becomes the note; no phone leaves the note as it is', () {
-      expect(review(phone: '0599123456').note, '0599123456');
-      expect(review(note: 'فطور').note, 'فطور');
-    });
-
-    test('a very long note read from a page is cut at the cap', () {
-      final r = review(note: 'ا' * 900);
-      expect(r.note.length, maxNoteText);
-    });
-  });
-
   group('the records and the trash', () {
     late AppDatabase db;
     late EntriesRepositoryImpl repo;

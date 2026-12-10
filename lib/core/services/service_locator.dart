@@ -12,7 +12,6 @@ import 'package:oktop_app/core/database/local/app_database.dart';
 import 'package:oktop_app/core/services/device_id_provider.dart';
 import 'package:oktop_app/core/services/session_events.dart';
 import 'package:oktop_app/features/auth/presentation/auth_injection.dart';
-import 'package:oktop_app/features/capture/presentation/capture_injection.dart';
 import 'package:oktop_app/features/currencies/presentation/currencies_injection.dart';
 import 'package:oktop_app/features/customers/presentation/customers_injection.dart';
 import 'package:oktop_app/features/entries/presentation/entries_injection.dart';
@@ -62,6 +61,5 @@ void setupServiceLocator() {
   initCustomersDependencies();
   initSettingsDependencies();
   initHomeDependencies();
-  initCaptureDependencies();
   initRemindersDependencies();
 }

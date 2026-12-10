@@ -1,5 +1,4 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-permission android:name="android.permission.CAMERA"/>
     <!-- adding a customer from the phone's contacts: one contact at a time, the vendor picks -->
     <uses-permission android:name="android.permission.READ_CONTACTS"/>
     <!-- debt collection reminders: shown at the chosen day (approximate time, so no exact-alarm permission) and kept after a reboot -->

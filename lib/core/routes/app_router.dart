@@ -8,11 +8,6 @@ import 'package:oktop_app/core/services/service_locator.dart';
 import 'package:oktop_app/core/services/session_events.dart';
 import 'package:oktop_app/features/auth/presentation/cubit/login_cubit.dart';
 import 'package:oktop_app/features/auth/presentation/views/login_view.dart';
-import 'package:oktop_app/features/capture/presentation/cubit/capture_cubit.dart';
-import 'package:oktop_app/features/capture/presentation/cubit/review_cubit.dart';
-import 'package:oktop_app/features/capture/presentation/views/capture_guide_view.dart';
-import 'package:oktop_app/features/capture/presentation/views/capture_view.dart';
-import 'package:oktop_app/features/capture/presentation/views/review_view.dart';
 import 'package:oktop_app/features/currencies/presentation/cubit/currencies_cubit.dart';
 import 'package:oktop_app/features/currencies/presentation/views/currencies_view.dart';
 import 'package:oktop_app/features/customers/presentation/cubit/add_customer_cubit.dart';
@@ -76,33 +71,10 @@ final GoRouter router = GoRouter(
       ),
     ),
     GoRoute(
-      path: "/capture",
-      builder: (context, state) => BlocProvider(
-        create: (context) => getIt<CaptureCubit>(),
-        child: const CaptureView(),
-      ),
-    ),
-    GoRoute(
       path: "/trash",
       builder: (context, state) => BlocProvider(
         create: (context) => getIt<TrashCubit>(),
         child: const TrashView(),
-      ),
-    ),
-    GoRoute(
-      path: "/captures/:id/entries",
-      builder: (context, state) => BlocProvider(
-        create: (context) =>
-            getIt<EntriesListCubit>()..filterCapture(state.pathParameters['id']!),
-        child: LedgerView(title: state.extra as String?),
-      ),
-    ),
-    GoRoute(
-      path: "/captures/:id/review",
-      builder: (context, state) => BlocProvider(
-        create: (context) =>
-            getIt<ReviewCubit>()..load(state.pathParameters['id']!),
-        child: const ReviewView(),
       ),
     ),
     GoRoute(
@@ -111,10 +83,6 @@ final GoRouter router = GoRouter(
         create: (context) => getIt<CurrenciesCubit>(),
         child: const CurrenciesView(),
       ),
-    ),
-    GoRoute(
-      path: "/capture-guide",
-      builder: (context, state) => const CaptureGuideView(),
     ),
     GoRoute(
       path: "/records",
