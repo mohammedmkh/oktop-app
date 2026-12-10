@@ -9,7 +9,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appName => 'Oktop';
+  String get appName => 'زاده-دفتر';
 
   @override
   String get capturePageButton => 'تصوير صفحة';

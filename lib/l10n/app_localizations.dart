@@ -97,7 +97,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In ar, this message translates to:
-  /// **'Oktop'**
+  /// **'زاده-دفتر'**
   String get appName;
 
   /// No description provided for @capturePageButton.
