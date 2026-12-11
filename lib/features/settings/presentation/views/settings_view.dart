@@ -368,30 +368,28 @@ Future<void> _editDebtLimit(BuildContext context, BusinessInfo info) async {
           Text(t.debtLimitNote,
               style: const TextStyle(fontSize: 11.5, color: AppColors.ink3)),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              if (info.monthlyDebtLimit > 0)
-                TextButton(
-                    onPressed: () => Navigator.pop(context, 0),
-                    child: Text(t.debtLimitClear)),
-              const Spacer(),
-              FilledButton(
-                onPressed: () {
-                  final text = controller.text.trim();
-                  final v = text.isEmpty
-                      ? 0
-                      : Money.parse(text, exponent: info.currencyExponent);
-                  if (v == null || v < 0) {
-                    messenger.showSnackBar(
-                        SnackBar(content: Text(t.debtLimitInvalid)));
-                    return;
-                  }
-                  Navigator.pop(context, v);
-                },
-                child: Text(t.debtLimitSave),
-              ),
-            ],
+          // the theme makes every filled button full width, so it sits alone in the column (not in a row)
+          FilledButton(
+            onPressed: () {
+              final text = controller.text.trim();
+              final v = text.isEmpty
+                  ? 0
+                  : Money.parse(text, exponent: info.currencyExponent);
+              if (v == null || v < 0) {
+                messenger
+                    .showSnackBar(SnackBar(content: Text(t.debtLimitInvalid)));
+                return;
+              }
+              Navigator.pop(context, v);
+            },
+            child: Text(t.debtLimitSave),
           ),
+          if (info.monthlyDebtLimit > 0)
+            Center(
+              child: TextButton(
+                  onPressed: () => Navigator.pop(context, 0),
+                  child: Text(t.debtLimitClear)),
+            ),
         ],
       ),
     ),
