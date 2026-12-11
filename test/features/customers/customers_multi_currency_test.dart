@@ -69,6 +69,25 @@ void main() {
     expect((await repo.watchCustomer('a').first)!.balances.first.amount, 11500);
   });
 
+  test('bringing back a debt the server had already cancelled raises the balance at once', () async {
+    // the cancel was sent and the pull brought the lower balance (115 - 30); only the undo is waiting
+    await db.customStatement("update contacts set balances = '{\"ILS\":8500,\"USD\":2000}' where id = 'a'");
+    await ChangesApplier(db).apply({
+      'transactions': [
+        {
+          'id': 'e2', 'deleted': false, 'syncVersion': 3, 'businessDate': '2026-10-01', 'occurredAt': null,
+          'recordedAt': '2026-10-01T10:00:00.000Z', 'contactId': 'a', 'counterpartyName': 'Abu Sami',
+          'counterpartyPhone': null, 'amount': 3000, 'currency': 'ILS', 'channelId': null, 'status': 'confirmed',
+          'note': null, 'fields': <String, dynamic>{}, 'entryKind': 'debt', 'source': 'manual', 'captureId': null,
+          'captureRowIndex': null, 'duplicateState': 'none', 'duplicateOf': null, 'version': 1,
+        },
+      ],
+    });
+    await db.into(db.outbox).insert(OutboxCompanion.insert(
+        kind: 'transaction.status', payload: {'transactionId': 'e2', 'status': 'confirmed'}, createdAtMs: 1));
+    expect((await repo.watchCustomer('a').first)!.balances.first.amount, 11500);
+  });
+
   test('a debt just recorded and not sent yet is not late', () async {
     await pending({'contactId': 'a', 'entryKind': 'debt', 'currency': 'ILS', 'amount': 1000});
     final a = (await repo.watchCustomer('a').first)!;

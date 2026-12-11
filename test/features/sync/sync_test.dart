@@ -208,6 +208,15 @@ void main() {
   Future<int> countOf(TableInfo<Table, dynamic> t) async =>
       (await db.select(t).get()).length;
 
+  test('a version that arrives as text does not stop the sync', () async {
+    await ChangesApplier(db).apply({
+      'contacts': [
+        {'id': 'c9', 'deleted': false, 'syncVersion': '12', 'name': 'سامر', 'phone': null, 'notes': null, 'balances': {'ILS': 4000}, 'lastEntryAt': null},
+      ],
+    });
+    expect((await db.select(db.contacts).getSingle()).syncVersion, 12);
+  });
+
   test('a password the operator made is flagged, so the app asks for a new one', () async {
     api.failWith = ServerException(const ErrorModel(
         code: 'PERMISSION_DENIED',

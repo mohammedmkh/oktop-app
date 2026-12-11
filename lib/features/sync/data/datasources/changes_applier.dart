@@ -176,8 +176,9 @@ class ChangesApplier {
 
   static String _id(Map<String, dynamic> m) => m['id'] as String;
 
+  /// A whole number from a number or from text (a bigint can arrive as `"12"`).
   static int _int(Object? v, [int fallback = 0]) =>
-      (v as num?)?.toInt() ?? fallback;
+      v is num ? v.toInt() : (v is String ? int.tryParse(v) ?? fallback : fallback);
 
   static Map<String, dynamic> _map(Object? v) =>
       v is Map ? Map<String, dynamic>.from(v) : <String, dynamic>{};

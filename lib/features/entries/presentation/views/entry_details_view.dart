@@ -48,6 +48,7 @@ class EntryDetailsView extends StatelessWidget {
       // no trash: the entry is cancelled, and one tap brings it back for a few seconds
       messenger.showSnackBar(SnackBar(
         duration: const Duration(seconds: 6),
+        persist: false, // a bar with an action stays until dismissed, unless told not to
         content: Text(t.entryVoidedDone),
         action: SnackBarAction(
           label: t.entryUndo,
