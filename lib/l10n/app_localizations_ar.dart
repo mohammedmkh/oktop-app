@@ -1340,4 +1340,20 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get personDeleteBody =>
       'يختفي من القائمة على جوالك، وتبقى حركاته محفوظة على السيرفر.';
+
+  @override
+  String get backupTitle => 'نسخة احتياطية';
+
+  @override
+  String get backupHint => 'احفظ ملفاً بكل بياناتك على الواتساب أو Drive';
+
+  @override
+  String get backupSubject => 'نسخة احتياطية من زاده-دفتر';
+
+  @override
+  String get backupShareText =>
+      'نسخة احتياطية من دفتري. احتفظ بها ولا تعدّلها.';
+
+  @override
+  String get backupFailed => 'تعذّر إنشاء النسخة الاحتياطية، حاول مرة أخرى';
 }

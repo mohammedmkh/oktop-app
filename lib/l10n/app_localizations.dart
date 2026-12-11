@@ -2529,6 +2529,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يختفي من القائمة على جوالك، وتبقى حركاته محفوظة على السيرفر.'**
   String get personDeleteBody;
+
+  /// No description provided for @backupTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة احتياطية'**
+  String get backupTitle;
+
+  /// No description provided for @backupHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ ملفاً بكل بياناتك على الواتساب أو Drive'**
+  String get backupHint;
+
+  /// No description provided for @backupSubject.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة احتياطية من زاده-دفتر'**
+  String get backupSubject;
+
+  /// No description provided for @backupShareText.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة احتياطية من دفتري. احتفظ بها ولا تعدّلها.'**
+  String get backupShareText;
+
+  /// No description provided for @backupFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر إنشاء النسخة الاحتياطية، حاول مرة أخرى'**
+  String get backupFailed;
 }
 
 class _AppLocalizationsDelegate

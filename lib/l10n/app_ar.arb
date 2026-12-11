@@ -542,5 +542,10 @@
   "@personDeleteTitle": { "placeholders": { "name": { "type": "String" } } },
   "personDeleteOwed": "رصيده الآن {amount}.",
   "@personDeleteOwed": { "placeholders": { "amount": { "type": "String" } } },
-  "personDeleteBody": "يختفي من القائمة على جوالك، وتبقى حركاته محفوظة على السيرفر."
+  "personDeleteBody": "يختفي من القائمة على جوالك، وتبقى حركاته محفوظة على السيرفر.",
+  "backupTitle": "نسخة احتياطية",
+  "backupHint": "احفظ ملفاً بكل بياناتك على الواتساب أو Drive",
+  "backupSubject": "نسخة احتياطية من زاده-دفتر",
+  "backupShareText": "نسخة احتياطية من دفتري. احتفظ بها ولا تعدّلها.",
+  "backupFailed": "تعذّر إنشاء النسخة الاحتياطية، حاول مرة أخرى"
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oktop_app/features/backup/presentation/widgets/backup_tile.dart';
 import 'package:oktop_app/core/errors/failure_texts.dart';
 import 'package:oktop_app/core/functions/open_link.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
@@ -149,6 +150,14 @@ class SettingsView extends StatelessWidget {
                       icon: Icons.delete_outline,
                       title: t.settingsTrash,
                       onTap: () => context.push('/trash'),
+                    ),
+                    BackupTile(
+                      builder: (context, onTap) => _Item(
+                        icon: Icons.cloud_upload_outlined,
+                        title: t.backupTitle,
+                        subtitle: t.backupHint,
+                        onTap: onTap,
+                      ),
                     ),
                     _Item(
                       icon: Icons.phone_android,
