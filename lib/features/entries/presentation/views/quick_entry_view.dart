@@ -120,6 +120,34 @@ class _QuickEntryViewState extends State<QuickEntryView> {
     if (note != null && mounted) context.read<EntryFormCubit>().setNote(note);
   }
 
+  /// The day's rate of a foreign currency, typed once and offered again next time.
+  Future<void> _editRate(EntryFormState s) async {
+    final t = AppLocalizations.of(context)!;
+    final controller = TextEditingController(text: s.rate);
+    final rate = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(t.quickRateTitle(s.currency, Money.symbol(s.context!.currency))),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(hintText: t.quickRateHint),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(t.quickCancel)),
+          FilledButton(
+              onPressed: () => Navigator.pop(context, controller.text),
+              child: Text(t.quickDone)),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (rate != null && mounted) context.read<EntryFormCubit>().setRate(rate);
+  }
+
   /// The two kinds this screen switches between, and the words of each.
   List<(String, String)> _kinds(AppLocalizations t, EntryFormState s) {
     if (s.needsCustomer) {
@@ -313,6 +341,14 @@ class _QuickEntryViewState extends State<QuickEntryView> {
                           icon: Icons.notes,
                           text: s.note.isEmpty ? t.quickNote : s.note,
                           onTap: busy ? null : () => _editNote(s)),
+                      if (s.needsRate)
+                        _Chip(
+                            icon: Icons.currency_exchange,
+                            text: s.rateValid
+                                ? t.quickRate(Money.symbol(s.currency), s.rate)
+                                : t.quickRateMissing,
+                            selected: !s.rateValid,
+                            onTap: busy ? null : () => _editRate(s)),
                     ],
                   ),
                 ),

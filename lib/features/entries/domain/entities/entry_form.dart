@@ -43,6 +43,7 @@ class EntryFormContext {
     required this.channels,
     required this.currencies,
     required this.currency,
+    this.lastRates = const {},
   });
 
   /// A debts ledger: entries are a customer's debts and repayments, in the business currency only.
@@ -56,6 +57,9 @@ class EntryFormContext {
 
   /// The business currency (the default, and the only one in a debts ledger).
   final String currency;
+
+  /// The last rate typed for each foreign currency, offered again.
+  final Map<String, String> lastRates;
 
   bool shows(String systemKey) => columns.any((c) => c.systemKey == systemKey);
 
@@ -94,6 +98,7 @@ class NewEntry {
     this.note = '',
     this.fields = const {},
     this.entryKind = 'payment',
+    this.rate,
   });
 
   final String businessDate;
@@ -114,6 +119,9 @@ class NewEntry {
 
   /// `payment` (payments ledger), `debt` or `repayment` (debts ledger).
   final String entryKind;
+
+  /// Books units per one unit of a foreign [currency], as typed; `null` in the business currency.
+  final String? rate;
 }
 
 /// The fields of an entry the vendor changed. `null` = unchanged.

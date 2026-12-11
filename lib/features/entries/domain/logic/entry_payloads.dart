@@ -46,6 +46,7 @@ abstract class EntryPayloads {
           'occurredAt': e.occurredAt!.toUtc().toIso8601String(),
         'amount': e.amount,
         'currency': e.currency,
+        if (e.rate != null) 'rate': e.rate,
         if (!debts && e.entryKind != 'expense') 'channelId': e.channelId,
         'contactId': contactId,
         'counterpartyName': name,

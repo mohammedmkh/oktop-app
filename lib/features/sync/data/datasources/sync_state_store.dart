@@ -29,6 +29,9 @@ class SyncStateStore {
   static const pacingKey = 'pacing';
   static const lastSyncAtKey = 'lastSyncAt';
 
+  /// The last rate typed for each foreign currency (books units per one unit), offered again next time.
+  static const ratesKey = 'rates';
+
   /// How many days of ordinary transactions the phone keeps when the server did not say (platform default).
   static const defaultLocalWindowDays = 90;
 

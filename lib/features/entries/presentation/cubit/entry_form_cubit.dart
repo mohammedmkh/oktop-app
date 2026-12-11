@@ -31,6 +31,7 @@ class EntryFormState {
     this.suggestions = const [],
     this.failureCode,
     this.limitInfo,
+    this.rate = '',
   });
 
   final EntryFormPhase phase;
@@ -64,6 +65,14 @@ class EntryFormState {
   /// Set when the plan's cap on entries was reached: nothing was recorded.
   final LimitInfo? limitInfo;
 
+  /// The day's rate of a foreign [currency] (books units per one unit), as typed.
+  final String rate;
+
+  /// A new entry in another currency than the business's asks for the day's rate (Z212).
+  bool get needsRate => !isEditing && context != null && currency != context!.currency;
+
+  bool get rateValid => RegExp(r'^\d{1,10}(\.\d{1,8})?$').hasMatch(rate) && (double.tryParse(rate) ?? 0) > 0;
+
   /// A debt or a repayment belongs to a customer.
   bool get needsCustomer => entryKind == 'debt' || entryKind == 'repayment';
 
@@ -79,6 +88,7 @@ class EntryFormState {
       date.isNotEmpty &&
       (!needsCustomer || name.trim().isNotEmpty) &&
       note.length <= maxFieldText &&
+      (!needsRate || rateValid) &&
       fields.values.every((v) => v.length <= maxFieldText);
 
   EntryFormState copyWith({
@@ -104,6 +114,7 @@ class EntryFormState {
     String? failureCode,
     LimitInfo? limitInfo,
     bool clearFailure = false,
+    String? rate,
   }) =>
       EntryFormState(
         phase: phase ?? this.phase,
@@ -124,6 +135,7 @@ class EntryFormState {
         suggestions: suggestions ?? this.suggestions,
         failureCode: clearFailure ? null : (failureCode ?? this.failureCode),
         limitInfo: clearFailure ? null : (limitInfo ?? this.limitInfo),
+        rate: rate ?? this.rate,
       );
 }
 
@@ -161,6 +173,7 @@ class EntryFormCubit extends Cubit<EntryFormState> {
       phase: EntryFormPhase.ready,
       context: context,
       currency: currency ?? context.currency,
+      rate: context.lastRates[currency ?? context.currency] ?? '',
       date: iso(_clock()),
       time: context.showTime ? _clock() : null,
       entryKind: switch (kind) {
@@ -205,8 +218,12 @@ class EntryFormCubit extends Cubit<EntryFormState> {
         : state.copyWith(amount: minor));
   }
 
-  void setCurrency(String code) =>
-      emit(state.copyWith(currency: code, clearAmount: true));
+  void setCurrency(String code) => emit(state.copyWith(
+      currency: code,
+      clearAmount: true,
+      rate: state.context?.lastRates[code] ?? ''));
+
+  void setRate(String v) => emit(state.copyWith(rate: v.trim()));
 
   void setDate(String date) => emit(state.copyWith(date: date));
 
@@ -276,6 +293,7 @@ class EntryFormCubit extends Cubit<EntryFormState> {
       note: state.note,
       fields: state.fields,
       entryKind: state.entryKind,
+      rate: state.needsRate ? state.rate : null,
     ));
   }
 

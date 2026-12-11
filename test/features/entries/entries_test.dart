@@ -36,6 +36,15 @@ void main() {
   setUp(() => n = 0);
 
   group('the push items', () {
+    test('a debt in dollars carries the rate typed; one in the business currency none (Z212)', () {
+      NewEntry debt(String currency, String? rate) => NewEntry(
+          businessDate: '2026-12-11', amount: 1000, currency: currency, contactId: 'c1', entryKind: 'debt', rate: rate);
+      Map<String, Object?> sent(NewEntry e) =>
+          EntryPayloads.create(e, debts: true, knownContacts: const [], now: now, newId: id).transaction;
+      expect(sent(debt('USD', '3.65'))['rate'], '3.65');
+      expect(sent(debt('ILS', null)).containsKey('rate'), isFalse);
+    });
+
     test('an expense: its kind travels, it is confirmed, no channel, no customer',
         () {
       final p = EntryPayloads.create(

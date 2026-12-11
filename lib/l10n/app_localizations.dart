@@ -2263,7 +2263,7 @@ abstract class AppLocalizations {
   /// No description provided for @rejectReason.
   ///
   /// In ar, this message translates to:
-  /// **'{reason, select, unknown_customer{الزبون غير موجود (ربما حُذف)} foreign_currency_not_supported{هذه العملة غير مفعّلة لهذا الزبون بعد} invalid_amount{المبلغ غير صحيح} kind_not_for_customer{هذا النوع لا يُسجَّل على زبون} entry_voided{القيد ملغى، استرجعه أولاً} unknown_entry{القيد غير موجود} period_closed{الفترة مقفلة، اختر تاريخاً أحدث} permission_denied{لا تملك صلاحية لهذا} invalid_payload{بيانات غير صحيحة} entries_limit_reached{وصلت إلى حد القيود في باقتك} other{سبب آخر: {reason}}}'**
+  /// **'{reason, select, unknown_customer{الزبون غير موجود (ربما حُذف)} foreign_currency_not_supported{العملات الأجنبية غير مفعّلة لمحلك} rate_missing{لا يوجد سعر لهذه العملة في هذا اليوم} no_foreign_debt{لا يوجد عليه دين بهذه العملة} exceeds_foreign_balance{المبلغ أكبر من دينه بهذه العملة} invalid_amount{المبلغ غير صحيح} kind_not_for_customer{هذا النوع لا يُسجَّل على زبون} entry_voided{القيد ملغى، استرجعه أولاً} unknown_entry{القيد غير موجود} period_closed{الفترة مقفلة، اختر تاريخاً أحدث} permission_denied{لا تملك صلاحية لهذا} invalid_payload{بيانات غير صحيحة} entries_limit_reached{وصلت إلى حد القيود في باقتك} other{سبب آخر: {reason}}}'**
   String rejectReason(String reason);
 
   /// No description provided for @moreSync.
@@ -2607,6 +2607,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا أحد بهذا الاسم'**
   String get pickPersonNone;
+
+  /// No description provided for @quickRate.
+  ///
+  /// In ar, this message translates to:
+  /// **'{symbol}1 = {rate}'**
+  String quickRate(String symbol, String rate);
+
+  /// No description provided for @quickRateMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب سعر اليوم'**
+  String get quickRateMissing;
+
+  /// No description provided for @quickRateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر {currency} اليوم بـ {books}'**
+  String quickRateTitle(String currency, String books);
+
+  /// No description provided for @quickRateHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلاً 3.65'**
+  String get quickRateHint;
 }
 
 class _AppLocalizationsDelegate

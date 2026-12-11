@@ -226,6 +226,10 @@ class EntriesRepositoryImpl extends EntriesRepository {
               exponent: mine.exponentOf(code)),
       ],
       currency: mine.defaultCode,
+      lastRates: {
+        for (final e in ((await state.readJson(SyncStateStore.ratesKey)) as Map? ?? const {}).entries)
+          '${e.key}': '${e.value}',
+      },
     );
   }
 
@@ -287,6 +291,12 @@ class EntriesRepositoryImpl extends EntriesRepository {
           now: _clock(),
           newId: _newId,
         );
+        // the rate typed for a foreign currency is offered again next time
+        final rate = entry.rate;
+        if (rate != null) {
+          final rates = Map<String, dynamic>.from((await state.readJson(SyncStateStore.ratesKey)) as Map? ?? const {});
+          await state.writeJson(SyncStateStore.ratesKey, {...rates, entry.currency: rate});
+        }
         // the new customer, if any, is queued before the entry that uses it
         await db.transaction(() async {
           final contact = plan.contact;

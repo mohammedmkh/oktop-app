@@ -1180,8 +1180,10 @@ class AppLocalizationsAr extends AppLocalizations {
       reason,
       {
         'unknown_customer': 'الزبون غير موجود (ربما حُذف)',
-        'foreign_currency_not_supported':
-            'هذه العملة غير مفعّلة لهذا الزبون بعد',
+        'foreign_currency_not_supported': 'العملات الأجنبية غير مفعّلة لمحلك',
+        'rate_missing': 'لا يوجد سعر لهذه العملة في هذا اليوم',
+        'no_foreign_debt': 'لا يوجد عليه دين بهذه العملة',
+        'exceeds_foreign_balance': 'المبلغ أكبر من دينه بهذه العملة',
         'invalid_amount': 'المبلغ غير صحيح',
         'kind_not_for_customer': 'هذا النوع لا يُسجَّل على زبون',
         'entry_voided': 'القيد ملغى، استرجعه أولاً',
@@ -1380,4 +1382,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pickPersonNone => 'لا أحد بهذا الاسم';
+
+  @override
+  String quickRate(String symbol, String rate) {
+    return '${symbol}1 = $rate';
+  }
+
+  @override
+  String get quickRateMissing => 'اكتب سعر اليوم';
+
+  @override
+  String quickRateTitle(String currency, String books) {
+    return 'سعر $currency اليوم بـ $books';
+  }
+
+  @override
+  String get quickRateHint => 'مثلاً 3.65';
 }

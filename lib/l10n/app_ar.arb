@@ -491,7 +491,7 @@
   "moreRejectedHint": "اضغط لترى السبب",
   "rejectedTitle": "قيود لم تُقبل",
   "rejectedBody": "هذه القيود محفوظة على جوالك فقط ولم تدخل الحساب. سجّلها من جديد بعد تصحيح السبب.",
-  "rejectReason": "{reason, select, unknown_customer{الزبون غير موجود (ربما حُذف)} foreign_currency_not_supported{هذه العملة غير مفعّلة لهذا الزبون بعد} invalid_amount{المبلغ غير صحيح} kind_not_for_customer{هذا النوع لا يُسجَّل على زبون} entry_voided{القيد ملغى، استرجعه أولاً} unknown_entry{القيد غير موجود} period_closed{الفترة مقفلة، اختر تاريخاً أحدث} permission_denied{لا تملك صلاحية لهذا} invalid_payload{بيانات غير صحيحة} entries_limit_reached{وصلت إلى حد القيود في باقتك} other{سبب آخر: {reason}}}",
+  "rejectReason": "{reason, select, unknown_customer{الزبون غير موجود (ربما حُذف)} foreign_currency_not_supported{العملات الأجنبية غير مفعّلة لمحلك} rate_missing{لا يوجد سعر لهذه العملة في هذا اليوم} no_foreign_debt{لا يوجد عليه دين بهذه العملة} exceeds_foreign_balance{المبلغ أكبر من دينه بهذه العملة} invalid_amount{المبلغ غير صحيح} kind_not_for_customer{هذا النوع لا يُسجَّل على زبون} entry_voided{القيد ملغى، استرجعه أولاً} unknown_entry{القيد غير موجود} period_closed{الفترة مقفلة، اختر تاريخاً أحدث} permission_denied{لا تملك صلاحية لهذا} invalid_payload{بيانات غير صحيحة} entries_limit_reached{وصلت إلى حد القيود في باقتك} other{سبب آخر: {reason}}}",
   "@rejectReason": {"placeholders": {"reason": {"type": "String"}}},
   "moreSync": "المزامنة",
   "moreSupport": "الدعم على الواتساب",
@@ -555,5 +555,11 @@
   "pickPersonSearch": "ابحث بالاسم أو الجوال",
   "pickPersonNew": "زبون جديد",
   "pickTraderNew": "تاجر جديد",
-  "pickPersonNone": "لا أحد بهذا الاسم"
+  "pickPersonNone": "لا أحد بهذا الاسم",
+  "quickRate": "{symbol}1 = {rate}",
+  "@quickRate": {"placeholders": {"symbol": {"type": "String"}, "rate": {"type": "String"}}},
+  "quickRateMissing": "اكتب سعر اليوم",
+  "quickRateTitle": "سعر {currency} اليوم بـ {books}",
+  "@quickRateTitle": {"placeholders": {"currency": {"type": "String"}, "books": {"type": "String"}}},
+  "quickRateHint": "مثلاً 3.65"
 }
