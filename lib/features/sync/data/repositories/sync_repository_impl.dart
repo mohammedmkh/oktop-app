@@ -79,7 +79,7 @@ class SyncRepositoryImpl extends SyncRepository {
     await state.write(SyncStateStore.localWindowDaysKey,
         '${(data['localWindowDays'] as num?)?.toInt() ?? SyncStateStore.defaultLocalWindowDays}');
     // last: a bootstrap that stopped halfway has no cursor, so it is simply done again
-    await state.setCursor((data['cursor'] as num).toInt());
+    await state.setCursor(_whole(data['cursor']));
   }
 
   /// Sends the unsent facts, oldest first, a batch at a time. An item the server accepted (or already had) leaves the
@@ -119,6 +119,9 @@ class SyncRepositoryImpl extends SyncRepository {
     }
   }
 
+  /// A whole number from a number or from text (a bigint can arrive as `"12"`).
+  static int _whole(Object? v) => v is num ? v.toInt() : int.parse('$v');
+
   Future<void> _pull() async {
     var hasMore = true;
     while (hasMore) {
@@ -128,7 +131,7 @@ class SyncRepositoryImpl extends SyncRepository {
       await state.writeJson(SyncStateStore.currenciesKey, data['currencies']);
       await state.writeJson(SyncStateStore.cashKey, data['cash']);
       await _writeFlags(data);
-      await state.setCursor((data['nextCursor'] as num).toInt());
+      await state.setCursor(_whole(data['nextCursor']));
       hasMore = data['hasMore'] == true;
     }
   }

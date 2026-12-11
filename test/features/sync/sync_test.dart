@@ -208,6 +208,13 @@ void main() {
   Future<int> countOf(TableInfo<Table, dynamic> t) async =>
       (await db.select(t).get()).length;
 
+  test('a cursor that arrives as text does not stop the pull', () async {
+    await state.setCursor(7);
+    api.pulls.add({'changes': <String, dynamic>{}, 'nextCursor': '9', 'hasMore': false});
+    expect((await repo.sync()).isRight(), isTrue);
+    expect(await state.cursor, 9);
+  });
+
   test('a version that arrives as text does not stop the sync', () async {
     await ChangesApplier(db).apply({
       'contacts': [
