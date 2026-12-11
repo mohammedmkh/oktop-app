@@ -45,8 +45,14 @@ class SettingsRepositoryImpl extends SettingsRepository {
       }
     }
     final tenantName = tenant is Map ? tenant['name'] as String? : null;
-    final businessName =
-        settings is Map ? settings['businessName'] as String? : null;
+    // the name arrives as text, or as one text per language (`{ar: ..., en: ...}`): Arabic first, then any other
+    final rawName = settings is Map ? settings['businessName'] : null;
+    final businessName = rawName is String
+        ? rawName
+        : rawName is Map
+            ? (rawName['ar'] ?? rawName.values.firstWhere((v) => v is String && v.isNotEmpty, orElse: () => null))
+                as String?
+            : null;
     return BusinessInfo(
       name: (businessName != null && businessName.isNotEmpty)
           ? businessName
