@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:dartz/dartz.dart';
 import 'package:oktop_app/core/connection/network_info.dart';
 import 'package:oktop_app/core/errors/expentions.dart';
@@ -48,9 +49,11 @@ class SyncRepositoryImpl extends SyncRepository {
       } catch (_) {}
       return const Right(null);
     } on ServerException catch (e) {
+      debugPrint('sync failed (server): ${e.errorModel.code} ${e.errorModel.status} ${e.errorModel.detail}');
       return Left(e.errorModel.toFailure());
-    } catch (e) {
+    } catch (e, st) {
       // a reply that is not what the contract promises: keep the data as it was and report
+      debugPrint('sync failed: $e\n$st');
       return Left(Failure(code: 'UNKNOWN', errMessage: e.toString()));
     }
   }

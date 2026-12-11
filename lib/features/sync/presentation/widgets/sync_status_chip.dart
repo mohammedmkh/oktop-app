@@ -60,7 +60,14 @@ class SyncStatusChip extends StatelessWidget {
         };
         return InkWell(
           borderRadius: BorderRadius.circular(20),
-          onTap: () => context.read<SyncCubit>().sync(),
+          onTap: () {
+            // a failed sync says why (the code), so it can be told to whoever fixes it
+            if (state.phase == SyncPhase.failed && state.failureCode != null) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('${t.syncFailed}: ${state.failureCode}')));
+            }
+            context.read<SyncCubit>().sync();
+          },
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
