@@ -107,7 +107,9 @@ class SettingsView extends StatelessWidget {
                     _Item(
                       icon: Icons.currency_exchange,
                       title: t.settingsCurrencies,
-                      subtitle: info?.currency,
+                      subtitle: info == null
+                          ? null
+                          : [for (final c in info.currencies) Money.symbol(c)].join('  ·  '),
                     ),
                     // a warning on a customer who takes too much on credit in a month; never a refusal
                     _Item(

@@ -9,7 +9,11 @@ class BusinessInfo {
     this.supportWhatsapp = '',
     this.monthlyDebtLimit = 0,
     this.currencyExponent = 2,
+    this.currencies = const [],
   });
+
+  /// Every currency the business works in (the operator's switch decides them), its own first.
+  final List<String> currencies;
 
   /// Decimals of the business currency (2 for ILS, 3 for JOD).
   final int currencyExponent;

@@ -32,10 +32,15 @@ class SettingsRepositoryImpl extends SettingsRepository {
     final currencies = await state.readJson(SyncStateStore.currenciesKey);
     final code = tenant is Map ? tenant['currency'] as String? : null;
     var exponent = 2;
+    final working = <String>[if (code != null && code.isNotEmpty) code];
     if (currencies is List) {
       for (final c in currencies) {
-        if (c is Map && c['code'] == code && c['exponent'] is num) {
+        if (c is! Map) continue;
+        if (c['code'] == code && c['exponent'] is num) {
           exponent = (c['exponent'] as num).toInt();
+        }
+        if (c['enabled'] != false && c['code'] is String && !working.contains(c['code'])) {
+          working.add(c['code'] as String);
         }
       }
     }
@@ -53,6 +58,7 @@ class SettingsRepositoryImpl extends SettingsRepository {
       supportWhatsapp:
           support is Map ? support['whatsapp']?.toString() ?? '' : '',
       currencyExponent: exponent,
+      currencies: working,
       monthlyDebtLimit: settings is Map && settings['monthlyDebtLimit'] is num
           ? (settings['monthlyDebtLimit'] as num).toInt()
           : 0,
