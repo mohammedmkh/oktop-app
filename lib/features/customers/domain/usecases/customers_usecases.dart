@@ -33,3 +33,12 @@ class AddCustomerUseCase {
           String kind = 'customer'}) =>
       repository.addCustomer(name: name, phone: phone, kind: kind);
 }
+
+class DeleteCustomerUseCase {
+  DeleteCustomerUseCase({required this.repository});
+
+  final CustomersRepository repository;
+
+  Future<Either<Failure, void>> call(String id) =>
+      repository.deleteCustomer(id);
+}

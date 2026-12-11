@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/features/customers/domain/entities/customer_item.dart';
 import 'package:oktop_app/features/customers/domain/usecases/customers_usecases.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
@@ -209,6 +210,7 @@ class CustomerCubit extends Cubit<CustomerState> {
   final WatchEntriesUseCase watchEntriesUseCase;
   final FetchOnlineEntriesUseCase fetchOnlineEntriesUseCase;
   final GetLocalWindowDaysUseCase getLocalWindowDaysUseCase;
+  final DeleteCustomerUseCase deleteCustomerUseCase;
   final DateTime Function() _clock;
 
   CustomerCubit({
@@ -216,6 +218,7 @@ class CustomerCubit extends Cubit<CustomerState> {
     required this.watchEntriesUseCase,
     required this.fetchOnlineEntriesUseCase,
     required this.getLocalWindowDaysUseCase,
+    required this.deleteCustomerUseCase,
     DateTime Function()? clock,
   })  : _clock = clock ?? DateTime.now,
         super(const CustomerState());
@@ -256,6 +259,10 @@ class CustomerCubit extends Cubit<CustomerState> {
       )),
     );
   }
+
+  /// Soft delete: gone from the phone's lists, kept on the server. `null` = done.
+  Future<Failure?> delete() async =>
+      (await deleteCustomerUseCase(_id)).fold((f) => f, (_) => null);
 
   @override
   Future<void> close() {

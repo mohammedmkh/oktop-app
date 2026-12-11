@@ -243,10 +243,55 @@ class _Header extends StatelessWidget {
               ],
             ),
           ),
+          IconButton(
+            tooltip: t.personDelete,
+            icon: const Icon(Icons.delete_outline),
+            color: Colors.white,
+            onPressed: () => _confirmDelete(context, person),
+          ),
         ],
       ),
     );
   }
+}
+
+/// Asks first; a person who still owes (or is owed) gets the amount in the question. Soft: the server keeps everything.
+Future<void> _confirmDelete(BuildContext context, CustomerItem person) async {
+  final t = AppLocalizations.of(context)!;
+  final cubit = context.read<CustomerCubit>();
+  final owed = [
+    for (final b in person.balances)
+      if (b.amount != 0)
+        Money.show(b.amount.abs(), exponent: b.exponent, currency: b.currency)
+  ].join(' + ');
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(t.personDeleteTitle(person.name)),
+      content: Text([
+        if (owed.isNotEmpty) t.personDeleteOwed(owed),
+        t.personDeleteBody,
+      ].join('\n\n')),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(t.cancel)),
+        TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.expense),
+            child: Text(t.personDelete)),
+      ],
+    ),
+  );
+  if (ok != true || !context.mounted) return;
+  final failure = await cubit.delete();
+  if (!context.mounted) return;
+  if (failure != null) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(t.failureText(failure))));
+    return;
+  }
+  context.pop();
 }
 
 class _BalanceCard extends StatelessWidget {

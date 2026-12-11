@@ -2505,6 +2505,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مرحباً {name}، رصيدك لدى {business}: {amounts}. شكراً لك.'**
   String reminderMessage(String name, String business, String amounts);
+
+  /// No description provided for @personDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get personDelete;
+
+  /// No description provided for @personDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف {name}؟'**
+  String personDeleteTitle(String name);
+
+  /// No description provided for @personDeleteOwed.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيده الآن {amount}.'**
+  String personDeleteOwed(String amount);
+
+  /// No description provided for @personDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يختفي من القائمة على جوالك، وتبقى حركاته محفوظة على السيرفر.'**
+  String get personDeleteBody;
 }
 
 class _AppLocalizationsDelegate

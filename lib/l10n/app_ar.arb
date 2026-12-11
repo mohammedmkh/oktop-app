@@ -536,5 +536,11 @@
   "reportSearch": "ابحث في {count} حركة",
   "@reportSearch": {"placeholders": {"count": {"type": "int"}}},
   "reminderMessage": "مرحباً {name}، رصيدك لدى {business}: {amounts}. شكراً لك.",
-  "@reminderMessage": {"placeholders": {"name": {"type": "String"}, "business": {"type": "String"}, "amounts": {"type": "String"}}}
+  "@reminderMessage": {"placeholders": {"name": {"type": "String"}, "business": {"type": "String"}, "amounts": {"type": "String"}}},
+  "personDelete": "حذف",
+  "personDeleteTitle": "حذف {name}؟",
+  "@personDeleteTitle": { "placeholders": { "name": { "type": "String" } } },
+  "personDeleteOwed": "رصيده الآن {amount}.",
+  "@personDeleteOwed": { "placeholders": { "amount": { "type": "String" } } },
+  "personDeleteBody": "يختفي من القائمة على جوالك، وتبقى حركاته محفوظة على السيرفر."
 }

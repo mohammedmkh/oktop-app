@@ -16,4 +16,7 @@ abstract class CustomersRepository {
   /// [kind] is `customer` or `trader`; it never changes afterwards.
   Future<Either<Failure, String>> addCustomer(
       {required String name, String phone = '', String kind = 'customer'});
+
+  /// Removes a customer or trader from the phone's lists. Soft: the server keeps the person and every entry.
+  Future<Either<Failure, void>> deleteCustomer(String id);
 }

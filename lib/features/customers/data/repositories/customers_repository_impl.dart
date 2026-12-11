@@ -111,6 +111,23 @@ class CustomersRepositoryImpl extends CustomersRepository {
     }
   }
 
+  @override
+  Future<Either<Failure, void>> deleteCustomer(String id) async {
+    try {
+      await outbox.record(
+        kind: 'contact.update',
+        payload: {'id': id, 'archived': true},
+        applyLocal: () =>
+            (db.delete(db.contacts)..where((t) => t.id.equals(id))).go(),
+      );
+      return const Right(null);
+    } on SubscriptionInactiveException {
+      return Left(SubscriptionInactiveException.failure);
+    } catch (e) {
+      return Left(Failure(code: 'UNKNOWN', errMessage: e.toString()));
+    }
+  }
+
   /// `+970598099091` and `0598099091` are the same number: compare the last nine digits.
   static bool _sameNumber(String a, String b) {
     String tail(String v) => v.length > 9 ? v.substring(v.length - 9) : v;

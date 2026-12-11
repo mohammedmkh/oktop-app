@@ -1323,4 +1323,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String reminderMessage(String name, String business, String amounts) {
     return 'مرحباً $name، رصيدك لدى $business: $amounts. شكراً لك.';
   }
+
+  @override
+  String get personDelete => 'حذف';
+
+  @override
+  String personDeleteTitle(String name) {
+    return 'حذف $name؟';
+  }
+
+  @override
+  String personDeleteOwed(String amount) {
+    return 'رصيده الآن $amount.';
+  }
+
+  @override
+  String get personDeleteBody =>
+      'يختفي من القائمة على جوالك، وتبقى حركاته محفوظة على السيرفر.';
 }
