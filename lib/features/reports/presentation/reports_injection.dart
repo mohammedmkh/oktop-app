@@ -6,5 +6,6 @@ void initReportsDependencies() {
   getIt.registerFactory(() => ReportsCubit(
         watchEntriesUseCase: getIt(),
         watchCustomersUseCase: getIt(),
+        watchCashUseCase: getIt(),
       ));
 }

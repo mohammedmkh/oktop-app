@@ -2392,6 +2392,204 @@ abstract class AppLocalizations {
   /// **'ديون وتسديدات الزبائن'**
   String get reportDebtsAndRepayments;
 
+  /// No description provided for @periodCustom.
+  ///
+  /// In ar, this message translates to:
+  /// **'مخصّص'**
+  String get periodCustom;
+
+  /// No description provided for @reportNet.
+  ///
+  /// In ar, this message translates to:
+  /// **'صافي موقفك الآن'**
+  String get reportNet;
+
+  /// No description provided for @reportNetHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما لك على الزبائن ناقص ما عليك للتجار'**
+  String get reportNetHint;
+
+  /// No description provided for @reportCustomersOweYou.
+  ///
+  /// In ar, this message translates to:
+  /// **'لك على الزبائن'**
+  String get reportCustomersOweYou;
+
+  /// No description provided for @reportAtCustomers.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند {n} زبوناً'**
+  String reportAtCustomers(int n);
+
+  /// No description provided for @reportYouOweTraders.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليك للتجار'**
+  String get reportYouOweTraders;
+
+  /// No description provided for @reportToTraders.
+  ///
+  /// In ar, this message translates to:
+  /// **'لـ {n} تجار'**
+  String reportToTraders(int n);
+
+  /// No description provided for @reportCashNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقدية في الصندوق الآن'**
+  String get reportCashNow;
+
+  /// No description provided for @reportCashFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'من دفتر النقدية'**
+  String get reportCashFrom;
+
+  /// No description provided for @statCustomers.
+  ///
+  /// In ar, this message translates to:
+  /// **'زبون'**
+  String get statCustomers;
+
+  /// No description provided for @statOwing.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليهم دين'**
+  String get statOwing;
+
+  /// No description provided for @statLate.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخرون +30 يوم'**
+  String get statLate;
+
+  /// No description provided for @statTraders.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجار'**
+  String get statTraders;
+
+  /// No description provided for @reportTopDebtors.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكثر من عليهم ديون'**
+  String get reportTopDebtors;
+
+  /// No description provided for @reportLastMove.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر حركة: {date}'**
+  String reportLastMove(String date);
+
+  /// No description provided for @reportNoMove.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا حركة بعد'**
+  String get reportNoMove;
+
+  /// No description provided for @reportPeriodTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حركة المدة'**
+  String get reportPeriodTitle;
+
+  /// No description provided for @reportRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'{from} – {to}'**
+  String reportRange(String from, String to);
+
+  /// No description provided for @reportVsYesterday.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمس'**
+  String get reportVsYesterday;
+
+  /// No description provided for @reportVsLastWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسبوع السابق'**
+  String get reportVsLastWeek;
+
+  /// No description provided for @reportVsLastMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفس الأيام من الشهر الماضي'**
+  String get reportVsLastMonth;
+
+  /// No description provided for @reportVsBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدة السابقة'**
+  String get reportVsBefore;
+
+  /// No description provided for @reportUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'↑ {p}% عن {vs}'**
+  String reportUp(int p, String vs);
+
+  /// No description provided for @reportDown.
+  ///
+  /// In ar, this message translates to:
+  /// **'↓ {p}% عن {vs}'**
+  String reportDown(int p, String vs);
+
+  /// No description provided for @reportSame.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثل {vs}'**
+  String reportSame(String vs);
+
+  /// No description provided for @reportCollect.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسبة التحصيل'**
+  String get reportCollect;
+
+  /// No description provided for @reportCollectText.
+  ///
+  /// In ar, this message translates to:
+  /// **'من كل 100 دين جديد، رجع لك {n}'**
+  String reportCollectText(String n);
+
+  /// No description provided for @reportCollectPrev.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدة السابقة: {p}%'**
+  String reportCollectPrev(int p);
+
+  /// No description provided for @chartCustomers.
+  ///
+  /// In ar, this message translates to:
+  /// **'الزبائن'**
+  String get chartCustomers;
+
+  /// No description provided for @chartTraders.
+  ///
+  /// In ar, this message translates to:
+  /// **'التجار'**
+  String get chartTraders;
+
+  /// No description provided for @chartCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقدية'**
+  String get chartCash;
+
+  /// No description provided for @reportMostActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكثر الزبائن حركة'**
+  String get reportMostActive;
+
+  /// No description provided for @reportActiveLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} حركة · أخذ {took} · سدّد {paid}'**
+  String reportActiveLine(int n, String took, String paid);
+
   /// No description provided for @reportEmpty.
   ///
   /// In ar, this message translates to:

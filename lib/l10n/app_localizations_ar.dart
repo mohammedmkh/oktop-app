@@ -1260,6 +1260,125 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reportDebtsAndRepayments => 'ديون وتسديدات الزبائن';
 
   @override
+  String get periodCustom => 'مخصّص';
+
+  @override
+  String get reportNet => 'صافي موقفك الآن';
+
+  @override
+  String get reportNetHint => 'ما لك على الزبائن ناقص ما عليك للتجار';
+
+  @override
+  String get reportCustomersOweYou => 'لك على الزبائن';
+
+  @override
+  String reportAtCustomers(int n) {
+    return 'عند $n زبوناً';
+  }
+
+  @override
+  String get reportYouOweTraders => 'عليك للتجار';
+
+  @override
+  String reportToTraders(int n) {
+    return 'لـ $n تجار';
+  }
+
+  @override
+  String get reportCashNow => 'النقدية في الصندوق الآن';
+
+  @override
+  String get reportCashFrom => 'من دفتر النقدية';
+
+  @override
+  String get statCustomers => 'زبون';
+
+  @override
+  String get statOwing => 'عليهم دين';
+
+  @override
+  String get statLate => 'متأخرون +30 يوم';
+
+  @override
+  String get statTraders => 'تجار';
+
+  @override
+  String get reportTopDebtors => 'أكثر من عليهم ديون';
+
+  @override
+  String reportLastMove(String date) {
+    return 'آخر حركة: $date';
+  }
+
+  @override
+  String get reportNoMove => 'بلا حركة بعد';
+
+  @override
+  String get reportPeriodTitle => 'حركة المدة';
+
+  @override
+  String reportRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get reportVsYesterday => 'أمس';
+
+  @override
+  String get reportVsLastWeek => 'الأسبوع السابق';
+
+  @override
+  String get reportVsLastMonth => 'نفس الأيام من الشهر الماضي';
+
+  @override
+  String get reportVsBefore => 'المدة السابقة';
+
+  @override
+  String reportUp(int p, String vs) {
+    return '↑ $p% عن $vs';
+  }
+
+  @override
+  String reportDown(int p, String vs) {
+    return '↓ $p% عن $vs';
+  }
+
+  @override
+  String reportSame(String vs) {
+    return 'مثل $vs';
+  }
+
+  @override
+  String get reportCollect => 'نسبة التحصيل';
+
+  @override
+  String reportCollectText(String n) {
+    return 'من كل 100 دين جديد، رجع لك $n';
+  }
+
+  @override
+  String reportCollectPrev(int p) {
+    return 'المدة السابقة: $p%';
+  }
+
+  @override
+  String get chartCustomers => 'الزبائن';
+
+  @override
+  String get chartTraders => 'التجار';
+
+  @override
+  String get chartCash => 'النقدية';
+
+  @override
+  String get reportMostActive => 'أكثر الزبائن حركة';
+
+  @override
+  String reportActiveLine(int n, String took, String paid) {
+    return '$n حركة · أخذ $took · سدّد $paid';
+  }
+
+  @override
   String get reportEmpty => 'لا حركات في هذه المدة';
 
   @override
