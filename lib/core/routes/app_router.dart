@@ -138,10 +138,14 @@ final GoRouter router = GoRouter(
               currency: q['currency'],
             );
         },
-        // the amount keypad with a calculator; `trader=1` words it for a trader, `balance` shows what it becomes
+        // the amount keypad with a calculator; `trader=1` words it for a trader, `balances` (`ILS:6000,USD:1000`) shows
+        // what the balance in the picked currency becomes
         child: QuickEntryView(
           trader: state.uri.queryParameters['trader'] == '1',
-          balance: int.tryParse(state.uri.queryParameters['balance'] ?? ''),
+          balances: state.uri.queryParameters.containsKey('contact')
+              ? QuickEntryView.parseBalances(
+                  state.uri.queryParameters['balances'])
+              : null,
         ),
       ),
     ),

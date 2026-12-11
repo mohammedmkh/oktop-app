@@ -25,7 +25,6 @@ class CustomerView extends StatelessWidget {
   /// The amount screen for this person; [amount] (minor units) fills a full repayment.
   static String _newEntry(CustomerItem c, String kind,
       {int? amount, String? currency}) {
-    final owed = c.balances.isEmpty ? null : c.balances.first;
     final q = Uri(queryParameters: {
       'kind': kind,
       'contact': c.id,
@@ -34,8 +33,10 @@ class CustomerView extends StatelessWidget {
       if (amount != null) 'amount': '$amount',
       if (currency != null) 'currency': currency,
       if (c.isTrader) 'trader': '1',
-      if (owed != null && (currency == null || currency == owed.currency))
-        'balance': '${owed.amount}',
+      // every currency's balance: the amount screen shows the one of the currency picked there
+      if (c.balances.isNotEmpty)
+        'balances':
+            [for (final b in c.balances) '${b.currency}:${b.amount}'].join(','),
     }).query;
     return '/entries/new?$q';
   }

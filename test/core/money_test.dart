@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oktop_app/core/utils/calculator.dart';
 import 'package:oktop_app/core/utils/money.dart';
+import 'package:oktop_app/features/entries/presentation/views/quick_entry_view.dart';
 
 void main() {
   group('format', () {
@@ -126,5 +127,11 @@ void main() {
     expect(Calculator.evaluate('12+', exponent: 2), isNull);
     expect(Calculator.evaluate('5÷0', exponent: 2), isNull);
     expect(Calculator.evaluate('5−9', exponent: 2), isNull);
+  });
+
+  test('the amount screen keeps each currency\'s balance apart (a dollar entry never lands on the shekel balance)', () {
+    final b = QuickEntryView.parseBalances('ILS:6000,USD:1000');
+    expect(b, {'ILS': 6000, 'USD': 1000});
+    expect(QuickEntryView.parseBalances(null), isEmpty);
   });
 }

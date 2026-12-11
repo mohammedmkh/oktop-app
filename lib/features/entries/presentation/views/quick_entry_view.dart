@@ -15,13 +15,21 @@ import 'package:oktop_app/l10n/app_localizations.dart';
 /// Recording an amount the quick way: a big figure typed on a keypad with a calculator (`12 + 8.5 + 25`), the kind as two
 /// tabs, and the date, currency and note one tap away. For a person (a customer or a trader) or for the cash book.
 class QuickEntryView extends StatefulWidget {
-  const QuickEntryView({super.key, this.trader = false, this.balance});
+  const QuickEntryView({super.key, this.trader = false, this.balances});
 
   /// The person is a trader: «اشتريت منه» / «دفعت له» in place of «أخذ بالدين» / «سدّد».
   final bool trader;
 
-  /// What the person owes now (minor units of the form's currency), to show what it will become.
-  final int? balance;
+  /// What the person owes now, per currency (minor units), to show what it will become; `null` for the cash book.
+  final Map<String, int>? balances;
+
+  /// `ILS:6000,USD:1000` → {ILS: 6000, USD: 1000}; a malformed part is skipped.
+  static Map<String, int> parseBalances(String? raw) => {
+        for (final part in (raw ?? '').split(','))
+          if (part.split(':').length == 2 &&
+              int.tryParse(part.split(':')[1]) != null)
+            part.split(':')[0]: int.parse(part.split(':')[1])
+      };
 
   @override
   State<QuickEntryView> createState() => _QuickEntryViewState();
@@ -157,7 +165,10 @@ class _QuickEntryViewState extends State<QuickEntryView> {
             .firstWhere((k) => k.$1 == s.entryKind, orElse: () => kinds.first)
             .$2;
         final total = s.amount;
-        final balance = widget.balance;
+        // the balance in the currency picked on this screen; none in it yet is zero, never another currency's
+        final balance = widget.balances == null
+            ? null
+            : (widget.balances![s.currency] ?? 0);
         int? after;
         if (balance != null && total != null && s.needsCustomer) {
           after = s.entryKind == 'debt' ? balance + total : balance - total;
