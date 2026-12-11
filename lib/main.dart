@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:oktop_app/app/oktop_app.dart';
 import 'package:oktop_app/core/database/api/token_store.dart';
 import 'package:oktop_app/core/database/cache/cache_helper.dart';
@@ -8,6 +9,8 @@ import 'package:oktop_app/features/reminders/domain/repositories/reminders_repos
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // the app is portrait only; turning the phone never rotates it
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   setupServiceLocator();
   await getIt<CacheHelper>().init();
   // the first read of the secure storage is slow; do it while the launch screen is still showing
