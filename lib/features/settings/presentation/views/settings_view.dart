@@ -109,6 +109,21 @@ class SettingsView extends StatelessWidget {
                       title: t.settingsCurrencies,
                       subtitle: info?.currency,
                     ),
+                    // a warning on a customer who takes too much on credit in a month; never a refusal
+                    _Item(
+                      icon: Icons.speed_outlined,
+                      title: t.debtLimitTitle,
+                      subtitle: info == null
+                          ? null
+                          : info.monthlyDebtLimit > 0
+                              ? Money.show(info.monthlyDebtLimit,
+                                  exponent: info.currencyExponent,
+                                  currency: info.currency)
+                              : t.debtLimitNone,
+                      onTap: info == null
+                          ? null
+                          : () => _editDebtLimit(context, info),
+                    ),
                     BlocBuilder<SyncCubit, SyncState>(
                       builder: (context, sync) => _Item(
                         icon: Icons.sync,
@@ -307,6 +322,84 @@ Future<void> _chooseLayout(BuildContext context, ShopLayout current) async {
     ),
   );
   if (picked != null && picked != current) await cubit.choose(picked);
+}
+
+/// «حدّ الدين خلال الشهر»: one amount for every customer; empty or zero = no limit. Saved on the server, so every phone of
+/// the business shows the same.
+Future<void> _editDebtLimit(BuildContext context, BusinessInfo info) async {
+  final t = AppLocalizations.of(context)!;
+  final cubit = context.read<BusinessInfoCubit>();
+  final messenger = ScaffoldMessenger.of(context);
+  final controller = TextEditingController(
+      text: info.monthlyDebtLimit > 0
+          ? Money.format(info.monthlyDebtLimit,
+                  exponent: info.currencyExponent)
+              .replaceAll(',', '')
+          : '');
+  final minor = await showModalBottomSheet<int>(
+    context: context,
+    isScrollControlled: true,
+    builder: (context) => Padding(
+      padding: EdgeInsets.fromLTRB(
+          18, 16, 18, 16 + MediaQuery.viewInsetsOf(context).bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(t.debtLimitTitle,
+              style:
+                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          Text(t.debtLimitSheetHint,
+              style: const TextStyle(fontSize: 12.5, color: AppColors.ink2)),
+          const SizedBox(height: 12),
+          TextField(
+            controller: controller,
+            autofocus: true,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+            decoration: InputDecoration(
+                suffixText: Money.symbol(info.currency),
+                border: const OutlineInputBorder()),
+          ),
+          const SizedBox(height: 8),
+          Text(t.debtLimitNote,
+              style: const TextStyle(fontSize: 11.5, color: AppColors.ink3)),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              if (info.monthlyDebtLimit > 0)
+                TextButton(
+                    onPressed: () => Navigator.pop(context, 0),
+                    child: Text(t.debtLimitClear)),
+              const Spacer(),
+              FilledButton(
+                onPressed: () {
+                  final text = controller.text.trim();
+                  final v = text.isEmpty
+                      ? 0
+                      : Money.parse(text, exponent: info.currencyExponent);
+                  if (v == null || v < 0) {
+                    messenger.showSnackBar(
+                        SnackBar(content: Text(t.debtLimitInvalid)));
+                    return;
+                  }
+                  Navigator.pop(context, v);
+                },
+                child: Text(t.debtLimitSave),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+  controller.dispose();
+  if (minor == null || minor == info.monthlyDebtLimit) return;
+  final failure = await cubit.saveMonthlyDebtLimit(minor);
+  if (failure != null) {
+    messenger.showSnackBar(SnackBar(content: Text(t.failureText(failure))));
+  }
 }
 
 /// What the server refused, with its reason: the facts stay on the phone and are not sent again.

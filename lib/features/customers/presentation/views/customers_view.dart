@@ -11,6 +11,7 @@ import 'package:oktop_app/core/widgets/soft_card.dart';
 import 'package:oktop_app/core/widgets/total_tile.dart';
 import 'package:oktop_app/features/customers/domain/entities/customer_item.dart';
 import 'package:oktop_app/features/customers/presentation/cubit/customers_cubits.dart';
+import 'package:oktop_app/features/customers/presentation/widgets/debt_limit_strip.dart';
 import 'package:oktop_app/features/settings/domain/entities/business_info.dart';
 import 'package:oktop_app/features/settings/presentation/cubit/business_info_cubit.dart';
 import 'package:oktop_app/features/sync/presentation/widgets/sync_status_chip.dart';
@@ -298,6 +299,36 @@ class _PersonRow extends StatelessWidget {
                             style: const TextStyle(
                                 fontSize: 15.5, fontWeight: FontWeight.w600)),
                       ),
+                      if (person.limitLevel == DebtLimitLevel.reached) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 1),
+                          decoration: BoxDecoration(
+                              color: AppColors.expenseSoft,
+                              borderRadius: BorderRadius.circular(6)),
+                          child: Text(t.debtLimitBadge,
+                              style: const TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.expense)),
+                        ),
+                      ] else if (person.limitLevel == DebtLimitLevel.near) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 1),
+                          decoration: BoxDecoration(
+                              color: AppColors.payableSoft,
+                              borderRadius: BorderRadius.circular(6)),
+                          child: Text('${person.limitPercent}%',
+                              textDirection: TextDirection.ltr,
+                              style: const TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.payable)),
+                        ),
+                      ],
                       if (late && last != null) ...[
                         const SizedBox(width: 6),
                         Container(
@@ -323,6 +354,21 @@ class _PersonRow extends StatelessWidget {
                           : '${t.lastMove}: ${_when(t, last)}',
                       style:
                           const TextStyle(fontSize: 12, color: AppColors.ink3)),
+                  // close to this month's debt limit, or at it: a thin bar, nothing at all before 80%
+                  if (person.limitLevel == DebtLimitLevel.near ||
+                      person.limitLevel == DebtLimitLevel.reached)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 5, left: 18),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(3),
+                        child: LinearProgressIndicator(
+                          value: person.limitUsed,
+                          minHeight: 3,
+                          color: debtLimitColors(person.limitLevel).bar,
+                          backgroundColor: Colors.black.withValues(alpha: 0.08),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),

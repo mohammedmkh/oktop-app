@@ -601,5 +601,18 @@
   "quickRateMissing": "اكتب سعر اليوم",
   "quickRateTitle": "سعر {currency} اليوم بـ {books}",
   "@quickRateTitle": {"placeholders": {"currency": {"type": "String"}, "books": {"type": "String"}}},
-  "quickRateHint": "مثلاً 3.65"
+  "quickRateHint": "مثلاً 3.65",
+  "debtLimitTitle": "حدّ الدين خلال الشهر",
+  "debtLimitNone": "غير محدّد",
+  "debtLimitHint": "تنبيه عند اقتراب الزبون من الحد",
+  "debtLimitSheetHint": "أقصى ما تريد أن يأخذه الزبون الواحد دَيناً في الشهر. يُحسب من أول الشهر، ويبدأ من الصفر كل شهر.",
+  "debtLimitNote": "تنبيه فقط: لا يمنع تسجيل أي دين. يظهر التحذير بالأصفر عند 80% وبالأحمر عند 100%.",
+  "debtLimitSave": "حفظ",
+  "debtLimitClear": "إلغاء الحد",
+  "debtLimitInvalid": "اكتب مبلغاً صحيحاً",
+  "debtLimitStrip": "حد الشهر",
+  "debtLimitReachedNote": "وصل الحد. تأكد قبل أن تزيد عليه.",
+  "debtLimitBadge": "وصل الحد",
+  "debtLimitWarn": "هذا الدين سيجعل {name} {after} من {limit} هذا الشهر ({percent}%). تجاوز الحد، ويمكنك المتابعة.",
+  "@debtLimitWarn": {"placeholders": {"name": {"type": "String"}, "after": {"type": "String"}, "limit": {"type": "String"}, "percent": {"type": "int"}}}
 }

@@ -1527,4 +1527,44 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quickRateHint => 'مثلاً 3.65';
+
+  @override
+  String get debtLimitTitle => 'حدّ الدين خلال الشهر';
+
+  @override
+  String get debtLimitNone => 'غير محدّد';
+
+  @override
+  String get debtLimitHint => 'تنبيه عند اقتراب الزبون من الحد';
+
+  @override
+  String get debtLimitSheetHint =>
+      'أقصى ما تريد أن يأخذه الزبون الواحد دَيناً في الشهر. يُحسب من أول الشهر، ويبدأ من الصفر كل شهر.';
+
+  @override
+  String get debtLimitNote =>
+      'تنبيه فقط: لا يمنع تسجيل أي دين. يظهر التحذير بالأصفر عند 80% وبالأحمر عند 100%.';
+
+  @override
+  String get debtLimitSave => 'حفظ';
+
+  @override
+  String get debtLimitClear => 'إلغاء الحد';
+
+  @override
+  String get debtLimitInvalid => 'اكتب مبلغاً صحيحاً';
+
+  @override
+  String get debtLimitStrip => 'حد الشهر';
+
+  @override
+  String get debtLimitReachedNote => 'وصل الحد. تأكد قبل أن تزيد عليه.';
+
+  @override
+  String get debtLimitBadge => 'وصل الحد';
+
+  @override
+  String debtLimitWarn(String name, String after, String limit, int percent) {
+    return 'هذا الدين سيجعل $name $after من $limit هذا الشهر ($percent%). تجاوز الحد، ويمكنك المتابعة.';
+  }
 }

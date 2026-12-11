@@ -25,7 +25,7 @@ class CustomersRepositoryImpl extends CustomersRepository {
   /// Re-reads when a contact changes, when something is waiting to be sent (it changes a balance) or when the
   /// currencies change.
   Stream<void> get _changes => db.customSelect('select 1',
-      readsFrom: {db.contacts, db.outbox, db.syncState}).watch();
+      readsFrom: {db.contacts, db.outbox, db.syncState, db.transactions}).watch();
 
   @override
   Stream<List<CustomerItem>> watchCustomers(
@@ -188,7 +188,27 @@ class CustomersRepositoryImpl extends CustomersRepository {
       final localCounts = t.status != 'void';
       add(t.contactId, t.entryKind, t.currency, t.amount, (localCounts ? 1 : 0) - (serverCounts ? 1 : 0));
     }
-    return _Context(def, exponents, pending);
+    // what each customer took on credit since the first of this month, and the limit the vendor set (a warning only)
+    final settings = await state.readJson(SyncStateStore.settingsKey);
+    final rawLimit = settings is Map ? settings['monthlyDebtLimit'] : null;
+    final limit = rawLimit is num ? rawLimit.toInt() : 0;
+    final monthTaken = <String, int>{};
+    if (limit > 0 && def.isNotEmpty) {
+      final now = DateTime.now();
+      final from = '${now.year}-${now.month.toString().padLeft(2, '0')}-01';
+      final debts = await (db.select(db.transactions)
+            ..where((t) =>
+                t.entryKind.equals('debt') &
+                t.status.equals('void').not() &
+                t.currency.equals(def) &
+                t.businessDate.isBiggerOrEqualValue(from) &
+                t.contactId.isNotNull()))
+          .get();
+      for (final d in debts) {
+        monthTaken[d.contactId!] = (monthTaken[d.contactId!] ?? 0) + d.amount;
+      }
+    }
+    return _Context(def, exponents, pending, limit, monthTaken);
   }
 
   CustomerItem _item(ContactRow r, _Context ctx) {
@@ -212,6 +232,10 @@ class CustomersRepositoryImpl extends CustomersRepository {
           CurrencyAmount(
               currency: c, exponent: ctx.exponents[c] ?? 2, amount: sums[c]!),
       ],
+      monthTaken: ctx.monthTaken[r.id] ?? 0,
+      monthLimit: r.kind == 'customer' ? ctx.limit : 0,
+      limitCurrency: ctx.defaultCurrency,
+      limitExponent: ctx.exponents[ctx.defaultCurrency] ?? 2,
       // something recorded on the phone and not sent yet is a movement of today, not a debt nobody touched
       lastEntryAt: ctx.pending.containsKey(r.id) ? DateTime.now().toUtc().toIso8601String() : r.lastEntryAt,
     );
@@ -219,11 +243,15 @@ class CustomersRepositoryImpl extends CustomersRepository {
 }
 
 class _Context {
-  const _Context(this.defaultCurrency, this.exponents, this.pending);
+  const _Context(this.defaultCurrency, this.exponents, this.pending, this.limit, this.monthTaken);
 
   final String defaultCurrency;
   final Map<String, int> exponents;
 
   /// Per customer id, per currency: debts minus repayments recorded on the phone and not sent yet.
   final Map<String, Map<String, int>> pending;
+
+  /// The monthly debt limit in minor units of the default currency (0 = none) and what each customer took this month.
+  final int limit;
+  final Map<String, int> monthTaken;
 }

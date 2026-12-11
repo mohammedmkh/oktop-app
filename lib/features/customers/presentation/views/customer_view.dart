@@ -5,6 +5,7 @@ import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/core/errors/failure_texts.dart';
 import 'package:oktop_app/core/functions/open_link.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
+import 'package:oktop_app/features/customers/presentation/widgets/debt_limit_strip.dart';
 import 'package:oktop_app/core/utils/money.dart';
 import 'package:oktop_app/core/widgets/person_avatar.dart';
 import 'package:oktop_app/core/widgets/round_action.dart';
@@ -33,6 +34,11 @@ class CustomerView extends StatelessWidget {
       if (amount != null) 'amount': '$amount',
       if (currency != null) 'currency': currency,
       if (c.isTrader) 'trader': '1',
+      // this month's debts and the limit, for the warning on the amount screen
+      if (!c.isTrader && c.monthLimit > 0) ...{
+        'monthTaken': '${c.monthTaken}',
+        'monthLimit': '${c.monthLimit}',
+      },
       // every currency's balance: the amount screen shows the one of the currency picked there
       if (c.balances.isNotEmpty)
         'balances':
@@ -123,6 +129,13 @@ class CustomerView extends StatelessWidget {
                         ],
                       ),
                     ),
+                    if (c.limitUsed != null)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
+                          child: DebtLimitStrip(person: c),
+                        ),
+                      ),
                     if (!c.isTrader && c.standing == CustomerStanding.owes)
                       SliverToBoxAdapter(
                         child: Padding(

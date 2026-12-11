@@ -124,7 +124,9 @@ Widget app(SyncCubit sync) => MaterialApp(
           BlocProvider(
             create: (_) => BusinessInfoCubit(
                 getBusinessInfoUseCase:
-                    GetBusinessInfoUseCase(repository: FakeSettings())),
+                    GetBusinessInfoUseCase(repository: FakeSettings()),
+                saveMonthlyDebtLimitUseCase:
+                    SaveMonthlyDebtLimitUseCase(repository: FakeSettings())),
           ),
         ],
         child: const HomeView(),

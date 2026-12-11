@@ -15,7 +15,17 @@ import 'package:oktop_app/l10n/app_localizations.dart';
 /// Recording an amount the quick way: a big figure typed on a keypad with a calculator (`12 + 8.5 + 25`), the kind as two
 /// tabs, and the date, currency and note one tap away. For a person (a customer or a trader) or for the cash book.
 class QuickEntryView extends StatefulWidget {
-  const QuickEntryView({super.key, this.trader = false, this.balances});
+  const QuickEntryView(
+      {super.key,
+      this.trader = false,
+      this.balances,
+      this.monthTaken = 0,
+      this.monthLimit = 0});
+
+  /// What this customer took on credit this calendar month and the monthly limit, in the business currency (minor
+  /// units; no limit = 0): a debt that reaches the limit shows a red warning, and is still saved.
+  final int monthTaken;
+  final int monthLimit;
 
   /// The person is a trader: «اشتريت منه» / «دفعت له» in place of «أخذ بالدين» / «سدّد».
   final bool trader;
@@ -158,6 +168,22 @@ class _QuickEntryViewState extends State<QuickEntryView> {
     return [('payment', t.cashAddIncome), ('expense', t.cashAddExpense)];
   }
 
+  /// What the customer's month would add up to with this debt, when that reaches the limit; `null` otherwise (no limit, not
+  /// a customer's debt, another currency than the business's, or still under it).
+  int? _overLimit(EntryFormState s, int? total) {
+    final ctx = s.context;
+    if (widget.monthLimit <= 0 ||
+        widget.trader ||
+        ctx == null ||
+        total == null ||
+        s.entryKind != 'debt' ||
+        s.currency != ctx.currency) {
+      return null;
+    }
+    final after = widget.monthTaken + total;
+    return after >= widget.monthLimit ? after : null;
+  }
+
   /// Red for money that leaves or a debt outside, green for money in, amber for a purchase on credit.
   Color _color(EntryFormState s) => switch (s.entryKind) {
         'debt' => widget.trader ? AppColors.payable : AppColors.expense,
@@ -293,6 +319,41 @@ class _QuickEntryViewState extends State<QuickEntryView> {
                         style: const TextStyle(
                             color: AppColors.ink2, fontSize: 13.5),
                       ),
+                      // a debt that reaches this month's limit: a warning, never a refusal
+                      if (_overLimit(s, total) case final over?)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
+                          child: Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                                color: AppColors.expenseSoft,
+                                borderRadius: BorderRadius.circular(12)),
+                            child: Row(
+                              children: [
+                                const Text('⚠ ',
+                                    style:
+                                        TextStyle(color: AppColors.expense)),
+                                Expanded(
+                                  child: Text(
+                                      t.debtLimitWarn(
+                                          s.name,
+                                          Money.show(over,
+                                              exponent: exponent,
+                                              currency: s.currency),
+                                          Money.show(widget.monthLimit,
+                                              exponent: exponent,
+                                              currency: s.currency),
+                                          (over * 100 / widget.monthLimit)
+                                              .floor()),
+                                      style: const TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.expense)),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       if (s.limitInfo != null)
                         Padding(
                           padding: const EdgeInsets.all(12),

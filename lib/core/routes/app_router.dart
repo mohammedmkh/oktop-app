@@ -152,6 +152,10 @@ final GoRouter router = GoRouter(
               ? QuickEntryView.parseBalances(
                   state.uri.queryParameters['balances'])
               : null,
+          monthTaken:
+              int.tryParse(state.uri.queryParameters['monthTaken'] ?? '') ?? 0,
+          monthLimit:
+              int.tryParse(state.uri.queryParameters['monthLimit'] ?? '') ?? 0,
         ),
       ),
     ),

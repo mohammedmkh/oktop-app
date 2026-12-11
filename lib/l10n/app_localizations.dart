@@ -2853,6 +2853,78 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مثلاً 3.65'**
   String get quickRateHint;
+
+  /// No description provided for @debtLimitTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّ الدين خلال الشهر'**
+  String get debtLimitTitle;
+
+  /// No description provided for @debtLimitNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير محدّد'**
+  String get debtLimitNone;
+
+  /// No description provided for @debtLimitHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه عند اقتراب الزبون من الحد'**
+  String get debtLimitHint;
+
+  /// No description provided for @debtLimitSheetHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقصى ما تريد أن يأخذه الزبون الواحد دَيناً في الشهر. يُحسب من أول الشهر، ويبدأ من الصفر كل شهر.'**
+  String get debtLimitSheetHint;
+
+  /// No description provided for @debtLimitNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه فقط: لا يمنع تسجيل أي دين. يظهر التحذير بالأصفر عند 80% وبالأحمر عند 100%.'**
+  String get debtLimitNote;
+
+  /// No description provided for @debtLimitSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get debtLimitSave;
+
+  /// No description provided for @debtLimitClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الحد'**
+  String get debtLimitClear;
+
+  /// No description provided for @debtLimitInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب مبلغاً صحيحاً'**
+  String get debtLimitInvalid;
+
+  /// No description provided for @debtLimitStrip.
+  ///
+  /// In ar, this message translates to:
+  /// **'حد الشهر'**
+  String get debtLimitStrip;
+
+  /// No description provided for @debtLimitReachedNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل الحد. تأكد قبل أن تزيد عليه.'**
+  String get debtLimitReachedNote;
+
+  /// No description provided for @debtLimitBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل الحد'**
+  String get debtLimitBadge;
+
+  /// No description provided for @debtLimitWarn.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الدين سيجعل {name} {after} من {limit} هذا الشهر ({percent}%). تجاوز الحد، ويمكنك المتابعة.'**
+  String debtLimitWarn(String name, String after, String limit, int percent);
 }
 
 class _AppLocalizationsDelegate

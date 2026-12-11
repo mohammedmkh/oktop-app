@@ -1,14 +1,27 @@
+import 'package:dartz/dartz.dart';
+import 'package:oktop_app/core/connection/network_info.dart';
 import 'package:oktop_app/core/database/api/api_config.dart';
+import 'package:oktop_app/core/database/api/api_consumer.dart';
+import 'package:oktop_app/core/database/api/end_points.dart';
 import 'package:oktop_app/core/database/local/app_database.dart';
+import 'package:oktop_app/core/errors/expentions.dart';
+import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/features/settings/domain/entities/business_info.dart';
 import 'package:oktop_app/features/settings/domain/repositories/settings_repository.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_state_store.dart';
 
 class SettingsRepositoryImpl extends SettingsRepository {
-  SettingsRepositoryImpl({required this.db, required this.state});
+  SettingsRepositoryImpl({
+    required this.db,
+    required this.state,
+    required this.api,
+    required this.networkInfo,
+  });
 
   final AppDatabase db;
   final SyncStateStore state;
+  final ApiConsumer api;
+  final NetworkInfo networkInfo;
 
   @override
   Future<BusinessInfo> businessInfo() async {
@@ -16,6 +29,16 @@ class SettingsRepositoryImpl extends SettingsRepository {
     final settings = await state.readJson(SyncStateStore.settingsKey);
     final ledger = await (db.select(db.ledgers)..limit(1)).getSingleOrNull();
     final support = await state.readJson(SyncStateStore.supportKey);
+    final currencies = await state.readJson(SyncStateStore.currenciesKey);
+    final code = tenant is Map ? tenant['currency'] as String? : null;
+    var exponent = 2;
+    if (currencies is List) {
+      for (final c in currencies) {
+        if (c is Map && c['code'] == code && c['exponent'] is num) {
+          exponent = (c['exponent'] as num).toInt();
+        }
+      }
+    }
     final tenantName = tenant is Map ? tenant['name'] as String? : null;
     final businessName =
         settings is Map ? settings['businessName'] as String? : null;
@@ -29,6 +52,32 @@ class SettingsRepositoryImpl extends SettingsRepository {
       appVersion: ApiConfig.appVersion,
       supportWhatsapp:
           support is Map ? support['whatsapp']?.toString() ?? '' : '',
+      currencyExponent: exponent,
+      monthlyDebtLimit: settings is Map && settings['monthlyDebtLimit'] is num
+          ? (settings['monthlyDebtLimit'] as num).toInt()
+          : 0,
     );
+  }
+
+  @override
+  Future<Either<Failure, void>> saveMonthlyDebtLimit(int minor) async {
+    if (minor < 0) return Left(Failure(code: 'VALIDATION_FAILED'));
+    if (!await networkInfo.isConnected) {
+      return Left(Failure(code: 'NETWORK_ERROR'));
+    }
+    try {
+      await api.patch(EndPoints.settings, data: {'monthlyDebtLimit': minor});
+    } on ServerException catch (e) {
+      return Left(e.errorModel.toFailure());
+    } catch (e) {
+      return Left(Failure(code: 'UNKNOWN', errMessage: e.toString()));
+    }
+    // the server accepted it: the phone's copy follows without waiting for the next sync
+    final settings = await state.readJson(SyncStateStore.settingsKey);
+    await state.writeJson(SyncStateStore.settingsKey, {
+      if (settings is Map) ...settings,
+      'monthlyDebtLimit': minor,
+    });
+    return const Right(null);
   }
 }

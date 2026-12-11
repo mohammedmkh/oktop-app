@@ -148,4 +148,34 @@ void main() {
     expect(a.standing, CustomerStanding.settled);
     expect(await repo.watchCustomers(onlyOwing: true).first, isEmpty);
   });
+
+  test('this month\'s debts count against the monthly limit: a warning level that stays full above it', () async {
+    final now = DateTime.now();
+    String day(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    Map<String, dynamic> debt(String id, int amount,
+            {String date = '', String status = 'confirmed', String currency = 'ILS'}) =>
+        {
+          'id': id, 'deleted': false, 'syncVersion': 2, 'businessDate': date.isEmpty ? day(now) : date,
+          'occurredAt': null, 'recordedAt': '2026-10-01T10:00:00.000Z', 'contactId': 'a',
+          'counterpartyName': 'Abu Sami', 'counterpartyPhone': null, 'amount': amount, 'currency': currency,
+          'channelId': null, 'status': status, 'note': null, 'fields': <String, dynamic>{}, 'entryKind': 'debt',
+          'source': 'manual', 'captureId': null, 'captureRowIndex': null, 'duplicateState': 'none',
+          'duplicateOf': null, 'version': 1,
+        };
+    await SyncStateStore(db).writeJson(SyncStateStore.settingsKey, {'monthlyDebtLimit': 30000});
+    await ChangesApplier(db).apply({
+      'transactions': [
+        debt('d1', 20000),
+        debt('d2', 14000),
+        debt('old', 90000, date: day(DateTime(now.year, now.month, 1).subtract(const Duration(days: 1)))),
+        debt('gone', 50000, status: 'void'),
+        debt('usd', 70000, currency: 'USD'),
+      ],
+    });
+    final a = (await repo.watchCustomer('a').first)!;
+    expect(a.monthTaken, 34000); // not last month's, not the cancelled one, not dollars
+    expect(a.limitLevel, DebtLimitLevel.reached);
+    expect(a.limitUsed, 1.0);
+    expect(a.limitPercent, 113);
+  });
 }
