@@ -212,7 +212,8 @@ class CustomersRepositoryImpl extends CustomersRepository {
           CurrencyAmount(
               currency: c, exponent: ctx.exponents[c] ?? 2, amount: sums[c]!),
       ],
-      lastEntryAt: r.lastEntryAt,
+      // something recorded on the phone and not sent yet is a movement of today, not a debt nobody touched
+      lastEntryAt: ctx.pending.containsKey(r.id) ? DateTime.now().toUtc().toIso8601String() : r.lastEntryAt,
     );
   }
 }

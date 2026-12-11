@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oktop_app/core/database/local/app_database.dart';
 import 'package:oktop_app/features/customers/data/repositories/customers_repository_impl.dart';
 import 'package:oktop_app/features/customers/domain/entities/customer_item.dart';
+import 'package:oktop_app/features/customers/presentation/cubit/customers_cubits.dart';
 import 'package:oktop_app/features/sync/data/datasources/changes_applier.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_state_store.dart';
 
@@ -66,6 +67,12 @@ void main() {
     expect((await repo.watchCustomer('a').first)!.balances.first.amount, 11500 - 3000);
     await status('confirmed');
     expect((await repo.watchCustomer('a').first)!.balances.first.amount, 11500);
+  });
+
+  test('a debt just recorded and not sent yet is not late', () async {
+    await pending({'contactId': 'a', 'entryKind': 'debt', 'currency': 'ILS', 'amount': 1000});
+    final a = (await repo.watchCustomer('a').first)!;
+    expect(CustomersListState.isLate(a, DateTime.now()), isFalse);
   });
 
   test('one balance per currency, the default currency first, never mixed',
