@@ -970,6 +970,18 @@ abstract class AppLocalizations {
   /// **'استعادة القيد'**
   String get entryRestore;
 
+  /// No description provided for @entryVoidedDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُلغي القيد'**
+  String get entryVoidedDone;
+
+  /// No description provided for @entryUndo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get entryUndo;
+
   /// No description provided for @entryVoidTitle.
   ///
   /// In ar, this message translates to:
@@ -1726,48 +1738,6 @@ abstract class AppLocalizations {
   /// **'السجل (كل القيود)'**
   String get settingsRecords;
 
-  /// No description provided for @settingsTrash.
-  ///
-  /// In ar, this message translates to:
-  /// **'القيود الملغاة (السلة)'**
-  String get settingsTrash;
-
-  /// No description provided for @trashTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'القيود الملغاة'**
-  String get trashTitle;
-
-  /// No description provided for @trashEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'السلة فارغة. القيد الذي تلغيه يظهر هنا، وتستطيع استعادته أو تعديله أو حذفه نهائياً.'**
-  String get trashEmpty;
-
-  /// No description provided for @trashHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'اضغط على قيد لتعديله أو استعادته أو حذفه نهائياً.'**
-  String get trashHint;
-
-  /// No description provided for @trashEmptyAll.
-  ///
-  /// In ar, this message translates to:
-  /// **'تفريغ السلة'**
-  String get trashEmptyAll;
-
-  /// No description provided for @trashEmptyAllTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'تفريغ السلة؟'**
-  String get trashEmptyAllTitle;
-
-  /// No description provided for @trashEmptyAllBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'ستُحذف كل القيود الملغاة نهائياً ولا يمكن استرجاعها.'**
-  String get trashEmptyAllBody;
-
   /// No description provided for @trashDeleteForever.
   ///
   /// In ar, this message translates to:
@@ -1791,12 +1761,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم الحذف النهائي'**
   String get trashDeleted;
-
-  /// No description provided for @trashSomeFailed.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعذّر حذف {count} من القيود. تأكد من الإنترنت وأن كل شيء أُرسل، ثم أعد المحاولة.'**
-  String trashSomeFailed(String count);
 
   /// No description provided for @guideExampleCaption.
   ///

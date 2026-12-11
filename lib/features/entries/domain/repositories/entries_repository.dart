@@ -34,9 +34,6 @@ abstract class EntriesRepository {
   /// `unverified`, `confirmed`, `debt` or `void`.
   Future<Either<Failure, void>> setStatus(String id, String status);
 
-  /// The cancelled entries (the trash), newest day first. Updates as data changes.
-  Stream<List<EntryItem>> watchVoided();
-
   /// Erase a cancelled entry for good: the server first (needs internet), then the phone. An entry the server never
   /// received is simply dropped from the phone. `UNSENT_DATA` when its changes are still waiting to be sent.
   Future<Either<Failure, void>> deleteForever(String id);

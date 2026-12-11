@@ -1,18 +1,13 @@
-import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oktop_app/core/connection/network_info.dart';
 import 'package:oktop_app/core/database/api/api_consumer.dart';
 import 'package:oktop_app/core/database/local/app_database.dart';
 import 'package:oktop_app/core/errors/error_model.dart';
 import 'package:oktop_app/core/errors/expentions.dart';
-import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/features/currencies/data/repositories/currencies_repository_impl.dart';
 import 'package:oktop_app/features/entries/data/repositories/entries_repository_impl.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_form.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
-import 'package:oktop_app/features/entries/domain/repositories/entries_repository.dart';
-import 'package:oktop_app/features/entries/domain/usecases/entries_usecases.dart';
-import 'package:oktop_app/features/entries/presentation/cubit/trash_cubit.dart';
 import 'package:oktop_app/features/entries/presentation/views/ledger_view.dart';
 import 'package:oktop_app/features/sync/data/datasources/changes_applier.dart';
 import 'package:oktop_app/features/sync/data/datasources/entries_limit.dart';
@@ -84,12 +79,11 @@ void main() {
 
     Future<void> markAllSent() => db.delete(db.outbox).go();
 
-    test('a cancelled entry leaves the records and shows in the trash', () async {
+    test('a cancelled entry leaves the records, and undoing it brings it back', () async {
       final id = await addVoided();
       expect(await repo.watchEntries(const EntryQuery()).first, isEmpty);
-      final trash = await repo.watchVoided().first;
-      expect(trash.single.id, id);
-      expect(trash.single.note, 'فطور');
+      await repo.setStatus(id, 'confirmed');
+      expect((await repo.watchEntries(const EntryQuery()).first).single.id, id);
     });
 
     test('a cancelled entry can be edited and stays cancelled', () async {
@@ -225,51 +219,4 @@ void main() {
       expect(text, isNot(contains('999')));
     });
   });
-
-  group('the trash screen state', () {
-    test('emptying it erases each entry and counts the ones that could not go', () async {
-      final repo = _FakeRepo();
-      final cubit = TrashCubit(
-        watchVoidedUseCase: WatchVoidedEntriesUseCase(repository: repo),
-        deleteForeverUseCase: DeleteEntryForeverUseCase(repository: repo),
-      );
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-      expect(cubit.state.entries, hasLength(3));
-      await cubit.emptyAll();
-      expect(repo.erased, ['a', 'b', 'c']);
-      expect(cubit.state.failedCount, 1); // 'b' needs the internet
-      expect(cubit.state.working, isFalse);
-      await cubit.close();
-    });
-  });
-}
-
-class _FakeRepo extends EntriesRepository {
-  final erased = <String>[];
-
-  EntryItem _e(String id) => EntryItem(
-        id: id,
-        businessDate: '2026-10-03',
-        name: '',
-        phone: '',
-        amount: 100,
-        currency: 'ILS',
-        exponent: 2,
-        status: 'void',
-        entryKind: 'payment',
-        isDuplicateSuspected: false,
-      );
-
-  @override
-  Stream<List<EntryItem>> watchVoided() => Stream.value([_e('a'), _e('b'), _e('c')]);
-
-  @override
-  Future<Either<Failure, void>> deleteForever(String id) async {
-    erased.add(id);
-    return id == 'b' ? Left(Failure(code: 'NETWORK_ERROR')) : const Right(null);
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError('not used in this test');
 }

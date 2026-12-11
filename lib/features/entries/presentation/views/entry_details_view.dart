@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/core/errors/failure_texts.dart';
 import 'package:oktop_app/core/functions/custom_toast.dart';
+import 'package:oktop_app/core/services/service_locator.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/core/utils/money.dart';
+import 'package:oktop_app/features/entries/domain/usecases/entries_usecases.dart';
 import 'package:oktop_app/features/entries/presentation/cubit/entry_details_cubit.dart';
 import 'package:oktop_app/features/entries/presentation/entries_texts.dart';
 import 'package:oktop_app/features/sync/presentation/cubit/sync_cubit.dart';
@@ -18,9 +20,13 @@ class EntryDetailsView extends StatelessWidget {
   /// Sends what was just recorded if there is a connection.
   void _sync(BuildContext context) => context.read<SyncCubit>().syncSoon();
 
-  Future<void> _confirmVoid(BuildContext context) async {
+  Future<void> _confirmVoid(BuildContext context, String id) async {
     final t = AppLocalizations.of(context)!;
     final cubit = context.read<EntryDetailsCubit>();
+    // what the undo needs once this screen is gone
+    final messenger = ScaffoldMessenger.of(context);
+    final sync = context.read<SyncCubit>();
+    final setStatus = getIt<SetEntryStatusUseCase>();
     final yes = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
@@ -38,7 +44,20 @@ class EntryDetailsView extends StatelessWidget {
     );
     if (yes == true) {
       await cubit.setStatus('void');
-      if (context.mounted) _sync(context);
+      sync.syncSoon();
+      // no trash: the entry is cancelled, and one tap brings it back for a few seconds
+      messenger.showSnackBar(SnackBar(
+        duration: const Duration(seconds: 6),
+        content: Text(t.entryVoidedDone),
+        action: SnackBarAction(
+          label: t.entryUndo,
+          onPressed: () async {
+            await setStatus(id, 'confirmed');
+            sync.syncSoon();
+          },
+        ),
+      ));
+      if (context.mounted) context.pop();
     }
   }
 
@@ -163,7 +182,7 @@ class EntryDetailsView extends StatelessWidget {
                 OutlinedButton.icon(
                   style:
                       OutlinedButton.styleFrom(foregroundColor: AppColors.debt),
-                  onPressed: () => _confirmVoid(context),
+                  onPressed: () => _confirmVoid(context, e.id),
                   icon: const Icon(Icons.block),
                   label: Text(t.entryVoid),
                 ),

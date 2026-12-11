@@ -415,38 +415,6 @@ class EntriesRepositoryImpl extends EntriesRepository {
       });
 
   @override
-  Stream<List<EntryItem>> watchVoided() {
-    final select = db.select(db.transactions)
-      ..where((t) => t.status.equals('void'))
-      ..orderBy([
-        (t) => OrderingTerm.desc(t.businessDate),
-        (t) => OrderingTerm.desc(t.recordedAt),
-      ]);
-    return select.watch().asyncMap((rows) async {
-      final exponents = await _exponents();
-      return [
-        for (final r in rows)
-          EntryItem(
-            id: r.id,
-            businessDate: r.businessDate,
-            name: r.counterpartyName ?? '',
-            phone: r.counterpartyPhone ?? '',
-            amount: r.amount,
-            currency: r.currency,
-            exponent: exponents[r.currency] ?? 2,
-            status: r.status,
-            entryKind: r.entryKind,
-            isDuplicateSuspected: false,
-            note: r.note ?? '',
-            recordedAt: r.recordedAt,
-            source: r.source,
-            contactId: r.contactId,
-          ),
-      ];
-    });
-  }
-
-  @override
   Future<Either<Failure, void>> deleteForever(String id) async {
     try {
       final row = await (db.select(db.transactions)

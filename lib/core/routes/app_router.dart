@@ -28,9 +28,7 @@ import 'package:oktop_app/features/entries/presentation/views/entry_details_view
 import 'package:oktop_app/features/entries/presentation/views/entry_form_view.dart';
 import 'package:oktop_app/features/entries/presentation/views/quick_entry_view.dart';
 import 'package:oktop_app/features/settings/presentation/cubit/business_info_cubit.dart';
-import 'package:oktop_app/features/entries/presentation/cubit/trash_cubit.dart';
 import 'package:oktop_app/features/entries/presentation/views/ledger_view.dart';
-import 'package:oktop_app/features/entries/presentation/views/trash_view.dart';
 import 'package:oktop_app/features/home/presentation/views/home_shell.dart';
 import 'package:oktop_app/features/ledger_setup/presentation/cubit/ledger_setup_cubit.dart';
 import 'package:oktop_app/features/reminders/presentation/cubit/reminders_cubit.dart';
@@ -74,13 +72,6 @@ final GoRouter router = GoRouter(
           BlocProvider(create: (context) => getIt<CurrenciesCubit>()),
         ],
         child: const LedgerSetupView(),
-      ),
-    ),
-    GoRoute(
-      path: "/trash",
-      builder: (context, state) => BlocProvider(
-        create: (context) => getIt<TrashCubit>(),
-        child: const TrashView(),
       ),
     ),
     GoRoute(

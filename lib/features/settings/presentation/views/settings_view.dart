@@ -142,11 +142,6 @@ class SettingsView extends StatelessWidget {
                       title: t.settingsRecords,
                       onTap: () => context.push('/records'),
                     ),
-                    _Item(
-                      icon: Icons.delete_outline,
-                      title: t.settingsTrash,
-                      onTap: () => context.push('/trash'),
-                    ),
                     BackupTile(
                       builder: (context, onTap) => _Item(
                         icon: Icons.cloud_upload_outlined,

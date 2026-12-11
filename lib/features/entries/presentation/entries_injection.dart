@@ -5,7 +5,6 @@ import 'package:oktop_app/features/entries/domain/repositories/entries_repositor
 import 'package:oktop_app/features/entries/domain/usecases/entries_usecases.dart';
 import 'package:oktop_app/features/entries/presentation/cubit/entries_list_cubit.dart';
 import 'package:oktop_app/features/entries/presentation/cubit/entry_details_cubit.dart';
-import 'package:oktop_app/features/entries/presentation/cubit/trash_cubit.dart';
 import 'package:oktop_app/features/entries/presentation/cubit/entry_form_cubit.dart';
 
 void initEntriesDependencies() {
@@ -25,8 +24,6 @@ void initEntriesDependencies() {
   // 2. Use Cases
   getIt.registerLazySingleton(() => WatchEntriesUseCase(repository: getIt()));
   getIt.registerLazySingleton(() => WatchEntryUseCase(repository: getIt()));
-  getIt.registerLazySingleton(
-      () => WatchVoidedEntriesUseCase(repository: getIt()));
   getIt.registerLazySingleton(
       () => DeleteEntryForeverUseCase(repository: getIt()));
   getIt.registerLazySingleton(
@@ -53,10 +50,6 @@ void initEntriesDependencies() {
         findContactsUseCase: getIt(),
         addEntryUseCase: getIt(),
         editEntryUseCase: getIt(),
-      ));
-  getIt.registerFactory(() => TrashCubit(
-        watchVoidedUseCase: getIt(),
-        deleteForeverUseCase: getIt(),
       ));
   getIt.registerFactory(() => EntryDetailsCubit(
         watchEntryUseCase: getIt(),

@@ -480,6 +480,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get entryRestore => 'استعادة القيد';
 
   @override
+  String get entryVoidedDone => 'أُلغي القيد';
+
+  @override
+  String get entryUndo => 'تراجع';
+
+  @override
   String get entryVoidTitle => 'إلغاء هذا القيد؟';
 
   @override
@@ -891,29 +897,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsRecords => 'السجل (كل القيود)';
 
   @override
-  String get settingsTrash => 'القيود الملغاة (السلة)';
-
-  @override
-  String get trashTitle => 'القيود الملغاة';
-
-  @override
-  String get trashEmpty =>
-      'السلة فارغة. القيد الذي تلغيه يظهر هنا، وتستطيع استعادته أو تعديله أو حذفه نهائياً.';
-
-  @override
-  String get trashHint => 'اضغط على قيد لتعديله أو استعادته أو حذفه نهائياً.';
-
-  @override
-  String get trashEmptyAll => 'تفريغ السلة';
-
-  @override
-  String get trashEmptyAllTitle => 'تفريغ السلة؟';
-
-  @override
-  String get trashEmptyAllBody =>
-      'ستُحذف كل القيود الملغاة نهائياً ولا يمكن استرجاعها.';
-
-  @override
   String get trashDeleteForever => 'حذف نهائي';
 
   @override
@@ -925,11 +908,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trashDeleted => 'تم الحذف النهائي';
-
-  @override
-  String trashSomeFailed(String count) {
-    return 'تعذّر حذف $count من القيود. تأكد من الإنترنت وأن كل شيء أُرسل، ثم أعد المحاولة.';
-  }
 
   @override
   String get guideExampleCaption =>

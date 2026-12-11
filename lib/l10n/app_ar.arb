@@ -209,6 +209,8 @@
   "entryEdit": "تعديل",
   "entryVoid": "إلغاء القيد",
   "entryRestore": "استعادة القيد",
+  "entryVoidedDone": "أُلغي القيد",
+  "entryUndo": "تراجع",
   "entryVoidTitle": "إلغاء هذا القيد؟",
   "entryVoidBody": "ينتقل إلى «القيود الملغاة» في الإعدادات، وتستطيع استعادته أو تعديله أو حذفه نهائياً من هناك.",
   "entrySourceCapture": "من صفحة مصوّرة",
@@ -391,25 +393,10 @@
   "paperAiDoneEmpty": "لم تُحفظ أي صفحة بعد.",
   "paperAiHowToWrite": "كيف أكتب الصفحة؟",
   "settingsRecords": "السجل (كل القيود)",
-  "settingsTrash": "القيود الملغاة (السلة)",
-  "trashTitle": "القيود الملغاة",
-  "trashEmpty": "السلة فارغة. القيد الذي تلغيه يظهر هنا، وتستطيع استعادته أو تعديله أو حذفه نهائياً.",
-  "trashHint": "اضغط على قيد لتعديله أو استعادته أو حذفه نهائياً.",
-  "trashEmptyAll": "تفريغ السلة",
-  "trashEmptyAllTitle": "تفريغ السلة؟",
-  "trashEmptyAllBody": "ستُحذف كل القيود الملغاة نهائياً ولا يمكن استرجاعها.",
   "trashDeleteForever": "حذف نهائي",
   "trashDeleteForeverTitle": "حذف هذا القيد نهائياً؟",
   "trashDeleteForeverBody": "لا يمكن استرجاعه بعد ذلك. يلزمك إنترنت لإتمام الحذف.",
   "trashDeleted": "تم الحذف النهائي",
-  "trashSomeFailed": "تعذّر حذف {count} من القيود. تأكد من الإنترنت وأن كل شيء أُرسل، ثم أعد المحاولة.",
-  "@trashSomeFailed": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "guideExampleCaption": "صفحة مكتوبة بخط اليد. اضغط عليها لتكبيرها. صوّر صفحتك كاملة وواضحة بهذا الشكل.",
   "actionCall": "اتصال",
   "actionCollect": "تحصيل",
