@@ -3,6 +3,7 @@
 abstract class EndPoints {
   // auth
   static const String login = 'v1/auth/login';
+  static const String changePassword = 'v1/auth/change-password';
   static const String refresh = 'v1/auth/refresh';
 
   static const String logout = 'v1/auth/logout';

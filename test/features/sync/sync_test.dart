@@ -188,7 +188,7 @@ void main() {
       applier: ChangesApplier(db),
       state: state,
       outbox: OutboxStore(db),
-      pruner: Pruner(db, state),
+      pruner: Pruner(db, state, clock: () => DateTime.utc(2026, 10, 3)),
       clock: () => DateTime.utc(2026, 10, 3),
     );
     api.bootstrap = {
@@ -207,6 +207,16 @@ void main() {
 
   Future<int> countOf(TableInfo<Table, dynamic> t) async =>
       (await db.select(t).get()).length;
+
+  test('a password the operator made is flagged, so the app asks for a new one', () async {
+    api.failWith = ServerException(const ErrorModel(
+        code: 'PERMISSION_DENIED',
+        status: 403,
+        extensions: {'reason': 'password_change_required'}));
+    final result = await repo.sync();
+    expect(result.fold((f) => f.code, (_) => ''), 'PERMISSION_DENIED');
+    expect(await state.read(SyncStateStore.mustChangePasswordKey), '1');
+  });
 
   test('the first sync takes the whole snapshot, the window and the cursor',
       () async {

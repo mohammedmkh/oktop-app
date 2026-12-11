@@ -126,6 +126,38 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loginPassword => 'كلمة السر';
 
   @override
+  String get changePasswordTitle => 'غيّر كلمة السر';
+
+  @override
+  String get changePasswordHint =>
+      'كلمة السر التي معك مؤقتة. اختر كلمة سر جديدة قبل أن تبدأ.';
+
+  @override
+  String get changePasswordCurrent => 'كلمة السر الحالية (المؤقتة)';
+
+  @override
+  String get changePasswordNew => 'كلمة السر الجديدة';
+
+  @override
+  String get changePasswordConfirm => 'أعد كتابة كلمة السر الجديدة';
+
+  @override
+  String get changePasswordTooShort => '8 أحرف على الأقل';
+
+  @override
+  String get changePasswordMismatch => 'الكلمتان غير متطابقتين';
+
+  @override
+  String get changePasswordSame => 'اختر كلمة مختلفة عن الحالية';
+
+  @override
+  String get changePasswordSave => 'حفظ ومتابعة';
+
+  @override
+  String get changePasswordRejected =>
+      'كلمة السر الحالية غير صحيحة، أو الجديدة ضعيفة. جرّب كلمة أطول فيها أرقام وحروف.';
+
+  @override
   String get loginButton => 'دخول';
 
   @override

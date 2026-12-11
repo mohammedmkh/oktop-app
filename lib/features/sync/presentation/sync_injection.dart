@@ -41,6 +41,7 @@ void initSyncDependencies() {
       state: getIt(),
       outbox: getIt(),
       pruner: getIt(),
+      session: getIt(),
     ),
   );
 

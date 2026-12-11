@@ -32,6 +32,9 @@ class SyncStateStore {
   /// The last rate typed for each foreign currency (books units per one unit), offered again next time.
   static const ratesKey = 'rates';
 
+  /// '1' while the server wants the person to change the password the operator gave them before anything else.
+  static const mustChangePasswordKey = 'mustChangePassword';
+
   /// How many days of ordinary transactions the phone keeps when the server did not say (platform default).
   static const defaultLocalWindowDays = 90;
 

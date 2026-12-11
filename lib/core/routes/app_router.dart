@@ -10,7 +10,10 @@ import 'package:go_router/go_router.dart';
 import 'package:oktop_app/core/database/api/token_store.dart';
 import 'package:oktop_app/core/services/service_locator.dart';
 import 'package:oktop_app/core/services/session_events.dart';
+import 'package:oktop_app/features/auth/domain/repositories/auth_repository.dart';
+import 'package:oktop_app/features/auth/presentation/cubit/change_password_cubit.dart';
 import 'package:oktop_app/features/auth/presentation/cubit/login_cubit.dart';
+import 'package:oktop_app/features/auth/presentation/views/change_password_view.dart';
 import 'package:oktop_app/features/auth/presentation/views/login_view.dart';
 import 'package:oktop_app/features/currencies/presentation/cubit/currencies_cubit.dart';
 import 'package:oktop_app/features/currencies/presentation/views/currencies_view.dart';
@@ -49,7 +52,12 @@ final GoRouter router = GoRouter(
     final signedIn = await getIt<TokenStore>().refreshToken != null;
     final atLogin = state.matchedLocation == '/login';
     if (!signedIn && !atLogin) return '/login';
-    if (signedIn && atLogin) return '/';
+    if (!signedIn) return null;
+    // a password the operator made must be changed before anything else opens
+    final mustChange = await getIt<AuthRepository>().mustChangePassword();
+    final atChange = state.matchedLocation == '/change-password';
+    if (mustChange && !atChange) return '/change-password';
+    if (!mustChange && (atLogin || atChange)) return '/';
     return null;
   },
   routes: [
@@ -62,6 +70,13 @@ final GoRouter router = GoRouter(
       builder: (context, state) => BlocProvider(
         create: (context) => getIt<LoginCubit>(),
         child: const LoginView(),
+      ),
+    ),
+    GoRoute(
+      path: "/change-password",
+      builder: (context, state) => BlocProvider(
+        create: (context) => getIt<ChangePasswordCubit>(),
+        child: const ChangePasswordView(),
       ),
     ),
     GoRoute(

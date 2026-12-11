@@ -310,6 +310,66 @@ abstract class AppLocalizations {
   /// **'كلمة السر'**
   String get loginPassword;
 
+  /// No description provided for @changePasswordTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر كلمة السر'**
+  String get changePasswordTitle;
+
+  /// No description provided for @changePasswordHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر التي معك مؤقتة. اختر كلمة سر جديدة قبل أن تبدأ.'**
+  String get changePasswordHint;
+
+  /// No description provided for @changePasswordCurrent.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر الحالية (المؤقتة)'**
+  String get changePasswordCurrent;
+
+  /// No description provided for @changePasswordNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر الجديدة'**
+  String get changePasswordNew;
+
+  /// No description provided for @changePasswordConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد كتابة كلمة السر الجديدة'**
+  String get changePasswordConfirm;
+
+  /// No description provided for @changePasswordTooShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'8 أحرف على الأقل'**
+  String get changePasswordTooShort;
+
+  /// No description provided for @changePasswordMismatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكلمتان غير متطابقتين'**
+  String get changePasswordMismatch;
+
+  /// No description provided for @changePasswordSame.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر كلمة مختلفة عن الحالية'**
+  String get changePasswordSame;
+
+  /// No description provided for @changePasswordSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ ومتابعة'**
+  String get changePasswordSave;
+
+  /// No description provided for @changePasswordRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر الحالية غير صحيحة، أو الجديدة ضعيفة. جرّب كلمة أطول فيها أرقام وحروف.'**
+  String get changePasswordRejected;
+
   /// No description provided for @loginButton.
   ///
   /// In ar, this message translates to:

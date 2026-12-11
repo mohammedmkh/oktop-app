@@ -3,6 +3,7 @@ import 'package:dartz/dartz.dart';
 import 'package:oktop_app/core/connection/network_info.dart';
 import 'package:oktop_app/core/errors/expentions.dart';
 import 'package:oktop_app/core/errors/failure.dart';
+import 'package:oktop_app/core/services/session_events.dart';
 import 'package:oktop_app/features/sync/data/datasources/changes_applier.dart';
 import 'package:oktop_app/features/sync/data/datasources/outbox_store.dart';
 import 'package:oktop_app/features/sync/data/datasources/pruner.dart';
@@ -18,6 +19,7 @@ class SyncRepositoryImpl extends SyncRepository {
     required this.state,
     required this.outbox,
     required this.pruner,
+    this.session,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
@@ -27,6 +29,9 @@ class SyncRepositoryImpl extends SyncRepository {
   final SyncStateStore state;
   final OutboxStore outbox;
   final Pruner pruner;
+
+  /// Told when the server demands a password change, so the router sends the person to that screen.
+  final SessionEvents? session;
   final DateTime Function() _clock;
 
   static const _pageSize = 500;
@@ -50,6 +55,10 @@ class SyncRepositoryImpl extends SyncRepository {
       return const Right(null);
     } on ServerException catch (e) {
       debugPrint('sync failed (server): ${e.errorModel.code} ${e.errorModel.status} ${e.errorModel.detail}');
+      if (e.errorModel.extensions['reason'] == 'password_change_required') {
+        await state.write(SyncStateStore.mustChangePasswordKey, '1');
+        session?.notifyExpired();
+      }
       return Left(e.errorModel.toFailure());
     } catch (e, st) {
       // a reply that is not what the contract promises: keep the data as it was and report

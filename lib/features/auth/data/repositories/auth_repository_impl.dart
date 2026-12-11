@@ -63,6 +63,8 @@ class AuthRepositoryImpl extends AuthRepository {
         accessToken: t['accessToken'] as String,
         refreshToken: t['refreshToken'] as String,
       );
+      final must = (data['user'] as Map?)?['mustChangePassword'] == true;
+      await syncState.write(SyncStateStore.mustChangePasswordKey, must ? '1' : '0');
       return const Right(null);
     } on ServerException catch (e) {
       return Left(e.errorModel.toFailure());
@@ -70,6 +72,25 @@ class AuthRepositoryImpl extends AuthRepository {
       return Left(Failure(code: 'UNKNOWN', errMessage: e.toString()));
     }
   }
+
+  @override
+  Future<Either<Failure, void>> changePassword({required String current, required String next}) async {
+    if (!await networkInfo.isConnected) {
+      return Left(Failure(code: 'NETWORK_ERROR'));
+    }
+    try {
+      await remote.changePassword(current: current, next: next);
+      await syncState.write(SyncStateStore.mustChangePasswordKey, '0');
+      return const Right(null);
+    } on ServerException catch (e) {
+      return Left(e.errorModel.toFailure());
+    } catch (e) {
+      return Left(Failure(code: 'UNKNOWN', errMessage: e.toString()));
+    }
+  }
+
+  @override
+  Future<bool> mustChangePassword() async => await syncState.read(SyncStateStore.mustChangePasswordKey) == '1';
 
   @override
   Future<Either<Failure, void>> logout() async {
