@@ -1086,6 +1086,80 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noMovesYet => 'لا حركات بعد';
 
   @override
+  String get navSales => 'المبيعات';
+
+  @override
+  String get navStock => 'المخزون';
+
+  @override
+  String get shopNeedsInternet =>
+      'هذه الشاشة تُقرأ من دفاتر المحل، وتحتاج اتصالاً بالإنترنت.';
+
+  @override
+  String get shopRetry => 'حاول مجدداً';
+
+  @override
+  String get shopTodaySales => 'مبيعات اليوم';
+
+  @override
+  String shopOrders(int count) {
+    return '$count فاتورة';
+  }
+
+  @override
+  String shopVsYesterday(int change) {
+    return '$change% عن أمس';
+  }
+
+  @override
+  String get shopProfitToday => 'ربح اليوم';
+
+  @override
+  String get shopProfitUnknown => 'غير معروف (صنف بلا تكلفة)';
+
+  @override
+  String get shopWeek => 'آخر ٧ أيام';
+
+  @override
+  String get shopTopProducts => 'الأكثر مبيعاً هذا الأسبوع';
+
+  @override
+  String get shopNoSales => 'لا مبيعات بعد';
+
+  @override
+  String get shopProducts => 'عدد المنتجات';
+
+  @override
+  String get shopLowStock => 'أصناف قاربت على النفاد';
+
+  @override
+  String get shopNothingLow => 'لا شيء ناقص الآن';
+
+  @override
+  String shopLeft(String left, String min) {
+    return 'بقي $left (الحد $min)';
+  }
+
+  @override
+  String get shopStockHint => 'تُضاف المنتجات وتُعدَّل كمياتها من الكاشير.';
+
+  @override
+  String get shopLayoutTitle => 'ترتيب الشاشة الرئيسية';
+
+  @override
+  String get shopLayoutWithStock => 'مع المنتجات والمخزون';
+
+  @override
+  String get shopLayoutWithStockHint => 'المبيعات · المخزون · الديون · المزيد';
+
+  @override
+  String get shopLayoutWithoutStock => 'بدون المنتجات والمخزون';
+
+  @override
+  String get shopLayoutWithoutStockHint =>
+      'الديون · المبيعات · التقارير · المزيد';
+
+  @override
   String moreRejected(int count) {
     return 'قيود لم يقبلها النظام ($count)';
   }

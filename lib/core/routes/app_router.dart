@@ -1,3 +1,7 @@
+import 'package:oktop_app/features/reports/presentation/views/reports_view.dart';
+import 'package:oktop_app/features/reports/presentation/cubit/reports_cubit.dart';
+import 'package:oktop_app/features/home/presentation/views/home_view.dart';
+import 'package:oktop_app/features/home/presentation/cubit/cash_book_cubit.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -84,6 +88,27 @@ final GoRouter router = GoRouter(
       builder: (context, state) => BlocProvider(
         create: (context) => getIt<CurrenciesCubit>(),
         child: const CurrenciesView(),
+      ),
+    ),
+    // the extended notebook (Z210) keeps the cash book and the reports in «المزيد» when its menu does not show them
+    GoRoute(
+      path: "/cashBook",
+      builder: (context, state) => MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (context) => getIt<CashBookCubit>()..load()),
+          BlocProvider(create: (context) => getIt<BusinessInfoCubit>()..load()),
+        ],
+        child: const HomeView(),
+      ),
+    ),
+    GoRoute(
+      path: "/reportsPage",
+      builder: (context, state) => MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (context) => getIt<ReportsCubit>()),
+          BlocProvider(create: (context) => getIt<BusinessInfoCubit>()..load()),
+        ],
+        child: const ReportsView(),
       ),
     ),
     GoRoute(

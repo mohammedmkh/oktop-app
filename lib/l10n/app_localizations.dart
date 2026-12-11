@@ -2104,6 +2104,138 @@ abstract class AppLocalizations {
   /// **'لا حركات بعد'**
   String get noMovesYet;
 
+  /// No description provided for @navSales.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبيعات'**
+  String get navSales;
+
+  /// No description provided for @navStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزون'**
+  String get navStock;
+
+  /// No description provided for @shopNeedsInternet.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه الشاشة تُقرأ من دفاتر المحل، وتحتاج اتصالاً بالإنترنت.'**
+  String get shopNeedsInternet;
+
+  /// No description provided for @shopRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاول مجدداً'**
+  String get shopRetry;
+
+  /// No description provided for @shopTodaySales.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبيعات اليوم'**
+  String get shopTodaySales;
+
+  /// No description provided for @shopOrders.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} فاتورة'**
+  String shopOrders(int count);
+
+  /// No description provided for @shopVsYesterday.
+  ///
+  /// In ar, this message translates to:
+  /// **'{change}% عن أمس'**
+  String shopVsYesterday(int change);
+
+  /// No description provided for @shopProfitToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'ربح اليوم'**
+  String get shopProfitToday;
+
+  /// No description provided for @shopProfitUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير معروف (صنف بلا تكلفة)'**
+  String get shopProfitUnknown;
+
+  /// No description provided for @shopWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر ٧ أيام'**
+  String get shopWeek;
+
+  /// No description provided for @shopTopProducts.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكثر مبيعاً هذا الأسبوع'**
+  String get shopTopProducts;
+
+  /// No description provided for @shopNoSales.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مبيعات بعد'**
+  String get shopNoSales;
+
+  /// No description provided for @shopProducts.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد المنتجات'**
+  String get shopProducts;
+
+  /// No description provided for @shopLowStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصناف قاربت على النفاد'**
+  String get shopLowStock;
+
+  /// No description provided for @shopNothingLow.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا شيء ناقص الآن'**
+  String get shopNothingLow;
+
+  /// No description provided for @shopLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'بقي {left} (الحد {min})'**
+  String shopLeft(String left, String min);
+
+  /// No description provided for @shopStockHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُضاف المنتجات وتُعدَّل كمياتها من الكاشير.'**
+  String get shopStockHint;
+
+  /// No description provided for @shopLayoutTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترتيب الشاشة الرئيسية'**
+  String get shopLayoutTitle;
+
+  /// No description provided for @shopLayoutWithStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'مع المنتجات والمخزون'**
+  String get shopLayoutWithStock;
+
+  /// No description provided for @shopLayoutWithStockHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبيعات · المخزون · الديون · المزيد'**
+  String get shopLayoutWithStockHint;
+
+  /// No description provided for @shopLayoutWithoutStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون المنتجات والمخزون'**
+  String get shopLayoutWithoutStock;
+
+  /// No description provided for @shopLayoutWithoutStockHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الديون · المبيعات · التقارير · المزيد'**
+  String get shopLayoutWithoutStockHint;
+
   /// No description provided for @moreRejected.
   ///
   /// In ar, this message translates to:

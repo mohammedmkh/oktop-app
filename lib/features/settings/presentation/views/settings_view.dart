@@ -11,6 +11,8 @@ import 'package:oktop_app/features/auth/presentation/cubit/login_state.dart';
 import 'package:oktop_app/features/auth/presentation/cubit/logout_cubit.dart';
 import 'package:oktop_app/features/settings/domain/entities/business_info.dart';
 import 'package:oktop_app/features/settings/presentation/cubit/business_info_cubit.dart';
+import 'package:oktop_app/features/shop/domain/entities/shop_day.dart';
+import 'package:oktop_app/features/shop/presentation/cubit/shop_layout_cubit.dart';
 import 'package:oktop_app/features/sync/domain/repositories/sync_repository.dart';
 import 'package:oktop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:oktop_app/features/sync/presentation/cubit/sync_state.dart';
@@ -61,6 +63,41 @@ class SettingsView extends StatelessWidget {
               BrandHeader(title: t.navMore),
               if (info != null) _BusinessCard(info: info),
               const SizedBox(height: 12),
+              // the extended notebook (Z210): what its menu does not show, and the choice of menu
+              BlocBuilder<ShopLayoutCubit, ShopLayout?>(
+                builder: (context, layout) => layout == null
+                    ? const SizedBox.shrink()
+                    : Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: SoftCard(
+                          padding: EdgeInsets.zero,
+                          child: Column(
+                            children: [
+                              _Item(
+                                icon: Icons.account_balance_wallet_outlined,
+                                title: t.navCash,
+                                onTap: () => context.push('/cashBook'),
+                              ),
+                              if (layout == ShopLayout.withStock)
+                                _Item(
+                                  icon: Icons.bar_chart_outlined,
+                                  title: t.navReports,
+                                  onTap: () => context.push('/reportsPage'),
+                                ),
+                              _Item(
+                                icon: Icons.dashboard_customize_outlined,
+                                title: t.shopLayoutTitle,
+                                subtitle: layout == ShopLayout.withStock
+                                    ? t.shopLayoutWithStock
+                                    : t.shopLayoutWithoutStock,
+                                onTap: () => _chooseLayout(context, layout),
+                                last: true,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+              ),
               SoftCard(
                 padding: EdgeInsets.zero,
                 child: Column(
@@ -94,7 +131,8 @@ class SettingsView extends StatelessWidget {
                               iconBackground: AppColors.expenseSoft,
                               title: t.moreRejected(sync.rejected.length),
                               subtitle: t.moreRejectedHint,
-                              onTap: () => _showRejected(context, sync.rejected),
+                              onTap: () =>
+                                  _showRejected(context, sync.rejected),
                             ),
                     ),
                     _Item(
@@ -229,6 +267,48 @@ class _BusinessCard extends StatelessWidget {
   }
 }
 
+/// «ترتيب الشاشة الرئيسية» of the extended notebook: with the products and stock, or without them.
+Future<void> _chooseLayout(BuildContext context, ShopLayout current) async {
+  final t = AppLocalizations.of(context)!;
+  final cubit = context.read<ShopLayoutCubit>();
+  final picked = await showModalBottomSheet<ShopLayout>(
+    context: context,
+    builder: (context) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+              title: Text(t.shopLayoutTitle,
+                  style: const TextStyle(fontWeight: FontWeight.w700))),
+          for (final (layout, title, hint) in [
+            (
+              ShopLayout.withStock,
+              t.shopLayoutWithStock,
+              t.shopLayoutWithStockHint
+            ),
+            (
+              ShopLayout.withoutStock,
+              t.shopLayoutWithoutStock,
+              t.shopLayoutWithoutStockHint
+            ),
+          ])
+            ListTile(
+              leading: Icon(
+                  layout == current
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_off,
+                  color: AppColors.brand),
+              title: Text(title),
+              subtitle: Text(hint),
+              onTap: () => Navigator.of(context).pop(layout),
+            ),
+        ],
+      ),
+    ),
+  );
+  if (picked != null && picked != current) await cubit.choose(picked);
+}
+
 /// What the server refused, with its reason: the facts stay on the phone and are not sent again.
 void _showRejected(BuildContext context, List<RejectedFact> facts) {
   final t = AppLocalizations.of(context)!;
@@ -251,13 +331,18 @@ void _showRejected(BuildContext context, List<RejectedFact> facts) {
                 subtitle: Text([
                   if (f.payload['amount'] is int)
                     '${Money.format(f.payload['amount'] as int, exponent: f.payload['currency'] == 'JOD' ? 3 : 2)} ${f.payload['currency'] ?? ''}',
-                  if (f.payload['businessDate'] is String) f.payload['businessDate'] as String,
+                  if (f.payload['businessDate'] is String)
+                    f.payload['businessDate'] as String,
                 ].join(' · ')),
               ),
           ],
         ),
       ),
-      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(t.quickDone))],
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(t.quickDone))
+      ],
     ),
   );
 }
