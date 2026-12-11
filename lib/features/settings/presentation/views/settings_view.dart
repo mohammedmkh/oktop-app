@@ -4,12 +4,14 @@ import 'package:go_router/go_router.dart';
 import 'package:oktop_app/core/errors/failure_texts.dart';
 import 'package:oktop_app/core/functions/open_link.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
+import 'package:oktop_app/core/utils/money.dart';
 import 'package:oktop_app/core/widgets/brand_header.dart';
 import 'package:oktop_app/core/widgets/soft_card.dart';
 import 'package:oktop_app/features/auth/presentation/cubit/login_state.dart';
 import 'package:oktop_app/features/auth/presentation/cubit/logout_cubit.dart';
 import 'package:oktop_app/features/settings/domain/entities/business_info.dart';
 import 'package:oktop_app/features/settings/presentation/cubit/business_info_cubit.dart';
+import 'package:oktop_app/features/sync/domain/repositories/sync_repository.dart';
 import 'package:oktop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:oktop_app/features/sync/presentation/cubit/sync_state.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
@@ -82,6 +84,18 @@ class SettingsView extends StatelessWidget {
                             : t.syncLastAt(_time(sync.lastSyncAt!)),
                         onTap: () => context.read<SyncCubit>().sync(),
                       ),
+                    ),
+                    BlocBuilder<SyncCubit, SyncState>(
+                      builder: (context, sync) => sync.rejected.isEmpty
+                          ? const SizedBox.shrink()
+                          : _Item(
+                              icon: Icons.error_outline,
+                              iconColor: AppColors.expense,
+                              iconBackground: AppColors.expenseSoft,
+                              title: t.moreRejected(sync.rejected.length),
+                              subtitle: t.moreRejectedHint,
+                              onTap: () => _showRejected(context, sync.rejected),
+                            ),
                     ),
                     _Item(
                       icon: Icons.notifications_none_rounded,
@@ -213,6 +227,39 @@ class _BusinessCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// What the server refused, with its reason: the facts stay on the phone and are not sent again.
+void _showRejected(BuildContext context, List<RejectedFact> facts) {
+  final t = AppLocalizations.of(context)!;
+  showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(t.rejectedTitle),
+      content: SizedBox(
+        width: double.maxFinite,
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            Text(t.rejectedBody),
+            const SizedBox(height: 8),
+            for (final f in facts)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: Text(t.rejectReason(f.reason)),
+                subtitle: Text([
+                  if (f.payload['amount'] is int)
+                    '${Money.format(f.payload['amount'] as int, exponent: f.payload['currency'] == 'JOD' ? 3 : 2)} ${f.payload['currency'] ?? ''}',
+                  if (f.payload['businessDate'] is String) f.payload['businessDate'] as String,
+                ].join(' · ')),
+              ),
+          ],
+        ),
+      ),
+      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(t.quickDone))],
+    ),
+  );
 }
 
 class _Item extends StatelessWidget {

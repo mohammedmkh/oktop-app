@@ -62,6 +62,12 @@ class OutboxStore {
             ..limit(limit))
           .get();
 
+  /// What the server refused, oldest first: kept on the phone, shown to the vendor with the reason.
+  Future<List<OutboxRow>> rejected() => (_db.select(_db.outbox)
+        ..where((t) => t.state.equals('rejected'))
+        ..orderBy([(t) => OrderingTerm.asc(t.id)]))
+      .get();
+
   /// The server has it (`accepted` or `duplicate`): the item is done.
   Future<void> markSent(int id) =>
       (_db.delete(_db.outbox)..where((t) => t.id.equals(id))).go();

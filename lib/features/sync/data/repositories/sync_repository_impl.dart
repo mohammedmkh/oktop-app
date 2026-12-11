@@ -146,5 +146,11 @@ class SyncRepositoryImpl extends SyncRepository {
   Future<int> pendingCount() => outbox.pendingCount();
 
   @override
+  Future<List<RejectedFact>> rejectedFacts() async => [
+        for (final r in await outbox.rejected())
+          (kind: r.kind, payload: r.payload, reason: r.rejectReason ?? 'unknown'),
+      ];
+
+  @override
   Future<DateTime?> lastSyncAt() => state.lastSyncAt;
 }

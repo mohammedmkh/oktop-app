@@ -88,11 +88,13 @@ class SyncCubit extends Cubit<SyncState> {
             _ => SyncPhase.failed,
           },
           pending: info.pending,
+          rejected: info.rejected,
           lastSyncAt: info.lastSyncAt,
           failureCode: failure.code,
         )),
         (_) => emit(SyncState(
           pending: info.pending,
+          rejected: info.rejected,
           lastSyncAt: info.lastSyncAt,
         )),
       );

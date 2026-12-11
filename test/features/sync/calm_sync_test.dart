@@ -50,6 +50,8 @@ class _Repo extends SyncRepository {
   @override
   Future<int> pendingCount() async => 0;
   @override
+  Future<List<RejectedFact>> rejectedFacts() async => [];
+  @override
   Future<DateTime?> lastSyncAt() async => null;
 }
 

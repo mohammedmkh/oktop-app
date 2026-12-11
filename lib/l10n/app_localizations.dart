@@ -2104,6 +2104,36 @@ abstract class AppLocalizations {
   /// **'لا حركات بعد'**
   String get noMovesYet;
 
+  /// No description provided for @moreRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيود لم يقبلها النظام ({count})'**
+  String moreRejected(int count);
+
+  /// No description provided for @moreRejectedHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط لترى السبب'**
+  String get moreRejectedHint;
+
+  /// No description provided for @rejectedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيود لم تُقبل'**
+  String get rejectedTitle;
+
+  /// No description provided for @rejectedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه القيود محفوظة على جوالك فقط ولم تدخل الحساب. سجّلها من جديد بعد تصحيح السبب.'**
+  String get rejectedBody;
+
+  /// No description provided for @rejectReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'{reason, select, unknown_customer{الزبون غير موجود (ربما حُذف)} foreign_currency_not_supported{هذه العملة غير مفعّلة لهذا الزبون بعد} invalid_amount{المبلغ غير صحيح} kind_not_for_customer{هذا النوع لا يُسجَّل على زبون} entry_voided{القيد ملغى، استرجعه أولاً} unknown_entry{القيد غير موجود} period_closed{الفترة مقفلة، اختر تاريخاً أحدث} permission_denied{لا تملك صلاحية لهذا} invalid_payload{بيانات غير صحيحة} entries_limit_reached{وصلت إلى حد القيود في باقتك} other{سبب آخر: {reason}}}'**
+  String rejectReason(String reason);
+
   /// No description provided for @moreSync.
   ///
   /// In ar, this message translates to:

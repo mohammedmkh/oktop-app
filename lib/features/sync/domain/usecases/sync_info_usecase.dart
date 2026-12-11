@@ -14,8 +14,9 @@ class SyncInfoUseCase {
 
   final SyncRepository repository;
 
-  Future<({int pending, DateTime? lastSyncAt})> call() async => (
+  Future<({int pending, List<RejectedFact> rejected, DateTime? lastSyncAt})> call() async => (
         pending: await repository.pendingCount(),
+        rejected: await repository.rejectedFacts(),
         lastSyncAt: await repository.lastSyncAt(),
       );
 }

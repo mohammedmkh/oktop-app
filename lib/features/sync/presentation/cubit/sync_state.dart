@@ -1,3 +1,5 @@
+import 'package:oktop_app/features/sync/domain/repositories/sync_repository.dart';
+
 enum SyncPhase {
   idle,
   syncing,
@@ -13,6 +15,7 @@ class SyncState {
   const SyncState({
     this.phase = SyncPhase.idle,
     this.pending = 0,
+    this.rejected = const [],
     this.lastSyncAt,
     this.failureCode,
   });
@@ -21,6 +24,9 @@ class SyncState {
 
   /// Facts made on the phone that the server has not accepted yet.
   final int pending;
+
+  /// Facts the server refused, with its reason; shown in «المزيد».
+  final List<RejectedFact> rejected;
   final DateTime? lastSyncAt;
 
   /// Why the last sync failed (`phase` is `failed`).
@@ -32,6 +38,7 @@ class SyncState {
   SyncState copyWith({SyncPhase? phase}) => SyncState(
         phase: phase ?? this.phase,
         pending: pending,
+        rejected: rejected,
         lastSyncAt: lastSyncAt,
         failureCode: failureCode,
       );

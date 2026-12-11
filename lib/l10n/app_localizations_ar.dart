@@ -1086,6 +1086,43 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noMovesYet => 'لا حركات بعد';
 
   @override
+  String moreRejected(int count) {
+    return 'قيود لم يقبلها النظام ($count)';
+  }
+
+  @override
+  String get moreRejectedHint => 'اضغط لترى السبب';
+
+  @override
+  String get rejectedTitle => 'قيود لم تُقبل';
+
+  @override
+  String get rejectedBody =>
+      'هذه القيود محفوظة على جوالك فقط ولم تدخل الحساب. سجّلها من جديد بعد تصحيح السبب.';
+
+  @override
+  String rejectReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(
+      reason,
+      {
+        'unknown_customer': 'الزبون غير موجود (ربما حُذف)',
+        'foreign_currency_not_supported':
+            'هذه العملة غير مفعّلة لهذا الزبون بعد',
+        'invalid_amount': 'المبلغ غير صحيح',
+        'kind_not_for_customer': 'هذا النوع لا يُسجَّل على زبون',
+        'entry_voided': 'القيد ملغى، استرجعه أولاً',
+        'unknown_entry': 'القيد غير موجود',
+        'period_closed': 'الفترة مقفلة، اختر تاريخاً أحدث',
+        'permission_denied': 'لا تملك صلاحية لهذا',
+        'invalid_payload': 'بيانات غير صحيحة',
+        'entries_limit_reached': 'وصلت إلى حد القيود في باقتك',
+        'other': 'سبب آخر: $reason',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get moreSync => 'المزامنة';
 
   @override

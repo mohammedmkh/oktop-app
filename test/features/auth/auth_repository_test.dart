@@ -90,6 +90,8 @@ class FakeSync extends SyncRepository {
   @override
   Future<int> pendingCount() async => pending;
   @override
+  Future<List<RejectedFact>> rejectedFacts() async => [];
+  @override
   Future<DateTime?> lastSyncAt() async => null;
 }
 
