@@ -138,6 +138,14 @@ void main() {
       expect(whenIs((await repo.watch().first).single.day, now), ReminderWhen.old);
     });
 
+    test('set for today after nine: it comes in a minute, and a relaunch does not repeat it', () async {
+      await repo.set('a', DateTime(2026, 10, 6));
+      expect(scheduler.scheduled['a']!.when, now.add(const Duration(minutes: 1)));
+      scheduler.scheduled.clear();
+      await repo.rescheduleAll();
+      expect(scheduler.scheduled, isEmpty);
+    });
+
     test('when the app opens again the future reminders are scheduled again', () async {
       await repo.set('a', DateTime(2026, 10, 13));
       scheduler.scheduled.clear(); // what a restart does

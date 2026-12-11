@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oktop_app/core/functions/open_link.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/core/utils/money.dart';
 import 'package:oktop_app/features/reminders/domain/entities/reminder.dart';
 import 'package:oktop_app/features/reminders/domain/logic/reminder_days.dart';
 import 'package:oktop_app/features/reminders/presentation/cubit/reminders_cubit.dart';
+import 'package:oktop_app/features/settings/presentation/cubit/business_info_cubit.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
 
 /// Debt collection: the customers to remind, in three tabs (soon, today, old). Local to the phone.
@@ -95,10 +97,31 @@ class _List extends StatelessWidget {
           child: ListTile(
             title: Text(r.name),
             subtitle: Text('${isoDay(r.day)}  •  $amounts'),
-            trailing: IconButton(
-              tooltip: t.reminderClear,
-              icon: Icon(old ? Icons.done : Icons.notifications_off_outlined),
-              onPressed: () => context.read<RemindersCubit>().clear(r.contactId),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (r.owed.isNotEmpty)
+                  IconButton(
+                    tooltip: t.reminderWhatsapp,
+                    icon: const Icon(Icons.chat_outlined,
+                        color: AppColors.whatsapp),
+                    onPressed: () => OpenLink.whatsapp(
+                        t.reminderMessage(
+                            r.name,
+                            context.read<BusinessInfoCubit>().state?.name ?? '',
+                            r.owed
+                                .map((b) => Money.show(b.amount,
+                                    exponent: b.exponent, currency: b.currency))
+                                .join(' + ')),
+                        phone: r.phone),
+                  ),
+                // done: the reminder leaves the list and its notification is cancelled
+                TextButton(
+                  onPressed: () =>
+                      context.read<RemindersCubit>().clear(r.contactId),
+                  child: Text(t.reminderDone),
+                ),
+              ],
             ),
             onTap: () => context.push('/customers/${r.contactId}'),
           ),

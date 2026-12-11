@@ -22,7 +22,8 @@ class RemindersCubit extends Cubit<RemindersState> {
   RemindersCubit({required this.repository, DateTime Function()? clock})
       : clock = clock ?? DateTime.now,
         super(const RemindersState()) {
-    _subscription = repository.watch().listen((r) => emit(RemindersState(reminders: r)));
+    _subscription =
+        repository.watch().listen((r) => emit(RemindersState(reminders: r)));
   }
 
   final RemindersRepository repository;

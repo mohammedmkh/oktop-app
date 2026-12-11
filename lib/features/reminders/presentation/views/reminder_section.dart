@@ -106,7 +106,9 @@ class _ReminderSectionState extends State<ReminderSection> {
     return Card(
       child: ListTile(
         leading: Icon(
-            _day == null ? Icons.notifications_none : Icons.notifications_active,
+            _day == null
+                ? Icons.notifications_none
+                : Icons.notifications_active,
             color: AppColors.brand),
         title: Text(t.reminderTitle),
         subtitle: Text(_day == null ? t.reminderNone : isoDay(_day!)),

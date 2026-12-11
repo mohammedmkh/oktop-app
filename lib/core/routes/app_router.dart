@@ -167,8 +167,12 @@ final GoRouter router = GoRouter(
     ),
     GoRoute(
       path: "/reminders",
-      builder: (context, state) => BlocProvider(
-        create: (context) => getIt<RemindersCubit>(),
+      builder: (context, state) => MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (context) => getIt<RemindersCubit>()),
+          // the business's name goes in the WhatsApp reminder
+          BlocProvider(create: (context) => getIt<BusinessInfoCubit>()..load()),
+        ],
         child: const RemindersView(),
       ),
     ),

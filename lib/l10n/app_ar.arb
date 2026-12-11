@@ -547,5 +547,13 @@
   "backupHint": "احفظ ملفاً بكل بياناتك على الواتساب أو Drive",
   "backupSubject": "نسخة احتياطية من زاده-دفتر",
   "backupShareText": "نسخة احتياطية من دفتري. احتفظ بها ولا تعدّلها.",
-  "backupFailed": "تعذّر إنشاء النسخة الاحتياطية، حاول مرة أخرى"
+  "backupFailed": "تعذّر إنشاء النسخة الاحتياطية، حاول مرة أخرى",
+  "reminderDone": "تمّ",
+  "reminderWhatsapp": "تذكير على الواتساب",
+  "pickPersonTitle": "على من؟",
+  "pickTraderTitle": "من أي تاجر؟",
+  "pickPersonSearch": "ابحث بالاسم أو الجوال",
+  "pickPersonNew": "زبون جديد",
+  "pickTraderNew": "تاجر جديد",
+  "pickPersonNone": "لا أحد بهذا الاسم"
 }

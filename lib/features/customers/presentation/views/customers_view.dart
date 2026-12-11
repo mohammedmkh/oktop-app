@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oktop_app/features/customers/presentation/views/person_picker_sheet.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/core/utils/money.dart';
 import 'package:oktop_app/core/widgets/brand_header.dart';
@@ -254,8 +255,9 @@ class _Summary extends StatelessWidget {
               RoundAction(
                 icon: Icons.add_rounded,
                 label: state.traders ? t.quickPurchase : t.quickDebt,
-                onTap: () => context.push('/entries/new?kind=debt'
-                    '${state.traders ? '&trader=1' : ''}'),
+                // asks who first: a debt is always on someone
+                onTap: () => PersonPickerSheet.show(context,
+                    people: state.people ?? const [], traders: state.traders),
               ),
             ],
           ),

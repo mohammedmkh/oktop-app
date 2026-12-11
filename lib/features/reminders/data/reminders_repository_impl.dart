@@ -37,9 +37,9 @@ class RemindersRepositoryImpl extends RemindersRepository {
 
   @override
   Stream<List<Reminder>> watch() => db
-          .customSelect('select 1', readsFrom: {db.syncState, db.contacts})
-          .watch()
-          .asyncMap((_) async {
+      .customSelect('select 1', readsFrom: {db.syncState, db.contacts})
+      .watch()
+      .asyncMap((_) async {
         final days = await _read();
         if (days.isEmpty) return const <Reminder>[];
         final all = await customers.watchCustomers().first;
@@ -76,8 +76,13 @@ class RemindersRepositoryImpl extends RemindersRepository {
       {bool ask = false}) async {
     final customer = await customers.watchCustomer(contactId).first;
     if (customer == null) return false;
-    final when = DateTime(day.year, day.month, day.day, reminderHour);
-    if (!when.isAfter(_clock())) return true; // a past day has nothing to wait for
+    final now = _clock();
+    var when = DateTime(day.year, day.month, day.day, reminderHour);
+    if (!when.isAfter(now)) {
+      // set for today after its hour: remind in a minute; a past day (or a relaunch) has nothing to wait for
+      if (!ask || isoDay(day) != isoDay(now)) return true;
+      when = now.add(const Duration(minutes: 1));
+    }
     if (ask && !await scheduler.requestPermission()) return false;
     final r = Reminder(
         contactId: contactId,

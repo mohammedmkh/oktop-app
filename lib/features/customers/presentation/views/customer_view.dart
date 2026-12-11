@@ -23,7 +23,7 @@ class CustomerView extends StatelessWidget {
   const CustomerView({super.key});
 
   /// The amount screen for this person; [amount] (minor units) fills a full repayment.
-  static String _newEntry(CustomerItem c, String kind,
+  static String newEntryPath(CustomerItem c, String kind,
       {int? amount, String? currency}) {
     final q = Uri(queryParameters: {
       'kind': kind,
@@ -145,7 +145,7 @@ class CustomerView extends StatelessWidget {
                                       size: 18, color: AppColors.income),
                                   label: Text(
                                       '${c.isTrader ? t.traderPayAll : t.customerPayAll} ${Money.show(b.amount, exponent: b.exponent, currency: b.currency)}'),
-                                  onPressed: () => context.push(_newEntry(
+                                  onPressed: () => context.push(newEntryPath(
                                       c, 'repayment',
                                       amount: b.amount, currency: b.currency)),
                                 ),
@@ -175,7 +175,7 @@ class CustomerView extends StatelessWidget {
                       child: FilledButton(
                         style:
                             FilledButton.styleFrom(backgroundColor: debtColor),
-                        onPressed: () => context.push(_newEntry(c, 'debt')),
+                        onPressed: () => context.push(newEntryPath(c, 'debt')),
                         child:
                             Text(c.isTrader ? t.traderBought : t.customerTook),
                       ),
@@ -186,7 +186,7 @@ class CustomerView extends StatelessWidget {
                         style:
                             FilledButton.styleFrom(backgroundColor: payColor),
                         onPressed: () =>
-                            context.push(_newEntry(c, 'repayment')),
+                            context.push(newEntryPath(c, 'repayment')),
                         child: Text(c.isTrader ? t.traderPaid : t.customerPaid),
                       ),
                     ),

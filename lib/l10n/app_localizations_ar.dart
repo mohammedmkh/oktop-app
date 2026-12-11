@@ -1356,4 +1356,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupFailed => 'تعذّر إنشاء النسخة الاحتياطية، حاول مرة أخرى';
+
+  @override
+  String get reminderDone => 'تمّ';
+
+  @override
+  String get reminderWhatsapp => 'تذكير على الواتساب';
+
+  @override
+  String get pickPersonTitle => 'على من؟';
+
+  @override
+  String get pickTraderTitle => 'من أي تاجر؟';
+
+  @override
+  String get pickPersonSearch => 'ابحث بالاسم أو الجوال';
+
+  @override
+  String get pickPersonNew => 'زبون جديد';
+
+  @override
+  String get pickTraderNew => 'تاجر جديد';
+
+  @override
+  String get pickPersonNone => 'لا أحد بهذا الاسم';
 }

@@ -2559,6 +2559,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذّر إنشاء النسخة الاحتياطية، حاول مرة أخرى'**
   String get backupFailed;
+
+  /// No description provided for @reminderDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمّ'**
+  String get reminderDone;
+
+  /// No description provided for @reminderWhatsapp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير على الواتساب'**
+  String get reminderWhatsapp;
+
+  /// No description provided for @pickPersonTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'على من؟'**
+  String get pickPersonTitle;
+
+  /// No description provided for @pickTraderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'من أي تاجر؟'**
+  String get pickTraderTitle;
+
+  /// No description provided for @pickPersonSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالاسم أو الجوال'**
+  String get pickPersonSearch;
+
+  /// No description provided for @pickPersonNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'زبون جديد'**
+  String get pickPersonNew;
+
+  /// No description provided for @pickTraderNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاجر جديد'**
+  String get pickTraderNew;
+
+  /// No description provided for @pickPersonNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا أحد بهذا الاسم'**
+  String get pickPersonNone;
 }
 
 class _AppLocalizationsDelegate
