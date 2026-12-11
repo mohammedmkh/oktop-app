@@ -1,4 +1,5 @@
 import 'package:oktop_app/features/sync/data/datasources/outbox_store.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oktop_app/core/database/local/app_database.dart';
 import 'package:oktop_app/features/customers/data/repositories/customers_repository_impl.dart';
@@ -41,6 +42,31 @@ void main() {
   Future<void> pending(Map<String, dynamic> payload) =>
       db.into(db.outbox).insert(OutboxCompanion.insert(
           kind: 'transaction', payload: payload, createdAtMs: 1));
+
+  test('cancelling a debt the server already counted lowers the balance at once, and bringing it back raises it', () async {
+    await ChangesApplier(db).apply({
+      'transactions': [
+        {
+          'id': 'e1', 'deleted': false, 'syncVersion': 2, 'businessDate': '2026-10-01', 'occurredAt': null,
+          'recordedAt': '2026-10-01T10:00:00.000Z', 'contactId': 'a', 'counterpartyName': 'Abu Sami',
+          'counterpartyPhone': null, 'amount': 3000, 'currency': 'ILS', 'channelId': null, 'status': 'confirmed',
+          'note': null, 'fields': <String, dynamic>{}, 'entryKind': 'debt', 'source': 'manual', 'captureId': null,
+          'captureRowIndex': null, 'duplicateState': 'none', 'duplicateOf': null, 'version': 1,
+        },
+      ],
+    });
+    Future<void> status(String s) async {
+      await db.into(db.outbox).insert(OutboxCompanion.insert(
+          kind: 'transaction.status', payload: {'transactionId': 'e1', 'status': s}, createdAtMs: 1));
+      await (db.update(db.transactions)..where((t) => t.id.equals('e1')))
+          .write(TransactionsCompanion(status: Value(s)));
+    }
+
+    await status('void');
+    expect((await repo.watchCustomer('a').first)!.balances.first.amount, 11500 - 3000);
+    await status('confirmed');
+    expect((await repo.watchCustomer('a').first)!.balances.first.amount, 11500);
+  });
 
   test('one balance per currency, the default currency first, never mixed',
       () async {

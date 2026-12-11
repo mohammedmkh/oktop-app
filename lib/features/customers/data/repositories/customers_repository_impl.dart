@@ -145,21 +145,48 @@ class CustomersRepositoryImpl extends CustomersRepository {
           c['code'] as String: (c['exponent'] as num).toInt(),
     };
     final pending = <String, Map<String, int>>{};
-    final rows = await (db.select(db.outbox)
-          ..where(
-              (t) => t.kind.equals('transaction') & t.state.equals('pending')))
-        .get();
-    for (final row in rows) {
-      final p = row.payload;
-      final contact = p['contactId'] as String?;
-      final kind = p['entryKind'] as String?;
-      final currency = p['currency'] as String?;
-      final amount = (p['amount'] as num?)?.toInt();
-      if (contact == null || currency == null || amount == null) continue;
-      if (kind != 'debt' && kind != 'repayment') continue;
+    void add(String? contact, String? kind, String? currency, int? amount, int sign) {
+      if (contact == null || currency == null || amount == null) return;
+      if (kind != 'debt' && kind != 'repayment') return;
       final byCurrency = pending.putIfAbsent(contact, () => {});
       byCurrency[currency] =
-          (byCurrency[currency] ?? 0) + (kind == 'debt' ? amount : -amount);
+          (byCurrency[currency] ?? 0) + sign * (kind == 'debt' ? amount : -amount);
+    }
+
+    final rows = await (db.select(db.outbox)
+          ..where((t) => t.kind.isIn(['transaction', 'transaction.status']) & t.state.equals('pending'))
+          ..orderBy([(t) => OrderingTerm.asc(t.id)]))
+        .get();
+    final unsent = {
+      for (final r in rows)
+        if (r.kind == 'transaction' && r.payload['id'] is String) r.payload['id'] as String,
+    };
+    final ids = {
+      ...unsent,
+      for (final r in rows)
+        if (r.kind == 'transaction.status') r.payload['transactionId'] as String,
+    };
+    final local = {
+      for (final t in await (db.select(db.transactions)..where((t) => t.id.isIn(ids))).get()) t.id: t,
+    };
+    // an entry cancelled before it was sent counts for nothing
+    for (final row in rows.where((r) => r.kind == 'transaction')) {
+      final p = row.payload;
+      if (local[p['id']]?.status == 'void') continue;
+      add(p['contactId'] as String?, p['entryKind'] as String?, p['currency'] as String?, (p['amount'] as num?)?.toInt(), 1);
+    }
+    // an entry the server already counted, cancelled or brought back here and not sent yet: the server's balance
+    // still has the old state, so the difference is applied until the next sync brings the new balance
+    final firstChange = <String, String>{};
+    for (final row in rows.where((r) => r.kind == 'transaction.status')) {
+      firstChange.putIfAbsent(row.payload['transactionId'] as String, () => row.payload['status'] as String);
+    }
+    for (final e in firstChange.entries) {
+      final t = local[e.key];
+      if (t == null || unsent.contains(e.key)) continue;
+      final serverCounts = e.value == 'void'; // the first change was a cancel: the server still counted it
+      final localCounts = t.status != 'void';
+      add(t.contactId, t.entryKind, t.currency, t.amount, (localCounts ? 1 : 0) - (serverCounts ? 1 : 0));
     }
     return _Context(def, exponents, pending);
   }
