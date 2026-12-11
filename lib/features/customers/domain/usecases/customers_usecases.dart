@@ -42,3 +42,12 @@ class DeleteCustomerUseCase {
   Future<Either<Failure, void>> call(String id) =>
       repository.deleteCustomer(id);
 }
+
+class RestoreCustomerUseCase {
+  RestoreCustomerUseCase({required this.repository});
+
+  final CustomersRepository repository;
+
+  Future<Either<Failure, void>> call(String id) =>
+      repository.restoreCustomer(id);
+}

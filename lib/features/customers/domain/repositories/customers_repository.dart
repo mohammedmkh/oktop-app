@@ -19,4 +19,7 @@ abstract class CustomersRepository {
 
   /// Removes a customer or trader from the phone's lists. Soft: the server keeps the person and every entry.
   Future<Either<Failure, void>> deleteCustomer(String id);
+
+  /// Brings back a person deleted a moment ago (the undo of [deleteCustomer]).
+  Future<Either<Failure, void>> restoreCustomer(String id);
 }

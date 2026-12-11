@@ -578,6 +578,8 @@
   "reminderMessage": "مرحباً {name}، رصيدك لدى {business}: {amounts}. شكراً لك.",
   "@reminderMessage": {"placeholders": {"name": {"type": "String"}, "business": {"type": "String"}, "amounts": {"type": "String"}}},
   "personDelete": "حذف",
+  "personDeleted": "حُذف {name}",
+  "@personDeleted": { "placeholders": { "name": { "type": "String" } } },
   "personDeleteTitle": "حذف {name}؟",
   "@personDeleteTitle": { "placeholders": { "name": { "type": "String" } } },
   "personDeleteOwed": "رصيده الآن {amount}.",

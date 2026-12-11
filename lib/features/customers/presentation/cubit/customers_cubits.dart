@@ -211,6 +211,7 @@ class CustomerCubit extends Cubit<CustomerState> {
   final FetchOnlineEntriesUseCase fetchOnlineEntriesUseCase;
   final GetLocalWindowDaysUseCase getLocalWindowDaysUseCase;
   final DeleteCustomerUseCase deleteCustomerUseCase;
+  final RestoreCustomerUseCase restoreCustomerUseCase;
   final DateTime Function() _clock;
 
   CustomerCubit({
@@ -219,6 +220,7 @@ class CustomerCubit extends Cubit<CustomerState> {
     required this.fetchOnlineEntriesUseCase,
     required this.getLocalWindowDaysUseCase,
     required this.deleteCustomerUseCase,
+    required this.restoreCustomerUseCase,
     DateTime Function()? clock,
   })  : _clock = clock ?? DateTime.now,
         super(const CustomerState());
@@ -263,6 +265,10 @@ class CustomerCubit extends Cubit<CustomerState> {
   /// Soft delete: gone from the phone's lists, kept on the server. `null` = done.
   Future<Failure?> delete() async =>
       (await deleteCustomerUseCase(_id)).fold((f) => f, (_) => null);
+
+  /// The undo of [delete], right after it (it emits nothing, so it works after the page is gone).
+  Future<Failure?> restore() async =>
+      (await restoreCustomerUseCase(_id)).fold((f) => f, (_) => null);
 
   @override
   Future<void> close() {

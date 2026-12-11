@@ -16,6 +16,7 @@ import 'package:oktop_app/features/customers/presentation/views/customers_view.d
 import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
 import 'package:oktop_app/features/reminders/presentation/views/reminder_section.dart';
 import 'package:oktop_app/features/settings/presentation/cubit/business_info_cubit.dart';
+import 'package:oktop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
 
 /// One customer or trader: the balance big on top, call / WhatsApp reminder / statement, the entries with the balance
@@ -273,6 +274,8 @@ class _Header extends StatelessWidget {
 Future<void> _confirmDelete(BuildContext context, CustomerItem person) async {
   final t = AppLocalizations.of(context)!;
   final cubit = context.read<CustomerCubit>();
+  final sync = context.read<SyncCubit>();
+  final messenger = ScaffoldMessenger.of(context);
   final owed = [
     for (final b in person.balances)
       if (b.amount != 0)
@@ -305,6 +308,20 @@ Future<void> _confirmDelete(BuildContext context, CustomerItem person) async {
         .showSnackBar(SnackBar(content: Text(t.failureText(failure))));
     return;
   }
+  sync.syncSoon();
+  // the undo stays for six seconds, on the list the page returns to
+  messenger.showSnackBar(SnackBar(
+    content: Text(t.personDeleted(person.name)),
+    duration: const Duration(seconds: 6),
+    persist: false,
+    action: SnackBarAction(
+      label: t.entryUndo,
+      onPressed: () async {
+        await cubit.restore();
+        sync.syncSoon();
+      },
+    ),
+  ));
   context.pop();
 }
 

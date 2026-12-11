@@ -1459,6 +1459,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get personDelete => 'حذف';
 
   @override
+  String personDeleted(String name) {
+    return 'حُذف $name';
+  }
+
+  @override
   String personDeleteTitle(String name) {
     return 'حذف $name؟';
   }

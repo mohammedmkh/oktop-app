@@ -2734,6 +2734,12 @@ abstract class AppLocalizations {
   /// **'حذف'**
   String get personDelete;
 
+  /// No description provided for @personDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُذف {name}'**
+  String personDeleted(String name);
+
   /// No description provided for @personDeleteTitle.
   ///
   /// In ar, this message translates to:

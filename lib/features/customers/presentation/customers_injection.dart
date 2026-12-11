@@ -21,6 +21,7 @@ void initCustomersDependencies() {
   getIt.registerLazySingleton(() => WatchCustomerUseCase(repository: getIt()));
   getIt.registerLazySingleton(() => AddCustomerUseCase(repository: getIt()));
   getIt.registerLazySingleton(() => DeleteCustomerUseCase(repository: getIt()));
+  getIt.registerLazySingleton(() => RestoreCustomerUseCase(repository: getIt()));
 
   // 3. Cubits
   getIt.registerFactory(() => CustomersListCubit(
@@ -35,5 +36,6 @@ void initCustomersDependencies() {
         fetchOnlineEntriesUseCase: getIt(),
         getLocalWindowDaysUseCase: getIt(),
         deleteCustomerUseCase: getIt(),
+        restoreCustomerUseCase: getIt(),
       ));
 }

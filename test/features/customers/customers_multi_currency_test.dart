@@ -178,4 +178,14 @@ void main() {
     expect(a.limitUsed, 1.0);
     expect(a.limitPercent, 113);
   });
+
+  test('deleting a person and undoing it puts back the same person, and tells the server both ways', () async {
+    await repo.deleteCustomer('a');
+    expect(await repo.watchCustomer('a').first, isNull);
+    await repo.restoreCustomer('a');
+    final a = (await repo.watchCustomer('a').first)!;
+    expect(a.balances.map((b) => '${b.currency}:${b.amount}'), ['ILS:11500', 'USD:2000']);
+    final facts = await db.select(db.outbox).get();
+    expect(facts.map((f) => f.payload['archived']), [true, false]);
+  });
 }

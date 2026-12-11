@@ -111,9 +111,32 @@ class CustomersRepositoryImpl extends CustomersRepository {
     }
   }
 
+  /// The people deleted in this session, kept in memory so the undo right after puts back the same row.
+  final _deleted = <String, ContactRow>{};
+
+  @override
+  Future<Either<Failure, void>> restoreCustomer(String id) async {
+    final row = _deleted.remove(id);
+    if (row == null) return Left(Failure(code: 'NOT_FOUND'));
+    try {
+      await outbox.record(
+        kind: 'contact.update',
+        payload: {'id': id, 'archived': false},
+        applyLocal: () => db.into(db.contacts).insertOnConflictUpdate(row.toCompanion(true)),
+      );
+      return const Right(null);
+    } on SubscriptionInactiveException {
+      return Left(SubscriptionInactiveException.failure);
+    } catch (e) {
+      return Left(Failure(code: 'UNKNOWN', errMessage: e.toString()));
+    }
+  }
+
   @override
   Future<Either<Failure, void>> deleteCustomer(String id) async {
     try {
+      final row = await (db.select(db.contacts)..where((t) => t.id.equals(id))).getSingleOrNull();
+      if (row != null) _deleted[id] = row;
       await outbox.record(
         kind: 'contact.update',
         payload: {'id': id, 'archived': true},
