@@ -2,11 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oktop_app/core/connection/network_info.dart';
 import 'package:oktop_app/core/database/api/api_consumer.dart';
 import 'package:oktop_app/core/database/local/app_database.dart';
-import 'package:oktop_app/core/errors/error_model.dart';
-import 'package:oktop_app/core/errors/expentions.dart';
 import 'package:oktop_app/features/currencies/data/repositories/currencies_repository_impl.dart';
-import 'package:oktop_app/features/currencies/domain/usecases/currencies_usecases.dart';
-import 'package:oktop_app/features/currencies/presentation/cubit/currencies_cubit.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_state_store.dart';
 
 class _Network implements NetworkInfo {
@@ -55,27 +51,19 @@ void main() {
   });
   tearDown(() => db.close());
 
-  test('the default comes first, the others follow, a disabled one is not offered',
+  test(
+      'the currencies are the ones the server enables (the operator\'s switch, Z211): the own one first, a disabled one is not offered',
       () async {
+    // what the vendor once picked is ignored
     await state.writeJson(SyncStateStore.settingsKey, {
       'currencies': ['USD']
     });
     final s = await repo.read();
-    expect(s.chosen, ['ILS', 'USD']);
+    expect(s.chosen, ['ILS', 'USD', 'JOD', 'EUR']);
     expect(s.defaultCode, 'ILS');
     expect(s.several, isTrue);
     expect(s.available.map((c) => c.code), ['ILS', 'USD', 'JOD', 'EUR']);
     expect(s.exponentOf('JOD'), 3);
-  });
-
-  test('saving sends the default and the list, then the phone follows',
-      () async {
-    expect((await repo.save(['USD', 'ILS'])).isRight(), isTrue);
-    expect(api.putBody, {
-      'default': 'USD',
-      'currencies': ['USD', 'ILS']
-    });
-    expect((await repo.read()).chosen, ['USD', 'ILS']);
   });
 
   test('more than three, none, or no internet are refused without calling',
@@ -86,48 +74,5 @@ void main() {
     final offline = await repo.save(['ILS']);
     expect(offline.fold((f) => f.code, (_) => ''), 'NETWORK_ERROR');
     expect(api.putBody, isNull);
-  });
-
-  test('a server refusal comes back as its code and changes nothing', () async {
-    api.error = ServerException(
-        const ErrorModel(code: 'CURRENCY_NOT_ENABLED', status: 422));
-    final r = await repo.save(['ILS', 'GBP']);
-    expect(r.fold((f) => f.code, (_) => ''), 'CURRENCY_NOT_ENABLED');
-    expect((await repo.read()).chosen, ['ILS']);
-  });
-
-  group('the picker', () {
-    late CurrenciesCubit cubit;
-    setUp(() async {
-      cubit = CurrenciesCubit(
-        watchCurrenciesUseCase: WatchCurrenciesUseCase(repository: repo),
-        saveCurrenciesUseCase: SaveCurrenciesUseCase(repository: repo),
-      );
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-    });
-    tearDown(() => cubit.close());
-
-    Future<void> settle() =>
-        Future<void>.delayed(const Duration(milliseconds: 30));
-
-    test('up to three; the default cannot be removed; another can become the default',
-        () async {
-      await cubit.toggle('USD');
-      await cubit.toggle('JOD');
-      await settle();
-      expect(cubit.state.settings!.chosen, ['ILS', 'USD', 'JOD']);
-      await cubit.toggle('EUR'); // a fourth
-      await settle();
-      expect(cubit.state.settings!.chosen, hasLength(3));
-      await cubit.toggle('ILS'); // the default stays
-      await settle();
-      expect(cubit.state.settings!.chosen.first, 'ILS');
-      await cubit.makeDefault('JOD');
-      await settle();
-      expect(cubit.state.settings!.chosen.first, 'JOD');
-      await cubit.toggle('ILS'); // no longer the default: it can go
-      await settle();
-      expect(cubit.state.settings!.chosen, ['JOD', 'USD']);
-    });
   });
 }

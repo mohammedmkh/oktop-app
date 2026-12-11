@@ -103,15 +103,11 @@ class SettingsView extends StatelessWidget {
                 padding: EdgeInsets.zero,
                 child: Column(
                   children: [
+                    // the currencies are the operator's (Z211): shown, not chosen here
                     _Item(
                       icon: Icons.currency_exchange,
                       title: t.settingsCurrencies,
                       subtitle: info?.currency,
-                      onTap: () async {
-                        final cubit = context.read<BusinessInfoCubit>();
-                        await context.push('/currencies');
-                        cubit.load(); // the default may have changed
-                      },
                     ),
                     BlocBuilder<SyncCubit, SyncState>(
                       builder: (context, sync) => _Item(

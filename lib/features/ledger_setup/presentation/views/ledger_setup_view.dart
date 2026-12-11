@@ -5,7 +5,6 @@ import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/core/errors/failure_texts.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/features/currencies/presentation/cubit/currencies_cubit.dart';
-import 'package:oktop_app/features/currencies/presentation/views/currency_picker.dart';
 import 'package:oktop_app/features/ledger_setup/presentation/cubit/ledger_setup_cubit.dart';
 import 'package:oktop_app/features/ledger_setup/presentation/cubit/ledger_setup_state.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
@@ -36,14 +35,6 @@ class LedgerSetupView extends StatelessWidget {
                   child: ListView(
                     padding: const EdgeInsets.all(16),
                     children: [
-                      Text(t.setupCurrenciesTitle,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleLarge
-                              ?.copyWith(color: AppColors.brand)),
-                      const SizedBox(height: 12),
-                      const CurrencyPicker(),
-                      const SizedBox(height: 24),
                       Text(t.setupOpeningTitle,
                           style: Theme.of(context)
                               .textTheme

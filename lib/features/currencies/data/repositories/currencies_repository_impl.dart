@@ -31,7 +31,6 @@ class CurrenciesRepositoryImpl extends CurrenciesRepository {
   @override
   Future<CurrencySettings> read() async {
     final tenant = await state.readJson(SyncStateStore.tenantKey);
-    final settings = await state.readJson(SyncStateStore.settingsKey);
     final list = await state.readJson(SyncStateStore.currenciesKey);
     final available = <CurrencyChoice>[
       if (list is List)
@@ -48,15 +47,14 @@ class CurrenciesRepositoryImpl extends CurrenciesRepository {
             ),
     ];
     final def = tenant is Map ? tenant['currency'] as String? ?? '' : '';
-    final others = settings is Map && settings['currencies'] is List
-        ? (settings['currencies'] as List).cast<String>()
-        : const <String>[];
+    // the operator decides the currencies (Z211, one switch with the till): every currency the server marks enabled is the
+    // business's, its own first; the vendor no longer picks them
     return CurrencySettings(
       available: available,
       chosen: [
         if (def.isNotEmpty) def,
-        for (final c in others)
-          if (c != def) c,
+        for (final c in available)
+          if (c.code != def) c.code,
       ],
     );
   }
