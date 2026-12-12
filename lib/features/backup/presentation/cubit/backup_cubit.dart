@@ -8,13 +8,28 @@ class BackupCubit extends Cubit<BackupState> {
 
   final ExportBackupUseCase exportBackupUseCase;
 
-  Future<void> export() async {
+  /// Grows with every start and every cancel: an answer of an older run is thrown away.
+  var _run = 0;
+
+  Future<void> export({bool phoneOnly = false}) async {
+    final run = ++_run;
+    bool stale() => isClosed || run != _run;
     emit(BackupLoadingState());
-    final result = await exportBackupUseCase();
-    if (isClosed) return;
+    final result = await exportBackupUseCase(
+        phoneOnly: phoneOnly,
+        cancelled: stale,
+        onProgress: (done, total) {
+          if (!stale()) emit(BackupLoadingState(done: done, total: total));
+        });
+    if (stale()) return;
     result.fold(
-      (f) => emit(BackupFailureState(errMessage: f.errMessage)),
-      (path) => emit(BackupSuccessState(path: path)),
+      (f) => emit(BackupFailureState(code: f.code)),
+      (written) => emit(BackupSuccessState(result: written)),
     );
+  }
+
+  void cancel() {
+    _run++;
+    emit(BackupInitialState());
   }
 }

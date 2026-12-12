@@ -675,5 +675,19 @@
   "reminderSettingsTimeHint": "الساعة {time}، في اليوم الذي تحدده للزبون",
   "@reminderSettingsTimeHint": {"placeholders": {"time": {"type": "String"}}},
   "reminderSettingsList": "مواعيد التحصيل",
-  "reminderSettingsListHint": "لإضافة موعد: افتح صفحة الزبون ثم «تذكير بالتحصيل»"
+  "reminderSettingsListHint": "لإضافة موعد: افتح صفحة الزبون ثم «تذكير بالتحصيل»",
+  "backupAllSent": "بياناتك محفوظة على السيرفر، ولا شيء ينتظر الإرسال.",
+  "backupPending": "على الجوال {count} لم تُرسل للسيرفر بعد. تدخل في النسخة.",
+  "@backupPending": {"placeholders": {"count": {"type": "int"}}},
+  "backupFull": "نسخة كاملة",
+  "backupFullHint": "ملف فيه كل الزبائن والتجار وكل القيود من أول يوم. يحتاج إنترنت وقد يأخذ بعض الوقت.",
+  "backupPhoneOnly": "نسخة من الجوال فقط (آخر 3 شهور)",
+  "backupPreparing": "جاري تجهيز النسخة…",
+  "backupProgress": "{done} من {total} قيد",
+  "@backupProgress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "backupReady": "النسخة جاهزة",
+  "backupCounts": "{people} شخص · {entries} قيد",
+  "@backupCounts": {"placeholders": {"people": {"type": "int"}, "entries": {"type": "int"}}},
+  "backupPartial": "هذه نسخة ناقصة: فيها قيود الجوال فقط. خذ نسخة كاملة حين يتوفر الإنترنت.",
+  "backupShare": "حفظ أو إرسال"
 }

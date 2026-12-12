@@ -3213,6 +3213,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لإضافة موعد: افتح صفحة الزبون ثم «تذكير بالتحصيل»'**
   String get reminderSettingsListHint;
+
+  /// No description provided for @backupAllSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'بياناتك محفوظة على السيرفر، ولا شيء ينتظر الإرسال.'**
+  String get backupAllSent;
+
+  /// No description provided for @backupPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'على الجوال {count} لم تُرسل للسيرفر بعد. تدخل في النسخة.'**
+  String backupPending(int count);
+
+  /// No description provided for @backupFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة كاملة'**
+  String get backupFull;
+
+  /// No description provided for @backupFullHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملف فيه كل الزبائن والتجار وكل القيود من أول يوم. يحتاج إنترنت وقد يأخذ بعض الوقت.'**
+  String get backupFullHint;
+
+  /// No description provided for @backupPhoneOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة من الجوال فقط (آخر 3 شهور)'**
+  String get backupPhoneOnly;
+
+  /// No description provided for @backupPreparing.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري تجهيز النسخة…'**
+  String get backupPreparing;
+
+  /// No description provided for @backupProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {total} قيد'**
+  String backupProgress(int done, int total);
+
+  /// No description provided for @backupReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخة جاهزة'**
+  String get backupReady;
+
+  /// No description provided for @backupCounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'{people} شخص · {entries} قيد'**
+  String backupCounts(int people, int entries);
+
+  /// No description provided for @backupPartial.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه نسخة ناقصة: فيها قيود الجوال فقط. خذ نسخة كاملة حين يتوفر الإنترنت.'**
+  String get backupPartial;
+
+  /// No description provided for @backupShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ أو إرسال'**
+  String get backupShare;
 }
 
 class _AppLocalizationsDelegate

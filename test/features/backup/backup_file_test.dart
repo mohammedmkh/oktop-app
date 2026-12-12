@@ -2,6 +2,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oktop_app/features/backup/domain/logic/backup_file.dart';
 
 void main() {
+  test('a full backup has every entry once: the server, plus what only the phone has',
+      () {
+    final all = BackupFile.merge([
+      {'id': 'old'},
+      {'id': 'both'},
+    ], [
+      {'id': 'both'},
+      {'id': 'unsent'},
+    ]);
+    expect(all.map((r) => r['id']), ['old', 'both', 'unsent']);
+  });
+
   test(
       'the backup keeps every unsent fact with its phone-made id, so a restore can only add',
       () {

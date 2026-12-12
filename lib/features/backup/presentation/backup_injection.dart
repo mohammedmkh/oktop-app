@@ -6,7 +6,8 @@ import 'package:oktop_app/features/backup/presentation/cubit/backup_cubit.dart';
 
 void initBackupDependencies() {
   getIt.registerLazySingleton<BackupRepository>(
-      () => BackupRepositoryImpl(db: getIt(), state: getIt()));
+      () => BackupRepositoryImpl(
+      db: getIt(), state: getIt(), api: getIt(), networkInfo: getIt()));
   getIt.registerLazySingleton(() => ExportBackupUseCase(repository: getIt()));
   getIt.registerFactory(() => BackupCubit(exportBackupUseCase: getIt()));
 }

@@ -1750,4 +1750,46 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get reminderSettingsListHint =>
       'لإضافة موعد: افتح صفحة الزبون ثم «تذكير بالتحصيل»';
+
+  @override
+  String get backupAllSent =>
+      'بياناتك محفوظة على السيرفر، ولا شيء ينتظر الإرسال.';
+
+  @override
+  String backupPending(int count) {
+    return 'على الجوال $count لم تُرسل للسيرفر بعد. تدخل في النسخة.';
+  }
+
+  @override
+  String get backupFull => 'نسخة كاملة';
+
+  @override
+  String get backupFullHint =>
+      'ملف فيه كل الزبائن والتجار وكل القيود من أول يوم. يحتاج إنترنت وقد يأخذ بعض الوقت.';
+
+  @override
+  String get backupPhoneOnly => 'نسخة من الجوال فقط (آخر 3 شهور)';
+
+  @override
+  String get backupPreparing => 'جاري تجهيز النسخة…';
+
+  @override
+  String backupProgress(int done, int total) {
+    return '$done من $total قيد';
+  }
+
+  @override
+  String get backupReady => 'النسخة جاهزة';
+
+  @override
+  String backupCounts(int people, int entries) {
+    return '$people شخص · $entries قيد';
+  }
+
+  @override
+  String get backupPartial =>
+      'هذه نسخة ناقصة: فيها قيود الجوال فقط. خذ نسخة كاملة حين يتوفر الإنترنت.';
+
+  @override
+  String get backupShare => 'حفظ أو إرسال';
 }

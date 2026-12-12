@@ -17,6 +17,8 @@ import 'package:oktop_app/features/auth/presentation/views/change_password_view.
 import 'package:oktop_app/features/auth/presentation/views/login_view.dart';
 import 'package:oktop_app/features/currencies/presentation/cubit/currencies_cubit.dart';
 import 'package:oktop_app/features/currencies/presentation/views/currencies_view.dart';
+import 'package:oktop_app/features/backup/presentation/cubit/backup_cubit.dart';
+import 'package:oktop_app/features/backup/presentation/views/backup_view.dart';
 import 'package:oktop_app/features/customers/presentation/cubit/add_customer_cubit.dart';
 import 'package:oktop_app/features/customers/presentation/cubit/customers_cubits.dart';
 import 'package:oktop_app/features/customers/presentation/cubit/statement_cubit.dart';
@@ -186,6 +188,13 @@ final GoRouter router = GoRouter(
           BlocProvider(create: (context) => getIt<BusinessInfoCubit>()..load()),
         ],
         child: const RemindersView(),
+      ),
+    ),
+    GoRoute(
+      path: "/backup",
+      builder: (context, state) => BlocProvider(
+        create: (context) => getIt<BackupCubit>(),
+        child: const BackupView(),
       ),
     ),
     GoRoute(

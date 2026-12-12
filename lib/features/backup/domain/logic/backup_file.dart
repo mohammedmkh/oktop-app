@@ -12,16 +12,30 @@ class BackupFile {
     required List<Map<String, dynamic>> contacts,
     required List<Map<String, dynamic>> transactions,
     required List<Map<String, dynamic>> unsent,
+    bool complete = true,
   }) =>
       {
         'format': format,
         'version': version,
         'exportedAt': exportedAt.toUtc().toIso8601String(),
+        // false = only the phone's days, made without the server
+        'complete': complete,
         'business': business,
         'contacts': contacts,
         'transactions': transactions,
         'unsent': unsent,
       };
+
+  /// Every entry once: the server's record, and what only the phone has (not sent yet).
+  static List<Map<String, dynamic>> merge(List<Map<String, dynamic>> server,
+      List<Map<String, dynamic>> phone) {
+    final ids = {for (final r in server) r['id']};
+    return [
+      ...server,
+      for (final r in phone)
+        if (!ids.contains(r['id'])) r,
+    ];
+  }
 
   /// `zadah-daftar-2026-12-11.json`
   static String fileName(DateTime day) {
