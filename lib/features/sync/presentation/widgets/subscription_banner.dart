@@ -13,14 +13,7 @@ class SubscriptionBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
     final dates = MaterialLocalizations.of(context);
-    return BlocConsumer<SubscriptionCubit, SubscriptionAccess>(
-      listener: (context, access) => context.read<SubscriptionCubit>().schedule(
-            title: t.subscriptionNoticeTitle,
-            soonBody: t.subscriptionSoonBody(SubscriptionAccess.warnDays),
-            todayBody: t.subscriptionTodayBody,
-          ),
-      builder: (context, access) {
-        final text = switch (access.stage) {
+    String? textOf(SubscriptionAccess access) => switch (access.stage) {
           SubscriptionStage.ok => null,
           SubscriptionStage.ending => access.daysLeft == 0
               ? t.subscriptionEndsToday
@@ -29,6 +22,15 @@ class SubscriptionBanner extends StatelessWidget {
             t.subscriptionGrace(dates.formatMediumDate(access.writeUntil!)),
           SubscriptionStage.ended => t.errSubscriptionInactive,
         };
+    return BlocConsumer<SubscriptionCubit, SubscriptionAccess>(
+      listener: (context, access) => context.read<SubscriptionCubit>().schedule(
+            title: t.subscriptionNoticeTitle,
+            soonBody: t.subscriptionSoonBody(SubscriptionAccess.warnDays),
+            todayBody: t.subscriptionTodayBody,
+            nowBody: access.blocked ? null : textOf(access),
+          ),
+      builder: (context, access) {
+        final text = textOf(access);
         if (text == null) return const SizedBox.shrink();
         final soft = access.stage == SubscriptionStage.ending;
         return Container(

@@ -70,8 +70,8 @@ void initSyncDependencies() {
   getIt.registerLazySingleton(
       () => WatchCaptureEnabledUseCase(repository: getIt()));
   getIt.registerLazySingleton(() => WatchAccessUseCase(repository: getIt()));
-  getIt.registerLazySingleton(
-      () => ScheduleSubscriptionNoticesUseCase(scheduler: getIt()));
+  getIt.registerLazySingleton(() =>
+      ScheduleSubscriptionNoticesUseCase(scheduler: getIt(), cache: getIt()));
   getIt.registerFactory(() => SubscriptionCubit(
       watchAccessUseCase: getIt(), scheduleNoticesUseCase: getIt()));
 }

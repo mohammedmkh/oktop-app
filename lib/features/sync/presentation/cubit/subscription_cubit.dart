@@ -16,21 +16,26 @@ class SubscriptionCubit extends Cubit<SubscriptionAccess> {
 
   final ScheduleSubscriptionNoticesUseCase scheduleNoticesUseCase;
   late final StreamSubscription<SubscriptionAccess> _sub;
-  DateTime? _scheduledFor;
-  bool _scheduled = false;
+  (DateTime?, SubscriptionStage)? _scheduledFor;
 
-  /// The phone's own notifications, once per end date (a renewal moves them, or removes them).
+  /// The phone's own notifications, once per end date and stage (a renewal moves them, or removes them).
   Future<void> schedule({
     required String title,
     required String soonBody,
     required String todayBody,
+    String? nowBody,
   }) async {
     final endsAt = state.endsAt;
-    if (_scheduled && endsAt == _scheduledFor) return;
-    _scheduled = true;
-    _scheduledFor = endsAt;
+    final next = (endsAt, state.stage);
+    if (next == _scheduledFor) return;
+    _scheduledFor = next;
     await scheduleNoticesUseCase(
-        endsAt: endsAt, title: title, soonBody: soonBody, todayBody: todayBody);
+        endsAt: endsAt,
+        title: title,
+        soonBody: soonBody,
+        todayBody: todayBody,
+        nowBody: nowBody,
+        nowMark: state.stage.name);
   }
 
   @override

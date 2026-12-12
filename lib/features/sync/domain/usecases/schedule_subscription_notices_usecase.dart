@@ -1,15 +1,20 @@
+import 'package:oktop_app/core/database/cache/cache_helper.dart';
 import 'package:oktop_app/features/reminders/domain/repositories/reminder_scheduler.dart';
 import 'package:oktop_app/features/sync/domain/logic/subscription_access.dart';
 
 /// Two notifications on the phone, so the vendor hears of the end with the app closed and no internet: some days before,
-/// and on the day.
+/// and on the day. A phone that learns of the end after that hour is told a minute later, once.
 class ScheduleSubscriptionNoticesUseCase {
-  ScheduleSubscriptionNoticesUseCase({required this.scheduler});
+  ScheduleSubscriptionNoticesUseCase(
+      {required this.scheduler, required this.cache});
 
   final ReminderScheduler scheduler;
+  final CacheHelper cache;
 
   static const _soon = 'subscription_soon';
   static const _today = 'subscription_today';
+  static const _now = 'subscription_now';
+  static const _told = 'subscription_told';
   static const _hour = 10;
 
   Future<void> call({
@@ -17,14 +22,32 @@ class ScheduleSubscriptionNoticesUseCase {
     required String title,
     required String soonBody,
     required String todayBody,
+
+    /// What the home line says now; null when there is nothing to warn of.
+    String? nowBody,
+    String? nowMark,
   }) async {
     await scheduler.cancel(_soon);
     await scheduler.cancel(_today);
+    if (nowBody == null) await scheduler.cancel(_now);
     if (endsAt == null) return;
     final day = DateTime(endsAt.year, endsAt.month, endsAt.day, _hour);
     final soon = DateTime(endsAt.year, endsAt.month,
         endsAt.day - SubscriptionAccess.warnDays, _hour);
     final now = DateTime.now();
+    // the hour of the first notice already passed: say it now, once for this end date and stage
+    final mark = '${endsAt.toIso8601String()}|$nowMark';
+    if (nowBody != null &&
+        !soon.isAfter(now) &&
+        cache.getDataString(key: _told) != mark) {
+      await scheduler.requestPermission();
+      await scheduler.schedule(
+          key: _now,
+          title: title,
+          body: nowBody,
+          when: now.add(const Duration(minutes: 1)));
+      await cache.saveData(key: _told, value: mark);
+    }
     if (!day.isAfter(now)) return;
     await scheduler.requestPermission();
     if (soon.isAfter(now)) {
