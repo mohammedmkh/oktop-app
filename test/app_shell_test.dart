@@ -27,10 +27,6 @@ import 'package:oktop_app/features/sync/domain/logic/subscription_access.dart';
 import 'package:oktop_app/features/sync/domain/repositories/sync_repository.dart';
 import 'package:oktop_app/features/sync/domain/usecases/sync_info_usecase.dart';
 import 'package:oktop_app/features/sync/domain/usecases/sync_now_usecase.dart';
-import 'package:oktop_app/features/reminders/domain/repositories/reminder_scheduler.dart';
-import 'package:oktop_app/features/sync/domain/usecases/schedule_subscription_notices_usecase.dart';
-import 'package:oktop_app/features/sync/domain/usecases/watch_access_usecase.dart';
-import 'package:oktop_app/features/sync/presentation/cubit/subscription_cubit.dart';
 import 'package:oktop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
 
@@ -95,8 +91,6 @@ class FakeCustomers extends Fake implements CustomersRepository {
       Stream.value(const []);
 }
 
-class FakeScheduler extends Fake implements ReminderScheduler {}
-
 class FakeConnectivity extends Fake implements Connectivity {
   final changes = StreamController<List<ConnectivityResult>>.broadcast();
   @override
@@ -138,13 +132,6 @@ Widget app(SyncCubit sync) => MaterialApp(
                     SaveMonthlyDebtLimitUseCase(repository: FakeSettings()),
                 saveHiddenCurrenciesUseCase:
                     SaveHiddenCurrenciesUseCase(repository: FakeSettings())),
-          ),
-          BlocProvider(
-            create: (_) => SubscriptionCubit(
-                watchAccessUseCase:
-                    WatchAccessUseCase(repository: FakeSyncRepository()),
-                scheduleNoticesUseCase: ScheduleSubscriptionNoticesUseCase(
-                    scheduler: FakeScheduler())),
           ),
         ],
         child: const HomeView(),

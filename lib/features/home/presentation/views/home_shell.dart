@@ -18,8 +18,10 @@ import 'package:oktop_app/features/shop/presentation/cubit/shop_day_cubit.dart';
 import 'package:oktop_app/features/shop/presentation/cubit/shop_layout_cubit.dart';
 import 'package:oktop_app/features/shop/presentation/views/sales_view.dart';
 import 'package:oktop_app/features/shop/presentation/views/stock_view.dart';
+import 'package:oktop_app/features/sync/presentation/cubit/subscription_cubit.dart';
 import 'package:oktop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:oktop_app/features/sync/presentation/cubit/sync_state.dart';
+import 'package:oktop_app/features/sync/presentation/widgets/subscription_banner.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
 
 /// The signed-in app: the bottom navigation and the sync that runs while it is open.
@@ -64,6 +66,7 @@ class _HomeShellState extends State<HomeShell> {
         BlocProvider(create: (_) => getIt<CashBookCubit>()..load()),
         BlocProvider(create: (_) => getIt<LogoutCubit>()),
         BlocProvider(create: (_) => getIt<BusinessInfoCubit>()..load()),
+        BlocProvider(create: (_) => getIt<SubscriptionCubit>()),
       ],
       // a new business sets up its ledger first; look again after every sync, which may have brought the ledger
       child: MultiBlocListener(
@@ -97,10 +100,19 @@ class _HomeShellState extends State<HomeShell> {
                 index: index,
                 children: [for (final tab in tabs) _page(tab, tabs)],
               ),
-              bottomNavigationBar: NavigationBar(
-                selectedIndex: index,
-                onDestinationSelected: (i) => setState(() => _index = i),
-                destinations: [for (final tab in tabs) _destination(tab, t)],
+              // the subscription's line sits above the menu, so every tab shows it
+              bottomNavigationBar: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SubscriptionBanner(),
+                  NavigationBar(
+                    selectedIndex: index,
+                    onDestinationSelected: (i) => setState(() => _index = i),
+                    destinations: [
+                      for (final tab in tabs) _destination(tab, t)
+                    ],
+                  ),
+                ],
               ),
             );
           },

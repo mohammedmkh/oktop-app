@@ -32,7 +32,7 @@ class SubscriptionBanner extends StatelessWidget {
         if (text == null) return const SizedBox.shrink();
         final soft = access.stage == SubscriptionStage.ending;
         return Container(
-          margin: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+          margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
           decoration: BoxDecoration(
             color: soft ? AppColors.accentSoft : AppColors.expenseSoft,
