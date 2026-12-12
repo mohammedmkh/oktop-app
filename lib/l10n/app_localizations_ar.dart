@@ -1625,4 +1625,129 @@ class AppLocalizationsAr extends AppLocalizations {
   String debtLimitWarn(String name, String after, String limit, int percent) {
     return 'هذا الدين سيجعل $name $after من $limit هذا الشهر ($percent%). تجاوز الحد، ويمكنك المتابعة.';
   }
+
+  @override
+  String get actionStatementPdf => 'كشف PDF';
+
+  @override
+  String get statementLastMonth => 'آخر شهر';
+
+  @override
+  String get statementThreeMonths => '3 شهور';
+
+  @override
+  String get statementAll => 'الكشف كله';
+
+  @override
+  String get statementFrom => 'من تاريخ';
+
+  @override
+  String get statementFromStart => 'من أول حركة';
+
+  @override
+  String get statementTo => 'إلى تاريخ';
+
+  @override
+  String get statementOnPhone =>
+      'هذه المدة موجودة على الجوال، فيعمل بدون إنترنت.';
+
+  @override
+  String get statementNeedsInternet =>
+      'فيها ما هو أقدم من 3 شهور، ويحتاج إنترنت.';
+
+  @override
+  String get statementPrepare => 'تجهيز التقرير PDF';
+
+  @override
+  String get statementAsText => 'أو أرسله رسالة نصية على واتساب';
+
+  @override
+  String get statementPreparing => 'جاري تجهيز التقرير…';
+
+  @override
+  String statementProgress(int done, int total) {
+    return '$done من $total حركة';
+  }
+
+  @override
+  String get statementReady => 'التقرير جاهز';
+
+  @override
+  String get statementSendWhatsapp => 'إرسال على واتساب';
+
+  @override
+  String get statementOpen => 'فتح / حفظ / طباعة';
+
+  @override
+  String get statementAnother => 'اختيار مدة أخرى';
+
+  @override
+  String statementIssued(String date) {
+    return 'تاريخ الإصدار: $date';
+  }
+
+  @override
+  String get statementPeriod => 'المدة';
+
+  @override
+  String statementPeriodRange(String from, String to) {
+    return 'من $from إلى $to';
+  }
+
+  @override
+  String statementPeriodAll(String to) {
+    return 'كل الحساب حتى $to';
+  }
+
+  @override
+  String get statementDate => 'التاريخ';
+
+  @override
+  String get statementDescription => 'البيان';
+
+  @override
+  String get statementDebt => 'دين';
+
+  @override
+  String get statementOpening => 'رصيد سابق (كل ما قبله)';
+
+  @override
+  String get statementPeriodTotal => 'مجموع المدة';
+
+  @override
+  String statementDue(String date) {
+    return 'المطلوب من الزبون حتى $date';
+  }
+
+  @override
+  String statementDueTrader(String date) {
+    return 'المطلوب للتاجر حتى $date';
+  }
+
+  @override
+  String get statementCredit => 'رصيد لصالح الزبون';
+
+  @override
+  String get statementCreditTrader => 'رصيد لنا عند التاجر';
+
+  @override
+  String get statementFooter => 'صدر من تطبيق زاده-دفتر';
+
+  @override
+  String get reminderSettingsTitle => 'تذكير تحصيل الديون';
+
+  @override
+  String get reminderSettingsTime => 'وقت التذكير';
+
+  @override
+  String reminderSettingsTimeHint(String time) {
+    return 'الساعة $time، في اليوم الذي تحدده للزبون';
+  }
+
+  @override
+  String get reminderSettingsList => 'مواعيد التحصيل';
+
+  @override
+  String get reminderSettingsListHint =>
+      'لإضافة موعد: افتح صفحة الزبون ثم «تذكير بالتحصيل»';
 }

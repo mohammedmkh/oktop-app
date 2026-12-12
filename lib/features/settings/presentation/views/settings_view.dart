@@ -10,6 +10,9 @@ import 'package:oktop_app/core/widgets/brand_header.dart';
 import 'package:oktop_app/core/widgets/soft_card.dart';
 import 'package:oktop_app/features/auth/presentation/cubit/login_state.dart';
 import 'package:oktop_app/features/auth/presentation/cubit/logout_cubit.dart';
+import 'package:oktop_app/core/services/service_locator.dart';
+import 'package:oktop_app/features/reminders/domain/logic/reminder_days.dart';
+import 'package:oktop_app/features/reminders/domain/repositories/reminders_repository.dart';
 import 'package:oktop_app/features/settings/domain/entities/business_info.dart';
 import 'package:oktop_app/features/settings/presentation/cubit/business_info_cubit.dart';
 import 'package:oktop_app/features/shop/domain/entities/shop_day.dart';
@@ -153,11 +156,6 @@ class SettingsView extends StatelessWidget {
                             ),
                     ),
                     _Item(
-                      icon: Icons.notifications_none_rounded,
-                      title: t.remindersTitle,
-                      onTap: () => context.push('/reminders'),
-                    ),
-                    _Item(
                       icon: Icons.receipt_long_outlined,
                       title: t.settingsRecords,
                       onTap: () => context.push('/records'),
@@ -181,6 +179,8 @@ class SettingsView extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(height: 12),
+              const _DebtReminders(),
               const SizedBox(height: 12),
               SoftCard(
                 padding: EdgeInsets.zero,
@@ -227,6 +227,82 @@ class SettingsView extends StatelessWidget {
   static String _time(DateTime d) {
     final l = d.toLocal();
     return '${l.hour.toString().padLeft(2, '0')}:${l.minute.toString().padLeft(2, '0')}';
+  }
+}
+
+/// «تذكير تحصيل الديون»: when in the day the phone reminds, and the customers it will remind about.
+class _DebtReminders extends StatefulWidget {
+  const _DebtReminders();
+
+  @override
+  State<_DebtReminders> createState() => _DebtRemindersState();
+}
+
+class _DebtRemindersState extends State<_DebtReminders> {
+  final _repo = getIt<RemindersRepository>();
+  int? _minute;
+
+  @override
+  void initState() {
+    super.initState();
+    _repo.minuteOfDay().then((m) {
+      if (mounted) setState(() => _minute = m);
+    });
+  }
+
+  TimeOfDay _time(int minute) =>
+      TimeOfDay(hour: minute ~/ 60, minute: minute % 60);
+
+  Future<void> _pick() async {
+    final picked = await showTimePicker(
+        context: context,
+        initialTime: _time(_minute ?? defaultReminderMinute));
+    if (picked == null) return;
+    final minute = picked.hour * 60 + picked.minute;
+    await _repo.setMinuteOfDay(minute);
+    if (mounted) setState(() => _minute = minute);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final minute = _minute;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 20, bottom: 6),
+          child: Text(t.reminderSettingsTitle,
+              style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.ink2)),
+        ),
+        SoftCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              _Item(
+                icon: Icons.alarm_rounded,
+                title: t.reminderSettingsTime,
+                subtitle: minute == null
+                    ? null
+                    : t.reminderSettingsTimeHint(
+                        _time(minute).format(context)),
+                onTap: _pick,
+              ),
+              _Item(
+                icon: Icons.notifications_none_rounded,
+                title: t.reminderSettingsList,
+                subtitle: t.reminderSettingsListHint,
+                onTap: () => context.push('/reminders'),
+                last: true,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }
 

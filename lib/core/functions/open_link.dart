@@ -21,6 +21,19 @@ abstract class OpenLink {
   static Future<bool> whatsapp(String text, {String phone = ''}) => open(
       'https://wa.me/${_international(phone)}?text=${Uri.encodeComponent(text)}');
 
+  /// A PDF the app wrote, to the phone's PDF viewer (which saves and prints) or straight to WhatsApp.
+  static Future<bool> pdf(String path, {bool whatsapp = false}) async {
+    try {
+      return await _channel.invokeMethod<bool>(
+              'pdf', {'path': path, 'whatsapp': whatsapp}) ??
+          false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
   static String _digits(String v) => v.replaceAll(RegExp(r'[^0-9+]'), '');
 
   /// `0599…` (Palestine) becomes `970599…`; `+970…` loses its plus. wa.me wants the number without `+` or `00`.

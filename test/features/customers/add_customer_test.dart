@@ -44,7 +44,9 @@ void main() {
   });
 
   test('a phone number is kept as digits with an optional plus', () {
-    expect(cleanPhone('+972 59-809-9091'), '+972598099091');
+    expect(cleanPhone('+972 59-809-9091'), '0598099091');
+    expect(cleanPhone('970598099091'), '0598099091');
+    expect(cleanPhone('+962 79 000 0000'), '+962790000000');
     expect(cleanPhone('(059) 809 9091'), '0598099091');
     expect(cleanPhone('  '), '');
     expect(cleanPhone('abc'), '');
@@ -60,7 +62,7 @@ void main() {
       final queued = await db.select(db.outbox).getSingle();
       expect(queued.kind, 'contact');
       expect(queued.payload,
-          {'id': 'c1', 'name': 'محمد مخيمر', 'phone': '0598099091', 'notes': null});
+          {'id': 'c1', 'kind': 'customer', 'name': 'محمد مخيمر', 'phone': '0598099091', 'notes': null});
     });
 
     test('a name is required; the phone may be left out', () async {
@@ -100,6 +102,7 @@ void main() {
         () async {
       contacts.answer = const Right(
           PickedContact(name: 'Ali Abu Samra', phone: '+970 598 276 050'));
+      cubit.setKind('customer');
       await cubit.pickFromContacts();
       expect(cubit.state.name, 'Ali Abu Samra');
       expect(cubit.state.pickedVersion, 1);
@@ -108,7 +111,7 @@ void main() {
       expect(cubit.state.createdId, 'c1');
       final row = await db.select(db.contacts).getSingle();
       expect(row.name, 'علي أبو سمرة');
-      expect(row.phone, '+970598276050');
+      expect(row.phone, '0598276050');
     });
 
     test('closing the picker changes nothing; a refused permission says so', () async {
@@ -119,6 +122,7 @@ void main() {
       await cubit.pickFromContacts();
       expect(cubit.state.failureCode, 'CONTACTS_DENIED');
       // typing by hand still works
+      cubit.setKind('customer');
       cubit.setName('سلمى');
       expect(cubit.state.canSave, isTrue);
     });

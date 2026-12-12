@@ -19,6 +19,8 @@ import 'package:oktop_app/features/currencies/presentation/cubit/currencies_cubi
 import 'package:oktop_app/features/currencies/presentation/views/currencies_view.dart';
 import 'package:oktop_app/features/customers/presentation/cubit/add_customer_cubit.dart';
 import 'package:oktop_app/features/customers/presentation/cubit/customers_cubits.dart';
+import 'package:oktop_app/features/customers/presentation/cubit/statement_cubit.dart';
+import 'package:oktop_app/features/customers/presentation/views/statement_view.dart';
 import 'package:oktop_app/features/customers/presentation/views/add_customer_view.dart';
 import 'package:oktop_app/features/customers/presentation/views/customer_view.dart';
 import 'package:oktop_app/features/customers/presentation/views/customers_view.dart';
@@ -217,6 +219,19 @@ final GoRouter router = GoRouter(
           BlocProvider(create: (context) => getIt<BusinessInfoCubit>()..load()),
         ],
         child: const CustomerView(),
+      ),
+    ),
+    GoRoute(
+      path: "/customers/:id/statement",
+      // the person comes with the push; without it there is nothing to show
+      redirect: (context, state) =>
+          state.extra is StatementArgs ? null : '/customers',
+      builder: (context, state) => MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (context) => getIt<StatementCubit>()),
+          BlocProvider(create: (context) => getIt<BusinessInfoCubit>()..load()),
+        ],
+        child: StatementView(args: state.extra! as StatementArgs),
       ),
     ),
   ],

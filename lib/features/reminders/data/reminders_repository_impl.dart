@@ -25,6 +25,19 @@ class RemindersRepositoryImpl extends RemindersRepository {
   final DateTime Function() _clock;
 
   static const key = 'reminders';
+  static const timeKey = 'reminder_minute';
+
+  @override
+  Future<int> minuteOfDay() async {
+    final raw = await state.readJson(timeKey);
+    return raw is int ? raw : defaultReminderMinute;
+  }
+
+  @override
+  Future<void> setMinuteOfDay(int minute) async {
+    await state.writeJson(timeKey, minute);
+    await rescheduleAll();
+  }
 
   Future<Map<String, String>> _read() async {
     final raw = await state.readJson(key);
@@ -77,7 +90,8 @@ class RemindersRepositoryImpl extends RemindersRepository {
     final customer = await customers.watchCustomer(contactId).first;
     if (customer == null) return false;
     final now = _clock();
-    var when = DateTime(day.year, day.month, day.day, reminderHour);
+    var when = DateTime(
+        day.year, day.month, day.day, 0, await minuteOfDay());
     if (!when.isAfter(now)) {
       // set for today after its hour: remind in a minute; a past day (or a relaunch) has nothing to wait for
       if (!ask || isoDay(day) != isoDay(now)) return true;

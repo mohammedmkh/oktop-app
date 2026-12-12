@@ -153,6 +153,12 @@ void main() {
       expect(scheduler.scheduled.keys, ['a']);
     });
 
+    test('another time of day moves the waiting reminders to it', () async {
+      await repo.set('a', DateTime(2026, 10, 13));
+      await repo.setMinuteOfDay(18 * 60 + 30);
+      expect(scheduler.scheduled['a']!.when, DateTime(2026, 10, 13, 18, 30));
+    });
+
     test('the cubit groups them: soon, today and old', () async {
       await repo.set('a', DateTime(2026, 10, 13));
       await repo.set('b', DateTime(2026, 10, 6));

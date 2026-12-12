@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:oktop_app/features/customers/domain/entities/phone_text.dart';
 import 'package:oktop_app/features/customers/domain/repositories/phone_contacts_source.dart';
 import 'package:oktop_app/features/customers/domain/usecases/customers_usecases.dart';
 
@@ -73,7 +74,7 @@ class AddCustomerCubit extends Cubit<AddCustomerState> {
         if (picked == null) return;
         emit(state.copyWith(
           name: picked.name,
-          phone: picked.phone,
+          phone: cleanPhone(picked.phone),
           pickedVersion: state.pickedVersion + 1,
         ));
       },

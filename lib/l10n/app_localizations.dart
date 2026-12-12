@@ -2997,6 +2997,222 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'هذا الدين سيجعل {name} {after} من {limit} هذا الشهر ({percent}%). تجاوز الحد، ويمكنك المتابعة.'**
   String debtLimitWarn(String name, String after, String limit, int percent);
+
+  /// No description provided for @actionStatementPdf.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف PDF'**
+  String get actionStatementPdf;
+
+  /// No description provided for @statementLastMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر شهر'**
+  String get statementLastMonth;
+
+  /// No description provided for @statementThreeMonths.
+  ///
+  /// In ar, this message translates to:
+  /// **'3 شهور'**
+  String get statementThreeMonths;
+
+  /// No description provided for @statementAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكشف كله'**
+  String get statementAll;
+
+  /// No description provided for @statementFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'من تاريخ'**
+  String get statementFrom;
+
+  /// No description provided for @statementFromStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'من أول حركة'**
+  String get statementFromStart;
+
+  /// No description provided for @statementTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى تاريخ'**
+  String get statementTo;
+
+  /// No description provided for @statementOnPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه المدة موجودة على الجوال، فيعمل بدون إنترنت.'**
+  String get statementOnPhone;
+
+  /// No description provided for @statementNeedsInternet.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيها ما هو أقدم من 3 شهور، ويحتاج إنترنت.'**
+  String get statementNeedsInternet;
+
+  /// No description provided for @statementPrepare.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجهيز التقرير PDF'**
+  String get statementPrepare;
+
+  /// No description provided for @statementAsText.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو أرسله رسالة نصية على واتساب'**
+  String get statementAsText;
+
+  /// No description provided for @statementPreparing.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري تجهيز التقرير…'**
+  String get statementPreparing;
+
+  /// No description provided for @statementProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {total} حركة'**
+  String statementProgress(int done, int total);
+
+  /// No description provided for @statementReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقرير جاهز'**
+  String get statementReady;
+
+  /// No description provided for @statementSendWhatsapp.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال على واتساب'**
+  String get statementSendWhatsapp;
+
+  /// No description provided for @statementOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح / حفظ / طباعة'**
+  String get statementOpen;
+
+  /// No description provided for @statementAnother.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار مدة أخرى'**
+  String get statementAnother;
+
+  /// No description provided for @statementIssued.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الإصدار: {date}'**
+  String statementIssued(String date);
+
+  /// No description provided for @statementPeriod.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدة'**
+  String get statementPeriod;
+
+  /// No description provided for @statementPeriodRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {from} إلى {to}'**
+  String statementPeriodRange(String from, String to);
+
+  /// No description provided for @statementPeriodAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الحساب حتى {to}'**
+  String statementPeriodAll(String to);
+
+  /// No description provided for @statementDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get statementDate;
+
+  /// No description provided for @statementDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيان'**
+  String get statementDescription;
+
+  /// No description provided for @statementDebt.
+  ///
+  /// In ar, this message translates to:
+  /// **'دين'**
+  String get statementDebt;
+
+  /// No description provided for @statementOpening.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد سابق (كل ما قبله)'**
+  String get statementOpening;
+
+  /// No description provided for @statementPeriodTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجموع المدة'**
+  String get statementPeriodTotal;
+
+  /// No description provided for @statementDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'المطلوب من الزبون حتى {date}'**
+  String statementDue(String date);
+
+  /// No description provided for @statementDueTrader.
+  ///
+  /// In ar, this message translates to:
+  /// **'المطلوب للتاجر حتى {date}'**
+  String statementDueTrader(String date);
+
+  /// No description provided for @statementCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد لصالح الزبون'**
+  String get statementCredit;
+
+  /// No description provided for @statementCreditTrader.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد لنا عند التاجر'**
+  String get statementCreditTrader;
+
+  /// No description provided for @statementFooter.
+  ///
+  /// In ar, this message translates to:
+  /// **'صدر من تطبيق زاده-دفتر'**
+  String get statementFooter;
+
+  /// No description provided for @reminderSettingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير تحصيل الديون'**
+  String get reminderSettingsTitle;
+
+  /// No description provided for @reminderSettingsTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت التذكير'**
+  String get reminderSettingsTime;
+
+  /// No description provided for @reminderSettingsTimeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الساعة {time}، في اليوم الذي تحدده للزبون'**
+  String reminderSettingsTimeHint(String time);
+
+  /// No description provided for @reminderSettingsList.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواعيد التحصيل'**
+  String get reminderSettingsList;
+
+  /// No description provided for @reminderSettingsListHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'لإضافة موعد: افتح صفحة الزبون ثم «تذكير بالتحصيل»'**
+  String get reminderSettingsListHint;
 }
 
 class _AppLocalizationsDelegate

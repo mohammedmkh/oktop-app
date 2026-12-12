@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/core/errors/failure_texts.dart';
+import 'package:oktop_app/core/functions/navigation.dart';
 import 'package:oktop_app/core/functions/open_link.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/features/customers/presentation/widgets/debt_limit_strip.dart';
@@ -122,9 +123,12 @@ class CustomerView extends StatelessWidget {
                                   : () => OpenLink.whatsapp(
                                       _reminder(t, c, business),
                                       phone: c.phone),
-                              onStatement: () => OpenLink.whatsapp(
-                                  _statement(t, c, entries, business),
-                                  phone: c.phone),
+                              onStatement: () => customNavigate(
+                                  context, '/customers/${c.id}/statement',
+                                  extra: (
+                                    person: c,
+                                    text: _statement(t, c, entries, business)
+                                  )),
                             ),
                           ),
                         ],
@@ -388,7 +392,7 @@ class _BalanceCard extends StatelessWidget {
               ),
               RoundAction(
                 icon: Icons.description_outlined,
-                label: t.actionStatement,
+                label: t.actionStatementPdf,
                 onTap: onStatement,
               ),
               RoundAction(

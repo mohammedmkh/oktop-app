@@ -31,5 +31,5 @@ DateTime nextMonth(DateTime now) {
   return DateTime(year, month, today.day > lastDay ? lastDay : today.day);
 }
 
-/// The hour of the day a reminder is shown.
-const reminderHour = 9;
+/// The time of day a reminder is shown until the vendor picks another, in minutes after midnight (9:00).
+const defaultReminderMinute = 9 * 60;

@@ -158,6 +158,7 @@ class EntriesRepositoryImpl extends EntriesRepository {
               note: r['note'] as String? ?? '',
               source: r['source'] as String? ?? 'manual',
               contactId: r['contactId'] as String?,
+              recordedAt: r['recordedAt'] as String? ?? '',
             ),
         ],
         total: ((answer['meta'] as Map?)?['total'] as num?)?.toInt() ?? 0,
