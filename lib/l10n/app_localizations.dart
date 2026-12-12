@@ -2368,6 +2368,24 @@ abstract class AppLocalizations {
   /// **'ملاحظة'**
   String get quickNote;
 
+  /// No description provided for @noteSuggestionsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظاتك السابقة'**
+  String get noteSuggestionsLabel;
+
+  /// No description provided for @noteSuggestionsNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد ملاحظة سابقة بهذا النص'**
+  String get noteSuggestionsNone;
+
+  /// No description provided for @noteSuggestionsMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get noteSuggestionsMore;
+
   /// No description provided for @quickToday.
   ///
   /// In ar, this message translates to:

@@ -9,6 +9,7 @@ import 'package:oktop_app/core/widgets/limit_reached_card.dart';
 import 'package:oktop_app/core/utils/money.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_form.dart';
 import 'package:oktop_app/features/entries/presentation/cubit/entry_form_cubit.dart';
+import 'package:oktop_app/features/entries/presentation/widgets/note_suggestions.dart';
 import 'package:oktop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
 
@@ -26,10 +27,21 @@ class _EntryFormViewState extends State<EntryFormView> {
   final _name = TextEditingController();
   final _phone = TextEditingController();
   final _amount = TextEditingController();
+  final _note = TextEditingController();
+  final _noteFocus = FocusNode();
   var _seeded = false;
 
   @override
+  void initState() {
+    super.initState();
+    // the past notes show while the note is being typed
+    _noteFocus.addListener(() => setState(() {}));
+  }
+
+  @override
   void dispose() {
+    _note.dispose();
+    _noteFocus.dispose();
     _name.dispose();
     _phone.dispose();
     _amount.dispose();
@@ -42,6 +54,7 @@ class _EntryFormViewState extends State<EntryFormView> {
     _seeded = true;
     _name.text = s.name;
     _phone.text = s.phone;
+    _note.text = s.note;
     final ctx = s.context;
     if (s.amount != null && ctx != null) {
       _amount.text =
@@ -144,7 +157,8 @@ class _EntryFormViewState extends State<EntryFormView> {
                       // two or more currencies: a light choice; one currency shows nothing
                       if (ctx.currencies.length > 1 ||
                           (ctx.currencies.isNotEmpty &&
-                              !ctx.currencies.any((c) => c.code == s.currency))) ...[
+                              !ctx.currencies
+                                  .any((c) => c.code == s.currency))) ...[
                         const SizedBox(height: 12),
                         Wrap(
                           spacing: 8,
@@ -177,7 +191,8 @@ class _EntryFormViewState extends State<EntryFormView> {
                           onSelectionChanged:
                               busy ? null : (v) => cubit.setEntryKind(v.first),
                         ),
-                      if (s.needsCustomer && !s.isEditing) const SizedBox(height: 12),
+                      if (s.needsCustomer && !s.isEditing)
+                        const SizedBox(height: 12),
                       if (s.isExpense)
                         ..._expenseFields(context, s, ctx, busy)
                       else
@@ -216,27 +231,46 @@ class _EntryFormViewState extends State<EntryFormView> {
   List<Widget> _expenseFields(
       BuildContext context, EntryFormState s, EntryFormContext ctx, bool busy) {
     final t = AppLocalizations.of(context)!;
-    final cubit = context.read<EntryFormCubit>();
     return [
-      TextFormField(
-        initialValue: s.note,
-        enabled: !busy,
-        maxLength: maxFieldText,
-        buildCounter: (_,
-                {required currentLength, required isFocused, maxLength}) =>
-            null,
-        decoration: InputDecoration(labelText: t.entryNoteHint),
-        onChanged: cubit.setNote,
-      ),
+      ..._noteField(s, t.entryNoteHint, busy),
       const SizedBox(height: 12),
       OutlinedButton.icon(
         style: OutlinedButton.styleFrom(
             minimumSize: const Size.fromHeight(AppTheme.buttonHeight)),
         onPressed: busy ? null : () => _pickDate(s),
         icon: const Icon(Icons.event),
-        label: Text('${ctx.column('date')?.label ?? t.entryDateLabel}: ${s.date}'),
+        label:
+            Text('${ctx.column('date')?.label ?? t.entryDateLabel}: ${s.date}'),
       ),
       const SizedBox(height: 12),
+    ];
+  }
+
+  /// The note, with the vendor's past notes under it while it is typed.
+  List<Widget> _noteField(EntryFormState s, String label, bool busy) {
+    final cubit = context.read<EntryFormCubit>();
+    return [
+      TextField(
+        controller: _note,
+        focusNode: _noteFocus,
+        enabled: !busy,
+        maxLength: maxFieldText,
+        buildCounter: (_,
+                {required currentLength, required isFocused, maxLength}) =>
+            null,
+        decoration: InputDecoration(labelText: label),
+        onChanged: cubit.setNote,
+      ),
+      if (_noteFocus.hasFocus)
+        NoteSuggestions(
+          history: s.noteHistory,
+          text: s.note,
+          onPick: (p) {
+            _note.value = TextEditingValue(
+                text: p, selection: TextSelection.collapsed(offset: p.length));
+            cubit.setNote(p);
+          },
+        ),
     ];
   }
 
@@ -313,19 +347,7 @@ class _EntryFormViewState extends State<EntryFormView> {
         // the app has no payment channel any more
         return const [];
       case 'note':
-        return [
-          TextFormField(
-            initialValue: s.note,
-            enabled: !busy,
-            maxLength: maxFieldText,
-            buildCounter: (_,
-                    {required currentLength, required isFocused, maxLength}) =>
-                null,
-            decoration: InputDecoration(labelText: c.label),
-            onChanged: cubit.setNote,
-          ),
-          gap,
-        ];
+        return [..._noteField(s, c.label, busy), gap];
       default:
         // an extra text column of this vendor
         return [

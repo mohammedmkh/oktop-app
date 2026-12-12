@@ -33,6 +33,7 @@ void initEntriesDependencies() {
   getIt.registerLazySingleton(
       () => GetEntryFormContextUseCase(repository: getIt()));
   getIt.registerLazySingleton(() => FindContactsUseCase(repository: getIt()));
+  getIt.registerLazySingleton(() => GetNoteHistoryUseCase(repository: getIt()));
   getIt.registerLazySingleton(() => AddEntryUseCase(repository: getIt()));
   getIt.registerLazySingleton(() => EditEntryUseCase(repository: getIt()));
   getIt.registerLazySingleton(() => SetEntryStatusUseCase(repository: getIt()));
@@ -48,6 +49,7 @@ void initEntriesDependencies() {
   getIt.registerFactory(() => EntryFormCubit(
         getEntryFormContextUseCase: getIt(),
         findContactsUseCase: getIt(),
+        getNoteHistoryUseCase: getIt(),
         addEntryUseCase: getIt(),
         editEntryUseCase: getIt(),
       ));

@@ -12,6 +12,7 @@ import 'package:oktop_app/features/entries/domain/entities/entry_form.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
 import 'package:oktop_app/features/entries/domain/logic/contact_matcher.dart';
 import 'package:oktop_app/features/entries/domain/logic/entry_payloads.dart';
+import 'package:oktop_app/features/entries/domain/logic/note_suggester.dart';
 import 'package:oktop_app/features/entries/domain/repositories/entries_repository.dart';
 import 'package:oktop_app/features/sync/data/datasources/entries_limit.dart';
 import 'package:oktop_app/features/sync/data/datasources/outbox_store.dart';
@@ -78,31 +79,35 @@ class EntriesRepositoryImpl extends EntriesRepository {
       ])
       ..limit(query.limit);
     // read again when a person changes too: deleting one (or undoing it) changes how his entries are named
-    return db.customSelect('select 1', readsFrom: {db.transactions, db.contacts}).watch().asyncMap((_) async {
-      final rows = await select.get();
-      final exponents = await _exponents();
-      final names = await _contactNames();
-      return [
-        for (final r in rows)
-          EntryItem(
-            id: r.id,
-            businessDate: r.businessDate,
-            name: r.counterpartyName ?? names[r.contactId] ?? '',
-            phone: r.counterpartyPhone ?? '',
-            amount: r.amount,
-            currency: r.currency,
-            exponent: exponents[r.currency] ?? 2,
-            status: r.status,
-            entryKind: r.entryKind,
-            isDuplicateSuspected: r.duplicateState == 'suspected',
-            note: r.note ?? '',
-            recordedAt: r.recordedAt,
-            source: r.source,
-            contactId: r.contactId,
-            contactRemoved: r.contactId != null && !names.containsKey(r.contactId),
-          ),
-      ];
-    });
+    return db
+        .customSelect('select 1', readsFrom: {db.transactions, db.contacts})
+        .watch()
+        .asyncMap((_) async {
+          final rows = await select.get();
+          final exponents = await _exponents();
+          final names = await _contactNames();
+          return [
+            for (final r in rows)
+              EntryItem(
+                id: r.id,
+                businessDate: r.businessDate,
+                name: r.counterpartyName ?? names[r.contactId] ?? '',
+                phone: r.counterpartyPhone ?? '',
+                amount: r.amount,
+                currency: r.currency,
+                exponent: exponents[r.currency] ?? 2,
+                status: r.status,
+                entryKind: r.entryKind,
+                isDuplicateSuspected: r.duplicateState == 'suspected',
+                note: r.note ?? '',
+                recordedAt: r.recordedAt,
+                source: r.source,
+                contactId: r.contactId,
+                contactRemoved:
+                    r.contactId != null && !names.containsKey(r.contactId),
+              ),
+          ];
+        });
   }
 
   Future<Map<String, String>> _contactNames() async => {
@@ -174,33 +179,32 @@ class EntriesRepositoryImpl extends EntriesRepository {
   Future<int> localWindowDays() => state.localWindowDays;
 
   @override
-  Stream<EntryRecord?> watchEntry(String id) => (db.select(db.transactions)
-        ..where((t) => t.id.equals(id)))
-      .watchSingleOrNull()
-      .asyncMap((r) async {
+  Stream<EntryRecord?> watchEntry(String id) =>
+      (db.select(db.transactions)..where((t) => t.id.equals(id)))
+          .watchSingleOrNull()
+          .asyncMap((r) async {
         if (r == null) return null;
         final names = await _contactNames();
         return EntryRecord(
-                contactRemoved: r.contactId != null && !names.containsKey(r.contactId),
-                id: r.id,
-                businessDate: r.businessDate,
-                occurredAt: r.occurredAt,
-                contactId: r.contactId,
-                name: r.counterpartyName ?? names[r.contactId] ?? '',
-                phone: r.counterpartyPhone ?? '',
-                amount: r.amount,
-                currency: r.currency,
-                channelId: r.channelId,
-                status: r.status,
-                note: r.note ?? '',
-                fields: {
-                  for (final e in r.fields.entries) e.key: e.value.toString()
-                },
-                entryKind: r.entryKind,
-                source: r.source,
-                duplicateState: r.duplicateState,
-                duplicateOf: r.duplicateOf,
-              );
+          contactRemoved:
+              r.contactId != null && !names.containsKey(r.contactId),
+          id: r.id,
+          businessDate: r.businessDate,
+          occurredAt: r.occurredAt,
+          contactId: r.contactId,
+          name: r.counterpartyName ?? names[r.contactId] ?? '',
+          phone: r.counterpartyPhone ?? '',
+          amount: r.amount,
+          currency: r.currency,
+          channelId: r.channelId,
+          status: r.status,
+          note: r.note ?? '',
+          fields: {for (final e in r.fields.entries) e.key: e.value.toString()},
+          entryKind: r.entryKind,
+          source: r.source,
+          duplicateState: r.duplicateState,
+          duplicateOf: r.duplicateOf,
+        );
       });
 
   @override
@@ -237,7 +241,10 @@ class EntriesRepositoryImpl extends EntriesRepository {
       ],
       currency: mine.defaultCode,
       lastRates: {
-        for (final e in ((await state.readJson(SyncStateStore.ratesKey)) as Map? ?? const {}).entries)
+        for (final e
+            in ((await state.readJson(SyncStateStore.ratesKey)) as Map? ??
+                    const {})
+                .entries)
           '${e.key}': '${e.value}',
       },
     );
@@ -280,6 +287,18 @@ class EntriesRepositoryImpl extends EntriesRepository {
     ];
   }
 
+  @override
+  Future<List<String>> noteHistory() async {
+    final rows = await db.customSelect(
+      'SELECT TRIM(note) AS n FROM transactions '
+      "WHERE note IS NOT NULL AND TRIM(note) <> '' AND status <> 'void' "
+      'GROUP BY TRIM(note) ORDER BY COUNT(*) DESC, MAX(recorded_at) DESC '
+      'LIMIT ${NoteSuggester.maxHistory}',
+      readsFrom: {db.transactions},
+    ).get();
+    return [for (final r in rows) r.read<String>('n')];
+  }
+
   // ---- writing (always on the phone first, then queued) -----------------------------------------------------------
 
   @override
@@ -304,8 +323,11 @@ class EntriesRepositoryImpl extends EntriesRepository {
         // the rate typed for a foreign currency is offered again next time
         final rate = entry.rate;
         if (rate != null) {
-          final rates = Map<String, dynamic>.from((await state.readJson(SyncStateStore.ratesKey)) as Map? ?? const {});
-          await state.writeJson(SyncStateStore.ratesKey, {...rates, entry.currency: rate});
+          final rates = Map<String, dynamic>.from(
+              (await state.readJson(SyncStateStore.ratesKey)) as Map? ??
+                  const {});
+          await state.writeJson(
+              SyncStateStore.ratesKey, {...rates, entry.currency: rate});
         }
         // the new customer, if any, is queued before the entry that uses it
         await db.transaction(() async {

@@ -27,6 +27,9 @@ abstract class EntriesRepository {
   /// Existing contacts matching a typed name or phone (for the suggestions).
   Future<List<KnownContact>> findContacts(String query);
 
+  /// The vendor's past notes on this phone, the most used first (then the latest), at most [NoteSuggester.maxHistory].
+  Future<List<String>> noteHistory();
+
   Future<Either<Failure, void>> addEntry(NewEntry entry);
 
   Future<Either<Failure, void>> editEntry(String id, EntryChanges changes);

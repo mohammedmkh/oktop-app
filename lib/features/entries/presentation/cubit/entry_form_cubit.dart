@@ -32,6 +32,7 @@ class EntryFormState {
     this.failureCode,
     this.limitInfo,
     this.rate = '',
+    this.noteHistory = const [],
   });
 
   final EntryFormPhase phase;
@@ -68,10 +69,16 @@ class EntryFormState {
   /// The day's rate of a foreign [currency] (books units per one unit), as typed.
   final String rate;
 
-  /// A new entry in another currency than the business's asks for the day's rate (Z212).
-  bool get needsRate => !isEditing && context != null && currency != context!.currency;
+  /// The vendor's past notes, offered while the note is typed.
+  final List<String> noteHistory;
 
-  bool get rateValid => RegExp(r'^\d{1,10}(\.\d{1,8})?$').hasMatch(rate) && (double.tryParse(rate) ?? 0) > 0;
+  /// A new entry in another currency than the business's asks for the day's rate (Z212).
+  bool get needsRate =>
+      !isEditing && context != null && currency != context!.currency;
+
+  bool get rateValid =>
+      RegExp(r'^\d{1,10}(\.\d{1,8})?$').hasMatch(rate) &&
+      (double.tryParse(rate) ?? 0) > 0;
 
   /// A debt or a repayment belongs to a customer.
   bool get needsCustomer => entryKind == 'debt' || entryKind == 'repayment';
@@ -115,6 +122,7 @@ class EntryFormState {
     LimitInfo? limitInfo,
     bool clearFailure = false,
     String? rate,
+    List<String>? noteHistory,
   }) =>
       EntryFormState(
         phase: phase ?? this.phase,
@@ -136,6 +144,7 @@ class EntryFormState {
         failureCode: clearFailure ? null : (failureCode ?? this.failureCode),
         limitInfo: clearFailure ? null : (limitInfo ?? this.limitInfo),
         rate: rate ?? this.rate,
+        noteHistory: noteHistory ?? this.noteHistory,
       );
 }
 
@@ -143,6 +152,7 @@ class EntryFormState {
 class EntryFormCubit extends Cubit<EntryFormState> {
   final GetEntryFormContextUseCase getEntryFormContextUseCase;
   final FindContactsUseCase findContactsUseCase;
+  final GetNoteHistoryUseCase getNoteHistoryUseCase;
   final AddEntryUseCase addEntryUseCase;
   final EditEntryUseCase editEntryUseCase;
   final DateTime Function() _clock;
@@ -150,6 +160,7 @@ class EntryFormCubit extends Cubit<EntryFormState> {
   EntryFormCubit({
     required this.getEntryFormContextUseCase,
     required this.findContactsUseCase,
+    required this.getNoteHistoryUseCase,
     required this.addEntryUseCase,
     required this.editEntryUseCase,
     DateTime Function()? clock,
@@ -169,6 +180,7 @@ class EntryFormCubit extends Cubit<EntryFormState> {
       int? amount,
       String? currency}) async {
     final context = await getEntryFormContextUseCase();
+    final notes = await getNoteHistoryUseCase();
     emit(EntryFormState(
       phase: EntryFormPhase.ready,
       context: context,
@@ -185,6 +197,7 @@ class EntryFormCubit extends Cubit<EntryFormState> {
       name: contact?.name ?? '',
       phone: contact?.phone ?? '',
       amount: amount,
+      noteHistory: notes,
     ));
   }
 
@@ -192,6 +205,7 @@ class EntryFormCubit extends Cubit<EntryFormState> {
   Future<void> startEdit(EntryRecord entry) async {
     _original = entry;
     final context = await getEntryFormContextUseCase();
+    final notes = await getNoteHistoryUseCase();
     emit(EntryFormState(
       phase: EntryFormPhase.ready,
       context: context,
@@ -207,6 +221,7 @@ class EntryFormCubit extends Cubit<EntryFormState> {
       note: entry.note,
       fields: entry.fields,
       entryKind: entry.entryKind,
+      noteHistory: notes,
     ));
   }
 

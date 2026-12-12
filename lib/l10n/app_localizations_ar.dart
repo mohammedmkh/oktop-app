@@ -1248,6 +1248,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quickNote => 'ملاحظة';
 
   @override
+  String get noteSuggestionsLabel => 'ملاحظاتك السابقة';
+
+  @override
+  String get noteSuggestionsNone => 'لا توجد ملاحظة سابقة بهذا النص';
+
+  @override
+  String get noteSuggestionsMore => 'المزيد';
+
+  @override
   String get quickToday => 'اليوم';
 
   @override

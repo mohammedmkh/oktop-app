@@ -20,8 +20,7 @@ class DeleteEntryForeverUseCase {
 
   final EntriesRepository repository;
 
-  Future<Either<Failure, void>> call(String id) =>
-      repository.deleteForever(id);
+  Future<Either<Failure, void>> call(String id) => repository.deleteForever(id);
 }
 
 class WatchEntryUseCase {
@@ -47,6 +46,14 @@ class FindContactsUseCase {
 
   Future<List<KnownContact>> call(String query) =>
       repository.findContacts(query);
+}
+
+class GetNoteHistoryUseCase {
+  GetNoteHistoryUseCase({required this.repository});
+
+  final EntriesRepository repository;
+
+  Future<List<String>> call() => repository.noteHistory();
 }
 
 class AddEntryUseCase {

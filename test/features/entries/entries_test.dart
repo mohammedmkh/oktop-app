@@ -9,6 +9,7 @@ import 'package:oktop_app/features/entries/domain/entities/entry_form.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
 import 'package:oktop_app/features/entries/domain/logic/contact_matcher.dart';
 import 'package:oktop_app/features/entries/domain/logic/entry_payloads.dart';
+import 'package:oktop_app/features/entries/domain/logic/note_suggester.dart';
 import 'package:oktop_app/features/entries/domain/usecases/entries_usecases.dart';
 import 'package:oktop_app/features/entries/presentation/cubit/entry_form_cubit.dart';
 import 'package:oktop_app/features/sync/data/datasources/changes_applier.dart';
@@ -36,16 +37,25 @@ void main() {
   setUp(() => n = 0);
 
   group('the push items', () {
-    test('a debt in dollars carries the rate typed; one in the business currency none (Z212)', () {
+    test(
+        'a debt in dollars carries the rate typed; one in the business currency none (Z212)',
+        () {
       NewEntry debt(String currency, String? rate) => NewEntry(
-          businessDate: '2026-12-11', amount: 1000, currency: currency, contactId: 'c1', entryKind: 'debt', rate: rate);
-      Map<String, Object?> sent(NewEntry e) =>
-          EntryPayloads.create(e, debts: true, knownContacts: const [], now: now, newId: id).transaction;
+          businessDate: '2026-12-11',
+          amount: 1000,
+          currency: currency,
+          contactId: 'c1',
+          entryKind: 'debt',
+          rate: rate);
+      Map<String, Object?> sent(NewEntry e) => EntryPayloads.create(e,
+              debts: true, knownContacts: const [], now: now, newId: id)
+          .transaction;
       expect(sent(debt('USD', '3.65'))['rate'], '3.65');
       expect(sent(debt('ILS', null)).containsKey('rate'), isFalse);
     });
 
-    test('an expense: its kind travels, it is confirmed, no channel, no customer',
+    test(
+        'an expense: its kind travels, it is confirmed, no channel, no customer',
         () {
       final p = EntryPayloads.create(
         const NewEntry(
@@ -484,6 +494,26 @@ void main() {
       expect(await repo.findContacts('لا أحد'), isEmpty);
     });
 
+    test('past notes come back, the most used first, filtered by any word',
+        () async {
+      expect(await repo.noteHistory(), isEmpty); // nothing preset
+      for (final n in [
+        'خبز',
+        'بسكوت و شوكلاتة',
+        ' حليب و قهوة و بسكوت ',
+        'حليب و قهوة و بسكوت'
+      ]) {
+        await repo.addEntry(NewEntry(
+            businessDate: '2026-10-03', amount: 100, currency: 'ILS', note: n));
+      }
+      final history = await repo.noteHistory();
+      expect(history, ['حليب و قهوة و بسكوت', 'بسكوت و شوكلاتة', 'خبز']);
+      expect(NoteSuggester.filter(history, 'بس'),
+          ['حليب و قهوة و بسكوت', 'بسكوت و شوكلاتة']);
+      expect(NoteSuggester.filter(history, 'شوكلاته بس'), ['بسكوت و شوكلاتة']);
+      expect(NoteSuggester.filter(history, 'خبز'), isEmpty); // typed in full
+    });
+
     group('the form state', () {
       late EntryFormCubit cubit;
       setUp(() {
@@ -491,6 +521,7 @@ void main() {
           getEntryFormContextUseCase:
               GetEntryFormContextUseCase(repository: repo),
           findContactsUseCase: FindContactsUseCase(repository: repo),
+          getNoteHistoryUseCase: GetNoteHistoryUseCase(repository: repo),
           addEntryUseCase: AddEntryUseCase(repository: repo),
           editEntryUseCase: EditEntryUseCase(repository: repo),
           clock: () => DateTime(2026, 10, 3, 14, 30),

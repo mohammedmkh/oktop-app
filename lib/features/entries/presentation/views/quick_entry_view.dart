@@ -8,6 +8,7 @@ import 'package:oktop_app/core/utils/money.dart';
 import 'package:oktop_app/core/widgets/calculator_pad.dart';
 import 'package:oktop_app/core/widgets/limit_reached_card.dart';
 import 'package:oktop_app/features/entries/presentation/cubit/entry_form_cubit.dart';
+import 'package:oktop_app/features/entries/presentation/widgets/note_suggestions.dart';
 import 'package:oktop_app/core/errors/failure_texts.dart';
 import 'package:oktop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
@@ -110,11 +111,30 @@ class _QuickEntryViewState extends State<QuickEntryView> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(t.quickNote),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          maxLength: 200,
-          decoration: InputDecoration(hintText: t.entryNoteHint),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: controller,
+                autofocus: true,
+                maxLength: 200,
+                decoration: InputDecoration(hintText: t.entryNoteHint),
+              ),
+              // the vendor's past notes, filtered as the note is typed
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: controller,
+                builder: (context, value, _) => NoteSuggestions(
+                  history: s.noteHistory,
+                  text: value.text,
+                  onPick: (p) => controller.value = TextEditingValue(
+                      text: p,
+                      selection: TextSelection.collapsed(offset: p.length)),
+                ),
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -137,7 +157,8 @@ class _QuickEntryViewState extends State<QuickEntryView> {
     final rate = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(t.quickRateTitle(s.currency, Money.symbol(s.context!.currency))),
+        title: Text(
+            t.quickRateTitle(s.currency, Money.symbol(s.context!.currency))),
         content: TextField(
           controller: controller,
           autofocus: true,
@@ -331,8 +352,7 @@ class _QuickEntryViewState extends State<QuickEntryView> {
                             child: Row(
                               children: [
                                 const Text('⚠ ',
-                                    style:
-                                        TextStyle(color: AppColors.expense)),
+                                    style: TextStyle(color: AppColors.expense)),
                                 Expanded(
                                   child: Text(
                                       t.debtLimitWarn(
