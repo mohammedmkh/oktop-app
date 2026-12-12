@@ -430,7 +430,8 @@ class _Timeline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
-    if (entries.isEmpty) {
+    // nothing on the phone and nothing owed; with a balance, the carried line below says where it stands
+    if (entries.isEmpty && person.balances.every((b) => b.amount == 0)) {
       return Padding(
         padding: const EdgeInsets.all(32),
         child: Text(t.personNoEntries,
@@ -460,6 +461,35 @@ class _Timeline extends StatelessWidget {
         ));
       }
       children.add(_MoveTile(entry: e, trader: person.isTrader, after: after));
+    }
+    // what is left after walking back is what he owed before the oldest entry shown: one line per currency
+    for (final b in person.balances) {
+      final before = running[b.currency] ?? 0;
+      if (before == 0) continue;
+      children.add(Padding(
+        padding: const EdgeInsets.only(top: 2, bottom: 8),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          decoration: BoxDecoration(
+              color: AppColors.accentSoft,
+              borderRadius: BorderRadius.circular(16)),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                    day == null ? t.balanceBeforeAll : t.balanceBefore(day),
+                    style: const TextStyle(
+                        fontSize: 13.5, fontWeight: FontWeight.w600)),
+              ),
+              Text(
+                  Money.show(before,
+                      exponent: b.exponent, currency: b.currency),
+                  style: const TextStyle(
+                      fontSize: 15, fontWeight: FontWeight.w700)),
+            ],
+          ),
+        ),
+      ));
     }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14),

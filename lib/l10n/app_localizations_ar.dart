@@ -1566,6 +1566,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get debtLimitSave => 'حفظ';
 
   @override
+  String balanceBefore(String date) {
+    return 'رصيد سابق قبل $date';
+  }
+
+  @override
+  String get balanceBeforeAll => 'رصيد سابق';
+
+  @override
   String get subscriptionEndsToday =>
       'ينتهي اشتراكك اليوم. تواصل معنا للتجديد.';
 

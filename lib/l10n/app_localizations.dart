@@ -2914,6 +2914,18 @@ abstract class AppLocalizations {
   /// **'حفظ'**
   String get debtLimitSave;
 
+  /// No description provided for @balanceBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد سابق قبل {date}'**
+  String balanceBefore(String date);
+
+  /// No description provided for @balanceBeforeAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد سابق'**
+  String get balanceBeforeAll;
+
   /// No description provided for @subscriptionEndsToday.
   ///
   /// In ar, this message translates to:
