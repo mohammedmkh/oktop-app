@@ -1,5 +1,6 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/features/reminders/domain/repositories/reminder_scheduler.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
@@ -10,13 +11,21 @@ class LocalNotificationsScheduler extends ReminderScheduler {
   final _plugin = FlutterLocalNotificationsPlugin();
   var _ready = false;
 
-  static const _channel = AndroidNotificationDetails(
-    'debt_reminders',
-    'تحصيل الديون',
-    channelDescription: 'تذكير بتحصيل دين من عميل في اليوم الذي اخترته',
-    importance: Importance.high,
-    priority: Priority.high,
-  );
+  /// The white mark in `res/drawable-*` (kept by `res/raw/keep.xml`).
+  static const _icon = 'ic_stat_zadah';
+
+  static AndroidNotificationDetails _details(String body) =>
+      AndroidNotificationDetails(
+        'debt_reminders',
+        'تحصيل الديون',
+        channelDescription: 'تذكير بتحصيل دين من عميل في اليوم الذي اخترته',
+        importance: Importance.high,
+        priority: Priority.high,
+        icon: _icon,
+        color: AppColors.brand,
+        // the whole text, not one cut line
+        styleInformation: BigTextStyleInformation(body),
+      );
 
   @override
   Future<void> init() async {
@@ -30,7 +39,7 @@ class LocalNotificationsScheduler extends ReminderScheduler {
     }
     await _plugin.initialize(
       settings: const InitializationSettings(
-          android: AndroidInitializationSettings('@mipmap/ic_launcher')),
+          android: AndroidInitializationSettings(_icon)),
     );
     _ready = true;
   }
@@ -65,7 +74,7 @@ class LocalNotificationsScheduler extends ReminderScheduler {
       title: title,
       body: body,
       scheduledDate: tz.TZDateTime.from(when, tz.local),
-      notificationDetails: const NotificationDetails(android: _channel),
+      notificationDetails: NotificationDetails(android: _details(body)),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
     );
   }

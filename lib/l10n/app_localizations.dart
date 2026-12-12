@@ -3291,6 +3291,96 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حفظ أو إرسال'**
   String get backupShare;
+
+  /// No description provided for @noticesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get noticesTitle;
+
+  /// No description provided for @noticesReadAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعليم الكل كمقروء'**
+  String get noticesReadAll;
+
+  /// No description provided for @noticesToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get noticesToday;
+
+  /// No description provided for @noticesOlder.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقدم'**
+  String get noticesOlder;
+
+  /// No description provided for @noticesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا إشعارات'**
+  String get noticesEmpty;
+
+  /// No description provided for @noticesEmptyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواعيد التحصيل وتنبيهات الاشتراك تظهر هنا، حتى بعد أن تمسحها من شريط الجوال.'**
+  String get noticesEmptyHint;
+
+  /// No description provided for @noticeCollect.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد تحصيل: {name}'**
+  String noticeCollect(String name);
+
+  /// No description provided for @noticeCollectBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليه {amount} · اضغط لفتح صفحته'**
+  String noticeCollectBody(String amount);
+
+  /// No description provided for @noticeSoon.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days, plural, =1{ينتهي اشتراكك غداً} =2{ينتهي اشتراكك بعد يومين} other{ينتهي اشتراكك بعد {days} أيام}}'**
+  String noticeSoon(int days);
+
+  /// No description provided for @noticeRenewHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'جدّده حتى لا يتوقف التسجيل.'**
+  String get noticeRenewHint;
+
+  /// No description provided for @noticeStopped.
+  ///
+  /// In ar, this message translates to:
+  /// **'توقف التسجيل'**
+  String get noticeStopped;
+
+  /// No description provided for @noticeRenewed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تجديد اشتراكك'**
+  String get noticeRenewed;
+
+  /// No description provided for @noticeRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد لم يقبله السيرفر'**
+  String get noticeRejected;
+
+  /// No description provided for @noticeRejectedHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط لمعرفة السبب'**
+  String get noticeRejectedHint;
+
+  /// No description provided for @noticeContact.
+  ///
+  /// In ar, this message translates to:
+  /// **'تواصل معنا على واتساب'**
+  String get noticeContact;
 }
 
 class _AppLocalizationsDelegate

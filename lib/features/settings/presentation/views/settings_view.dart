@@ -292,7 +292,7 @@ class _DebtRemindersState extends State<_DebtReminders> {
                 onTap: _pick,
               ),
               _Item(
-                icon: Icons.notifications_none_rounded,
+                icon: Icons.event_note_rounded,
                 title: t.reminderSettingsList,
                 subtitle: t.reminderSettingsListHint,
                 onTap: () => context.push('/reminders'),

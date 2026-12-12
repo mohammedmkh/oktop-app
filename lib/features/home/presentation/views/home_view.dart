@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oktop_app/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/core/utils/money.dart';
 import 'package:oktop_app/core/widgets/brand_header.dart';
@@ -61,7 +62,10 @@ class HomeView extends StatelessWidget {
                       builder: (context, info) => BrandHeader(
                         subtitle: info?.name,
                         title: t.navCash,
-                        trailing: const SyncStatusChip(),
+                        trailing: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [NotificationBell(), SyncStatusChip()],
+                        ),
                         overlap: 46,
                         bottom: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oktop_app/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:oktop_app/features/customers/presentation/views/person_picker_sheet.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/core/utils/money.dart';
@@ -51,7 +52,10 @@ class CustomersView extends StatelessWidget {
                       builder: (context, info) => BrandHeader(
                         subtitle: info?.name,
                         title: t.navDebts,
-                        trailing: const SyncStatusChip(),
+                        trailing: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [NotificationBell(), SyncStatusChip()],
+                        ),
                         overlap: 64,
                       ),
                     ),
@@ -238,7 +242,7 @@ class _Summary extends StatelessWidget {
             children: [
               if (!state.traders)
                 RoundAction(
-                  icon: Icons.notifications_none_rounded,
+                  icon: Icons.event_note_rounded,
                   label: t.actionCollect,
                   badge: state.lateCount,
                   onTap: () => context.push('/reminders'),

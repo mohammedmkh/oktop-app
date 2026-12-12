@@ -1800,4 +1800,63 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupShare => 'حفظ أو إرسال';
+
+  @override
+  String get noticesTitle => 'الإشعارات';
+
+  @override
+  String get noticesReadAll => 'تعليم الكل كمقروء';
+
+  @override
+  String get noticesToday => 'اليوم';
+
+  @override
+  String get noticesOlder => 'أقدم';
+
+  @override
+  String get noticesEmpty => 'لا إشعارات';
+
+  @override
+  String get noticesEmptyHint =>
+      'مواعيد التحصيل وتنبيهات الاشتراك تظهر هنا، حتى بعد أن تمسحها من شريط الجوال.';
+
+  @override
+  String noticeCollect(String name) {
+    return 'موعد تحصيل: $name';
+  }
+
+  @override
+  String noticeCollectBody(String amount) {
+    return 'عليه $amount · اضغط لفتح صفحته';
+  }
+
+  @override
+  String noticeSoon(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'ينتهي اشتراكك بعد $days أيام',
+      two: 'ينتهي اشتراكك بعد يومين',
+      one: 'ينتهي اشتراكك غداً',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noticeRenewHint => 'جدّده حتى لا يتوقف التسجيل.';
+
+  @override
+  String get noticeStopped => 'توقف التسجيل';
+
+  @override
+  String get noticeRenewed => 'تم تجديد اشتراكك';
+
+  @override
+  String get noticeRejected => 'قيد لم يقبله السيرفر';
+
+  @override
+  String get noticeRejectedHint => 'اضغط لمعرفة السبب';
+
+  @override
+  String get noticeContact => 'تواصل معنا على واتساب';
 }
