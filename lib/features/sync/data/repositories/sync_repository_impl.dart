@@ -9,6 +9,7 @@ import 'package:oktop_app/features/sync/data/datasources/outbox_store.dart';
 import 'package:oktop_app/features/sync/data/datasources/pruner.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_remote_data_source.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_state_store.dart';
+import 'package:oktop_app/features/sync/domain/logic/subscription_access.dart';
 import 'package:oktop_app/features/sync/domain/repositories/sync_repository.dart';
 
 class SyncRepositoryImpl extends SyncRepository {
@@ -54,7 +55,8 @@ class SyncRepositoryImpl extends SyncRepository {
       } catch (_) {}
       return const Right(null);
     } on ServerException catch (e) {
-      debugPrint('sync failed (server): ${e.errorModel.code} ${e.errorModel.status} ${e.errorModel.detail}');
+      debugPrint(
+          'sync failed (server): ${e.errorModel.code} ${e.errorModel.status} ${e.errorModel.detail}');
       if (e.errorModel.extensions['reason'] == 'password_change_required') {
         await state.write(SyncStateStore.mustChangePasswordKey, '1');
         session?.notifyExpired();
@@ -150,7 +152,8 @@ class SyncRepositoryImpl extends SyncRepository {
     }
     // the plan's limits and the use, kept current with every answer (a pull carries them too)
     if (data['entitlements'] is Map) {
-      await state.writeJson(SyncStateStore.entitlementsKey, data['entitlements']);
+      await state.writeJson(
+          SyncStateStore.entitlementsKey, data['entitlements']);
     }
   }
 
@@ -158,12 +161,21 @@ class SyncRepositoryImpl extends SyncRepository {
   Stream<bool> watchCaptureEnabled() => state.watchCaptureEnabled();
 
   @override
+  Stream<SubscriptionAccess> watchAccess() => state
+      .watchEntitlements()
+      .map((e) => SubscriptionAccess.of(e, DateTime.now()));
+
+  @override
   Future<int> pendingCount() => outbox.pendingCount();
 
   @override
   Future<List<RejectedFact>> rejectedFacts() async => [
         for (final r in await outbox.rejected())
-          (kind: r.kind, payload: r.payload, reason: r.rejectReason ?? 'unknown'),
+          (
+            kind: r.kind,
+            payload: r.payload,
+            reason: r.rejectReason ?? 'unknown'
+          ),
       ];
 
   @override

@@ -1566,6 +1566,39 @@ class AppLocalizationsAr extends AppLocalizations {
   String get debtLimitSave => 'حفظ';
 
   @override
+  String get subscriptionEndsToday =>
+      'ينتهي اشتراكك اليوم. تواصل معنا للتجديد.';
+
+  @override
+  String subscriptionEndsIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'ينتهي اشتراكك بعد $days أيام.',
+      two: 'ينتهي اشتراكك بعد يومين.',
+      one: 'ينتهي اشتراكك غداً.',
+    );
+    return '$_temp0 تواصل معنا للتجديد.';
+  }
+
+  @override
+  String subscriptionGrace(String date) {
+    return 'انتهى اشتراكك: تستطيع التسجيل حتى نهاية يوم $date فقط.';
+  }
+
+  @override
+  String get subscriptionNoticeTitle => 'اشتراك زاده-دفتر';
+
+  @override
+  String subscriptionSoonBody(int days) {
+    return 'ينتهي اشتراكك خلال $days أيام. جدّده حتى لا يتوقف التسجيل.';
+  }
+
+  @override
+  String get subscriptionTodayBody =>
+      'ينتهي اشتراكك اليوم. جدّده حتى لا يتوقف التسجيل.';
+
+  @override
   String get debtLimitClear => 'إلغاء الحد';
 
   @override

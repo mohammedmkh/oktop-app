@@ -15,6 +15,7 @@ import 'package:oktop_app/features/ledger_setup/domain/usecases/ledger_setup_use
 import 'package:oktop_app/features/ledger_setup/presentation/cubit/ledger_setup_cubit.dart';
 import 'package:oktop_app/features/sync/data/datasources/changes_applier.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_state_store.dart';
+import 'package:oktop_app/features/sync/domain/logic/subscription_access.dart';
 import 'package:oktop_app/features/sync/domain/repositories/sync_repository.dart';
 
 class FakeNetwork implements NetworkInfo {
@@ -85,6 +86,8 @@ class FakeSync extends SyncRepository {
 
   @override
   Stream<bool> watchCaptureEnabled() => Stream.value(true);
+  @override
+  Stream<SubscriptionAccess> watchAccess() => const Stream.empty();
   @override
   Future<int> pendingCount() async => 0;
   @override

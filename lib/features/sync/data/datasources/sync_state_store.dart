@@ -68,13 +68,20 @@ class SyncStateStore {
       defaultLocalWindowDays;
 
   /// On unless the server said otherwise (a phone that has not synced yet shows everything).
-  Future<bool> get captureEnabled async => (await read(captureEnabledKey)) != 'false';
+  Future<bool> get captureEnabled async =>
+      (await read(captureEnabledKey)) != 'false';
 
   /// Kept current: the flag changes when a sync brings a different answer.
   Stream<bool> watchCaptureEnabled() => _db
       .customSelect('select 1', readsFrom: {_db.syncState})
       .watch()
       .asyncMap((_) => captureEnabled);
+
+  /// What the last sync said of the plan and the subscription, kept current.
+  Stream<Object?> watchEntitlements() => _db
+      .customSelect('select 1', readsFrom: {_db.syncState})
+      .watch()
+      .asyncMap((_) => readJson(entitlementsKey));
 
   /// The wait after a save: the operator's delay plus a random extra up to the jitter (seconds).
   Future<({int delay, int jitter})> get pacing async {

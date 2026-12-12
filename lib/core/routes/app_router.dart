@@ -2,6 +2,7 @@ import 'package:oktop_app/features/reports/presentation/views/reports_view.dart'
 import 'package:oktop_app/features/reports/presentation/cubit/reports_cubit.dart';
 import 'package:oktop_app/features/home/presentation/views/home_view.dart';
 import 'package:oktop_app/features/home/presentation/cubit/cash_book_cubit.dart';
+import 'package:oktop_app/features/sync/presentation/cubit/subscription_cubit.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -103,6 +104,7 @@ final GoRouter router = GoRouter(
         providers: [
           BlocProvider(create: (context) => getIt<CashBookCubit>()..load()),
           BlocProvider(create: (context) => getIt<BusinessInfoCubit>()..load()),
+          BlocProvider(create: (context) => getIt<SubscriptionCubit>()),
         ],
         child: const HomeView(),
       ),

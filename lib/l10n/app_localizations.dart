@@ -2914,6 +2914,42 @@ abstract class AppLocalizations {
   /// **'حفظ'**
   String get debtLimitSave;
 
+  /// No description provided for @subscriptionEndsToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتهي اشتراكك اليوم. تواصل معنا للتجديد.'**
+  String get subscriptionEndsToday;
+
+  /// No description provided for @subscriptionEndsIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days, plural, =1{ينتهي اشتراكك غداً.} =2{ينتهي اشتراكك بعد يومين.} other{ينتهي اشتراكك بعد {days} أيام.}} تواصل معنا للتجديد.'**
+  String subscriptionEndsIn(int days);
+
+  /// No description provided for @subscriptionGrace.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى اشتراكك: تستطيع التسجيل حتى نهاية يوم {date} فقط.'**
+  String subscriptionGrace(String date);
+
+  /// No description provided for @subscriptionNoticeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشتراك زاده-دفتر'**
+  String get subscriptionNoticeTitle;
+
+  /// No description provided for @subscriptionSoonBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتهي اشتراكك خلال {days} أيام. جدّده حتى لا يتوقف التسجيل.'**
+  String subscriptionSoonBody(int days);
+
+  /// No description provided for @subscriptionTodayBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتهي اشتراكك اليوم. جدّده حتى لا يتوقف التسجيل.'**
+  String get subscriptionTodayBody;
+
   /// No description provided for @debtLimitClear.
   ///
   /// In ar, this message translates to:

@@ -12,6 +12,7 @@ import 'package:oktop_app/core/services/device_id_provider.dart';
 import 'package:oktop_app/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:oktop_app/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_state_store.dart';
+import 'package:oktop_app/features/sync/domain/logic/subscription_access.dart';
 import 'package:oktop_app/features/sync/domain/repositories/sync_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -87,6 +88,8 @@ class FakeSync extends SyncRepository {
   Future<Either<Failure, void>> sync() async => const Right(null);
   @override
   Stream<bool> watchCaptureEnabled() => Stream.value(true);
+  @override
+  Stream<SubscriptionAccess> watchAccess() => const Stream.empty();
   @override
   Future<int> pendingCount() async => pending;
   @override

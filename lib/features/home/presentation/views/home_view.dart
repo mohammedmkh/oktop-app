@@ -10,6 +10,7 @@ import 'package:oktop_app/features/home/domain/entities/cash_figure.dart';
 import 'package:oktop_app/features/home/presentation/cubit/cash_book_cubit.dart';
 import 'package:oktop_app/features/settings/domain/entities/business_info.dart';
 import 'package:oktop_app/features/settings/presentation/cubit/business_info_cubit.dart';
+import 'package:oktop_app/features/sync/presentation/widgets/subscription_banner.dart';
 import 'package:oktop_app/features/sync/presentation/widgets/sync_status_chip.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
 
@@ -151,6 +152,7 @@ class HomeView extends StatelessWidget {
               ),
               // room for the tiles that hang under the green
               const SliverToBoxAdapter(child: SizedBox(height: 40)),
+              const SliverToBoxAdapter(child: SubscriptionBanner()),
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),

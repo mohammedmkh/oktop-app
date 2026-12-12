@@ -9,7 +9,11 @@ import 'package:oktop_app/features/sync/data/datasources/pruner.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_remote_data_source.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_state_store.dart';
 import 'package:oktop_app/features/sync/data/repositories/sync_repository_impl.dart';
+import 'package:oktop_app/features/sync/domain/logic/subscription_access.dart';
 import 'package:oktop_app/features/sync/domain/repositories/sync_repository.dart';
+import 'package:oktop_app/features/sync/domain/usecases/schedule_subscription_notices_usecase.dart';
+import 'package:oktop_app/features/sync/domain/usecases/watch_access_usecase.dart';
+import 'package:oktop_app/features/sync/presentation/cubit/subscription_cubit.dart';
 import 'package:oktop_app/features/sync/domain/usecases/sync_info_usecase.dart';
 import 'package:oktop_app/features/sync/domain/usecases/sync_now_usecase.dart';
 import 'package:oktop_app/features/sync/presentation/cubit/sync_cubit.dart';
@@ -21,11 +25,11 @@ void initSyncDependencies() {
   getIt.registerLazySingleton(() => SyncStateStore(getIt<AppDatabase>()));
   getIt.registerLazySingleton(() => OutboxStore(
         getIt<AppDatabase>(),
-        // the last sync's word on the subscription: read only = nothing new is recorded
+        // the dates the last sync brought: nothing new is recorded after the extra day, with or without internet
         readOnly: () async {
           final e = await getIt<SyncStateStore>()
               .readJson(SyncStateStore.entitlementsKey);
-          return e is Map && e['readOnly'] == true;
+          return SubscriptionAccess.of(e, DateTime.now()).blocked;
         },
       ));
   getIt.registerLazySingleton(
@@ -65,4 +69,9 @@ void initSyncDependencies() {
   );
   getIt.registerLazySingleton(
       () => WatchCaptureEnabledUseCase(repository: getIt()));
+  getIt.registerLazySingleton(() => WatchAccessUseCase(repository: getIt()));
+  getIt.registerLazySingleton(
+      () => ScheduleSubscriptionNoticesUseCase(scheduler: getIt()));
+  getIt.registerFactory(() => SubscriptionCubit(
+      watchAccessUseCase: getIt(), scheduleNoticesUseCase: getIt()));
 }

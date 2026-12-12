@@ -13,6 +13,7 @@ import 'package:oktop_app/features/sync/data/datasources/pruner.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_remote_data_source.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_state_store.dart';
 import 'package:oktop_app/features/sync/data/repositories/sync_repository_impl.dart';
+import 'package:oktop_app/features/sync/domain/logic/subscription_access.dart';
 import 'package:oktop_app/features/sync/domain/repositories/sync_repository.dart';
 import 'package:oktop_app/features/sync/domain/usecases/sync_info_usecase.dart';
 import 'package:oktop_app/features/sync/domain/usecases/sync_now_usecase.dart';
@@ -47,6 +48,8 @@ class _Repo extends SyncRepository {
 
   @override
   Stream<bool> watchCaptureEnabled() => Stream.value(true);
+  @override
+  Stream<SubscriptionAccess> watchAccess() => const Stream.empty();
   @override
   Future<int> pendingCount() async => 0;
   @override
