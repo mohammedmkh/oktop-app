@@ -496,7 +496,8 @@ void main() {
 
     test('past notes come back, the most used first, filtered by any word',
         () async {
-      expect(await repo.noteHistory(), isEmpty); // nothing preset
+      Future<List<String>> cashNotes() => repo.noteHistory(person: false);
+      expect(await cashNotes(), isEmpty); // nothing preset
       for (final n in [
         'خبز',
         'بسكوت و شوكلاتة',
@@ -506,7 +507,20 @@ void main() {
         await repo.addEntry(NewEntry(
             businessDate: '2026-10-03', amount: 100, currency: 'ILS', note: n));
       }
-      final history = await repo.noteHistory();
+      // a debt's note is not a cash note
+      await repo.addEntry(const NewEntry(
+          businessDate: '2026-10-03',
+          amount: 100,
+          currency: 'ILS',
+          contactId: 'c1',
+          entryKind: 'debt',
+          note: 'دخان'));
+      expect(await repo.noteHistory(person: true, contactId: 'c1'), ['دخان']);
+      // close spellings are one note
+      expect(NoteSuggester.rank(['خبز', 'حليب وشوكلاته', 'حليب و شوكلاتة']),
+          ['حليب وشوكلاته', 'خبز']);
+      expect(NoteSuggester.filter(['حليب وشوكلاتة'], 'شوك'), ['حليب وشوكلاتة']);
+      final history = await cashNotes();
       expect(history, ['حليب و قهوة و بسكوت', 'بسكوت و شوكلاتة', 'خبز']);
       expect(NoteSuggester.filter(history, 'بس'),
           ['حليب و قهوة و بسكوت', 'بسكوت و شوكلاتة']);

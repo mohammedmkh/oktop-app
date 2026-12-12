@@ -12,6 +12,30 @@ abstract class NoteSuggester {
       .replaceAll('ة', 'ه')
       .replaceAll('ى', 'ي');
 
+  /// Spellings of one note: spacing, the loose letters, and «و» written apart or joined.
+  static String key(String note) => normalize(note.trim())
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .replaceAllMapped(RegExp('(^| )و '), (m) => '${m[1]}و');
+
+  /// The notes to offer, from the written ones [newestFirst]: close spellings are one note, shown as it was last
+  /// written; the most written first, then the latest.
+  static List<String> rank(List<String> newestFirst) {
+    final latest = <String, String>{};
+    final counts = <String, int>{};
+    for (final n in newestFirst) {
+      final k = key(n);
+      latest.putIfAbsent(k, () => n.trim());
+      counts[k] = (counts[k] ?? 0) + 1;
+    }
+    final keys = latest.keys.toList();
+    final order = List.generate(keys.length, (i) => i)
+      ..sort((a, b) {
+        final byCount = counts[keys[b]]!.compareTo(counts[keys[a]]!);
+        return byCount != 0 ? byCount : a.compareTo(b);
+      });
+    return [for (final i in order.take(maxHistory)) latest[keys[i]]!];
+  }
+
   static List<String> _words(String typed) => normalize(typed)
       .split(RegExp(r'\s+'))
       .where((w) => w.isNotEmpty)
@@ -20,10 +44,10 @@ abstract class NoteSuggester {
   /// The [history] phrases that match [typed], in the history's order. The note already typed in full is left out.
   static List<String> filter(List<String> history, String typed) {
     final words = _words(typed);
-    final whole = normalize(typed.trim());
+    final whole = key(typed);
     return [
       for (final p in history)
-        if (normalize(p) != whole &&
+        if (key(p) != whole &&
             (words.isEmpty || highlights(p, typed).length >= words.length))
           p
     ];
@@ -36,8 +60,13 @@ abstract class NoteSuggester {
     final found = <(int, int)>[];
     for (final w in words) {
       for (final m in RegExp(r'\S+').allMatches(norm)) {
-        if (m.group(0)!.startsWith(w) && !found.any((f) => f.$1 == m.start)) {
-          found.add((m.start, m.start + w.length));
+        // «شوك» also finds «وشوكلاتة»
+        final word = m.group(0)!;
+        final skip = word.startsWith(w) ? 0 : 1;
+        final matches =
+            skip == 0 || (word.startsWith('و') && word.startsWith(w, 1));
+        if (matches && !found.any((f) => f.$1 == m.start + skip)) {
+          found.add((m.start + skip, m.start + skip + w.length));
           break;
         }
       }

@@ -28,7 +28,9 @@ abstract class EntriesRepository {
   Future<List<KnownContact>> findContacts(String query);
 
   /// The vendor's past notes on this phone, the most used first (then the latest), at most [NoteSuggester.maxHistory].
-  Future<List<String>> noteHistory();
+  /// A debt or repayment ([person]) sees the notes of its side only, the customers' or the traders' (by [contactId]);
+  /// cash entries see the cash book's notes.
+  Future<List<String>> noteHistory({required bool person, String? contactId});
 
   Future<Either<Failure, void>> addEntry(NewEntry entry);
 

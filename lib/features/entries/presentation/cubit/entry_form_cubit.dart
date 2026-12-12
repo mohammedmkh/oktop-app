@@ -180,7 +180,8 @@ class EntryFormCubit extends Cubit<EntryFormState> {
       int? amount,
       String? currency}) async {
     final context = await getEntryFormContextUseCase();
-    final notes = await getNoteHistoryUseCase();
+    final notes = await getNoteHistoryUseCase(
+        person: kind == 'debt' || kind == 'repayment', contactId: contact?.id);
     emit(EntryFormState(
       phase: EntryFormPhase.ready,
       context: context,
@@ -205,7 +206,9 @@ class EntryFormCubit extends Cubit<EntryFormState> {
   Future<void> startEdit(EntryRecord entry) async {
     _original = entry;
     final context = await getEntryFormContextUseCase();
-    final notes = await getNoteHistoryUseCase();
+    final notes = await getNoteHistoryUseCase(
+        person: entry.entryKind == 'debt' || entry.entryKind == 'repayment',
+        contactId: entry.contactId);
     emit(EntryFormState(
       phase: EntryFormPhase.ready,
       context: context,
@@ -254,7 +257,17 @@ class EntryFormCubit extends Cubit<EntryFormState> {
 
   void setNote(String v) => emit(state.copyWith(note: v));
 
-  void setEntryKind(String v) => emit(state.copyWith(entryKind: v));
+  Future<void> setEntryKind(String v) {
+    emit(state.copyWith(entryKind: v));
+    return _loadNotes();
+  }
+
+  /// The past notes of the side the entry is on now.
+  Future<void> _loadNotes() async {
+    final notes = await getNoteHistoryUseCase(
+        person: state.needsCustomer, contactId: state.contactId);
+    if (!isClosed) emit(state.copyWith(noteHistory: notes));
+  }
 
   void setField(String key, String v) =>
       emit(state.copyWith(fields: {...state.fields, key: v}));
@@ -267,12 +280,15 @@ class EntryFormCubit extends Cubit<EntryFormState> {
     if (state.name == v) emit(state.copyWith(suggestions: found));
   }
 
-  void pickContact(KnownContact c) => emit(state.copyWith(
-        name: c.name,
-        phone: (c.phone ?? '').isEmpty ? state.phone : c.phone,
-        contactId: c.id,
-        suggestions: const [],
-      ));
+  Future<void> pickContact(KnownContact c) {
+    emit(state.copyWith(
+      name: c.name,
+      phone: (c.phone ?? '').isEmpty ? state.phone : c.phone,
+      contactId: c.id,
+      suggestions: const [],
+    ));
+    return _loadNotes();
+  }
 
   Future<void> submit() async {
     if (!state.canSubmit) return;

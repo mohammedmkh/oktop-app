@@ -53,7 +53,8 @@ class GetNoteHistoryUseCase {
 
   final EntriesRepository repository;
 
-  Future<List<String>> call() => repository.noteHistory();
+  Future<List<String>> call({required bool person, String? contactId}) =>
+      repository.noteHistory(person: person, contactId: contactId);
 }
 
 class AddEntryUseCase {

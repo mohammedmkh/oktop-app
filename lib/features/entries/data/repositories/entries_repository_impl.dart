@@ -288,15 +288,24 @@ class EntriesRepositoryImpl extends EntriesRepository {
   }
 
   @override
-  Future<List<String>> noteHistory() async {
+  Future<List<String>> noteHistory(
+      {required bool person, String? contactId}) async {
+    final trader = person &&
+        contactId != null &&
+        (await (db.select(db.contacts)..where((c) => c.id.equals(contactId)))
+                    .getSingleOrNull())
+                ?.kind ==
+            'trader';
     final rows = await db.customSelect(
-      'SELECT TRIM(note) AS n FROM transactions '
-      "WHERE note IS NOT NULL AND TRIM(note) <> '' AND status <> 'void' "
-      'GROUP BY TRIM(note) ORDER BY COUNT(*) DESC, MAX(recorded_at) DESC '
-      'LIMIT ${NoteSuggester.maxHistory}',
-      readsFrom: {db.transactions},
+      'SELECT t.note AS n FROM transactions t LEFT JOIN contacts c ON c.id = t.contact_id '
+      "WHERE t.note IS NOT NULL AND TRIM(t.note) <> '' AND t.status <> 'void' "
+      "AND (t.entry_kind IN ('debt', 'repayment')) = ? "
+      "AND (COALESCE(c.kind, 'customer') = 'trader') = ? "
+      'ORDER BY t.recorded_at DESC, t.rowid DESC',
+      variables: [Variable.withBool(person), Variable.withBool(trader)],
+      readsFrom: {db.transactions, db.contacts},
     ).get();
-    return [for (final r in rows) r.read<String>('n')];
+    return NoteSuggester.rank([for (final r in rows) r.read<String>('n')]);
   }
 
   // ---- writing (always on the phone first, then queued) -----------------------------------------------------------
