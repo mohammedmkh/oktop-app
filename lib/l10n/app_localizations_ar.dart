@@ -531,6 +531,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get entrySourceManual => 'إدخال يدوي';
 
   @override
+  String get entrySourceTill => 'من الكاشير (مجموع اليوم)';
+
+  @override
   String get entryDuplicateTitle => 'قد يكون هذا القيد مكرراً';
 
   @override

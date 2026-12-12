@@ -1066,6 +1066,12 @@ abstract class AppLocalizations {
   /// **'إدخال يدوي'**
   String get entrySourceManual;
 
+  /// No description provided for @entrySourceTill.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الكاشير (مجموع اليوم)'**
+  String get entrySourceTill;
+
   /// No description provided for @entryDuplicateTitle.
   ///
   /// In ar, this message translates to:

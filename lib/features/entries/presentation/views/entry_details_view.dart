@@ -48,7 +48,8 @@ class EntryDetailsView extends StatelessWidget {
       // no trash: the entry is cancelled, and one tap brings it back for a few seconds
       messenger.showSnackBar(SnackBar(
         duration: const Duration(seconds: 6),
-        persist: false, // a bar with an action stays until dismissed, unless told not to
+        persist:
+            false, // a bar with an action stays until dismissed, unless told not to
         content: Text(t.entryVoidedDone),
         action: SnackBarAction(
           label: t.entryUndo,
@@ -110,18 +111,21 @@ class EntryDetailsView extends StatelessWidget {
         }
         final cubit = context.read<EntryDetailsCubit>();
         final isVoid = e.status == 'void';
+        // a day of the cashier is the shop's books, not something typed here: read only
+        final fromTill = e.source == 'till';
         final amount =
             '${Money.format(e.amount, exponent: ctx.exponentOf(e.currency))} ${e.currency}';
         return Scaffold(
           appBar: AppBar(
             title: Text(t.entryDetailsTitle),
             actions: [
-              IconButton(
-                tooltip: t.entryEdit,
-                icon: const Icon(Icons.edit_outlined),
-                onPressed: () =>
-                    context.push('/entries/${e.id}/edit', extra: e),
-              ),
+              if (!fromTill)
+                IconButton(
+                  tooltip: t.entryEdit,
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: () =>
+                      context.push('/entries/${e.id}/edit', extra: e),
+                ),
             ],
           ),
           body: ListView(
@@ -157,11 +161,15 @@ class EntryDetailsView extends StatelessWidget {
               _line(
                   context,
                   '',
-                  e.source == 'capture'
-                      ? t.entrySourceCapture
-                      : t.entrySourceManual),
+                  fromTill
+                      ? t.entrySourceTill
+                      : e.source == 'capture'
+                          ? t.entrySourceCapture
+                          : t.entrySourceManual),
               const Divider(height: 32),
-              if (isVoid) ...[
+              if (fromTill)
+                const SizedBox.shrink()
+              else if (isVoid) ...[
                 OutlinedButton.icon(
                   onPressed: () async {
                     await cubit.setStatus('confirmed');
@@ -178,8 +186,7 @@ class EntryDetailsView extends StatelessWidget {
                   icon: const Icon(Icons.delete_forever_outlined),
                   label: Text(t.trashDeleteForever),
                 ),
-              ]
-              else
+              ] else
                 OutlinedButton.icon(
                   style:
                       OutlinedButton.styleFrom(foregroundColor: AppColors.debt),
