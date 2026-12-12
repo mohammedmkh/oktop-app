@@ -35,10 +35,27 @@ void main() {
           title: 't',
           soonBody: 's',
           todayBody: 'd',
+          writeUntil: null,
+          stoppedBody: 'x',
+          renewedBody: 'r',
           nowBody: 'n',
           nowMark: 'ending');
     }
     expect(scheduler.keys.where((k) => k == 'subscription_now'), hasLength(1));
+
+    // then the phone learns of a renewal: said once
+    for (var i = 0; i < 2; i++) {
+      await notices(
+          endsAt: endsAt.add(const Duration(days: 30)),
+          writeUntil: null,
+          title: 't',
+          soonBody: 's',
+          todayBody: 'd',
+          stoppedBody: 'x',
+          renewedBody: 'r');
+    }
+    expect(
+        scheduler.keys.where((k) => k == 'subscription_renewed'), hasLength(1));
   });
 
   test(

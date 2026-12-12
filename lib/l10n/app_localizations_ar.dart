@@ -1595,6 +1595,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get subscriptionStoppedBody =>
+      'توقف التسجيل لأن اشتراكك انتهى. بياناتك محفوظة، جدّد الاشتراك لتكمل.';
+
+  @override
+  String get subscriptionRenewedBody =>
+      'تم تجديد اشتراكك، تستطيع التسجيل من جديد.';
+
+  @override
   String get subscriptionNoticeTitle => 'اشتراك زاده-دفتر';
 
   @override

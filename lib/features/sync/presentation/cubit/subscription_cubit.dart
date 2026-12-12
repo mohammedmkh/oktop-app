@@ -23,6 +23,8 @@ class SubscriptionCubit extends Cubit<SubscriptionAccess> {
     required String title,
     required String soonBody,
     required String todayBody,
+    required String stoppedBody,
+    required String renewedBody,
     String? nowBody,
   }) async {
     final endsAt = state.endsAt;
@@ -34,6 +36,9 @@ class SubscriptionCubit extends Cubit<SubscriptionAccess> {
         title: title,
         soonBody: soonBody,
         todayBody: todayBody,
+        writeUntil: state.writeUntil,
+        stoppedBody: stoppedBody,
+        renewedBody: renewedBody,
         nowBody: nowBody,
         nowMark: state.stage.name);
   }

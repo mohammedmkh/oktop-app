@@ -622,6 +622,8 @@
   "@subscriptionEndsIn": {"placeholders": {"days": {"type": "int"}}},
   "subscriptionGrace": "انتهى اشتراكك: تستطيع التسجيل حتى نهاية يوم {date} فقط.",
   "@subscriptionGrace": {"placeholders": {"date": {"type": "String"}}},
+  "subscriptionStoppedBody": "توقف التسجيل لأن اشتراكك انتهى. بياناتك محفوظة، جدّد الاشتراك لتكمل.",
+  "subscriptionRenewedBody": "تم تجديد اشتراكك، تستطيع التسجيل من جديد.",
   "subscriptionNoticeTitle": "اشتراك زاده-دفتر",
   "subscriptionSoonBody": "ينتهي اشتراكك خلال {days} أيام. جدّده حتى لا يتوقف التسجيل.",
   "@subscriptionSoonBody": {"placeholders": {"days": {"type": "int"}}},

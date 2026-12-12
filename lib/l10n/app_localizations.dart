@@ -2944,6 +2944,18 @@ abstract class AppLocalizations {
   /// **'انتهى اشتراكك: تستطيع التسجيل حتى نهاية يوم {date} فقط.'**
   String subscriptionGrace(String date);
 
+  /// No description provided for @subscriptionStoppedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'توقف التسجيل لأن اشتراكك انتهى. بياناتك محفوظة، جدّد الاشتراك لتكمل.'**
+  String get subscriptionStoppedBody;
+
+  /// No description provided for @subscriptionRenewedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تجديد اشتراكك، تستطيع التسجيل من جديد.'**
+  String get subscriptionRenewedBody;
+
   /// No description provided for @subscriptionNoticeTitle.
   ///
   /// In ar, this message translates to:
