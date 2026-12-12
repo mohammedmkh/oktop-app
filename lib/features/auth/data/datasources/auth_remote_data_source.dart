@@ -15,7 +15,8 @@ class AuthRemoteDataSource {
   }) async =>
       Map<String, dynamic>.from(await _api.post(
         EndPoints.login,
-        data: {'email': email, 'password': password, 'device': device},
+        // `identifier`: an email or a mobile number; the `email` key accepts an email only
+        data: {'identifier': email, 'password': password, 'device': device},
       ) as Map);
 
   Future<void> changePassword({required String current, required String next}) => _api.post(

@@ -79,7 +79,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errInvalidCredentials =>
-      'البريد الإلكتروني أو كلمة السر غير صحيحة.';
+      'رقم الجوال أو البريد أو كلمة السر غير صحيحة.';
 
   @override
   String get errTenantSuspended =>
@@ -120,7 +120,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loginSubtitle => 'ادخل بحساب نشاطك التجاري';
 
   @override
-  String get loginEmail => 'البريد الإلكتروني';
+  String get loginEmail => 'رقم الجوال أو البريد الإلكتروني';
 
   @override
   String get loginPassword => 'كلمة السر';

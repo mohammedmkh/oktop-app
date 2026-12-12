@@ -143,8 +143,10 @@ void main() {
   test('a good login saves the session and sends this phone as the device',
       () async {
     api.loginReply = loginOk('tn1');
-    final result = await repo.login(email: 'a@b.c', password: 'x');
+    final result = await repo.login(email: '0590000100', password: 'x');
     expect(result.isRight(), isTrue);
+    // a mobile number is accepted only under this key
+    expect(api.lastLoginBody!['identifier'], '0590000100');
     expect(tokens.refresh, 'R');
     expect(await repo.hasSession(), isTrue);
     final device = api.lastLoginBody!['device'] as Map;

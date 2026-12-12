@@ -229,7 +229,7 @@ abstract class AppLocalizations {
   /// No description provided for @errInvalidCredentials.
   ///
   /// In ar, this message translates to:
-  /// **'البريد الإلكتروني أو كلمة السر غير صحيحة.'**
+  /// **'رقم الجوال أو البريد أو كلمة السر غير صحيحة.'**
   String get errInvalidCredentials;
 
   /// No description provided for @errTenantSuspended.
@@ -301,7 +301,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginEmail.
   ///
   /// In ar, this message translates to:
-  /// **'البريد الإلكتروني'**
+  /// **'رقم الجوال أو البريد الإلكتروني'**
   String get loginEmail;
 
   /// No description provided for @loginPassword.
