@@ -109,7 +109,10 @@ class SettingsView extends StatelessWidget {
                       title: t.settingsCurrencies,
                       subtitle: info == null
                           ? null
-                          : [for (final c in info.currencies) Money.symbol(c)].join('  ·  '),
+                          : [for (final c in info.shownCurrencies) Money.symbol(c)].join('  ·  '),
+                      onTap: info == null || info.currencies.length < 2
+                          ? null
+                          : () => _chooseCurrencies(context, info),
                     ),
                     // a warning on a customer who takes too much on credit in a month; never a refusal
                     _Item(
@@ -324,6 +327,58 @@ Future<void> _chooseLayout(BuildContext context, ShopLayout current) async {
     ),
   );
   if (picked != null && picked != current) await cubit.choose(picked);
+}
+
+/// Which of the business's currencies (the operator switches them on) the app offers when recording.
+Future<void> _chooseCurrencies(BuildContext context, BusinessInfo info) async {
+  final t = AppLocalizations.of(context)!;
+  final cubit = context.read<BusinessInfoCubit>();
+  final messenger = ScaffoldMessenger.of(context);
+  final hidden = {...info.hiddenCurrencies};
+  final saved = await showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setState) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(t.settingsCurrencies,
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              Text(t.currenciesChooseHint,
+                  style:
+                      const TextStyle(fontSize: 12.5, color: AppColors.ink2)),
+              for (final c in info.currencies)
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('${Money.symbol(c)}  $c'),
+                  value: c == info.currency || !hidden.contains(c),
+                  // the business's own currency is always there
+                  onChanged: c == info.currency
+                      ? null
+                      : (on) => setState(() =>
+                          on == true ? hidden.remove(c) : hidden.add(c)),
+                ),
+              const SizedBox(height: 8),
+              FilledButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: Text(t.debtLimitSave)),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+  if (saved != true) return;
+  final failure = await cubit.saveHiddenCurrencies(hidden.toList()..sort());
+  if (failure != null) {
+    messenger.showSnackBar(SnackBar(content: Text(t.failureText(failure))));
+  }
 }
 
 /// «حدّ الدين خلال الشهر»: one amount for every customer; empty or zero = no limit. Saved on the server, so every phone of

@@ -53,9 +53,10 @@ class ChartDay {
 
 /// One customer among the busiest of the period.
 class ActiveCustomer {
-  ActiveCustomer(this.name);
+  ActiveCustomer(this.name, {this.removed = false});
 
   final String name;
+  final bool removed;
   var moves = 0;
   var took = 0;
   var paid = 0;
@@ -296,7 +297,7 @@ class ReportsCubit extends Cubit<ReportsState> {
         _add(figures, e, trader);
         count++;
         if (!trader && e.contactId != null && (e.entryKind == 'debt' || e.entryKind == 'repayment')) {
-          final a = activeBy.putIfAbsent(e.contactId!, () => ActiveCustomer(names[e.contactId] ?? e.name));
+          final a = activeBy.putIfAbsent(e.contactId!, () => ActiveCustomer(names[e.contactId] ?? e.name, removed: e.contactRemoved));
           a.moves++;
           e.entryKind == 'debt' ? a.took += e.amount : a.paid += e.amount;
         }

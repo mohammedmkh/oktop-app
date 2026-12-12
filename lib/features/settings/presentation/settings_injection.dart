@@ -21,7 +21,11 @@ void initSettingsDependencies() {
   getIt.registerLazySingleton(
       () => SaveMonthlyDebtLimitUseCase(repository: getIt()));
 
+  getIt.registerLazySingleton(
+      () => SaveHiddenCurrenciesUseCase(repository: getIt()));
+
   // 3. Cubit
   getIt.registerFactory(() => BusinessInfoCubit(
-      getBusinessInfoUseCase: getIt(), saveMonthlyDebtLimitUseCase: getIt()));
+      getBusinessInfoUseCase: getIt(), saveMonthlyDebtLimitUseCase: getIt(),
+      saveHiddenCurrenciesUseCase: getIt()));
 }

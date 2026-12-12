@@ -145,7 +145,7 @@ class EntryDetailsView extends StatelessWidget {
                 _line(
                     context,
                     ctx.debts ? t.reviewFieldCustomer : t.reviewFieldName,
-                    e.name),
+                    e.contactRemoved ? t.personRemovedName(e.name) : e.name),
               if (e.phone.isNotEmpty)
                 _line(context, t.reviewFieldPhone, e.phone),
               if (t.entryKind(e.entryKind).isNotEmpty)

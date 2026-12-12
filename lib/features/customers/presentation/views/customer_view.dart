@@ -276,6 +276,10 @@ Future<void> _confirmDelete(BuildContext context, CustomerItem person) async {
   final cubit = context.read<CustomerCubit>();
   final sync = context.read<SyncCubit>();
   final messenger = ScaffoldMessenger.of(context);
+  // nothing to keep for someone with no entries, so nothing is said about it
+  final hasHistory = (cubit.state.entries?.isNotEmpty ?? false) ||
+      person.balances.isNotEmpty ||
+      person.lastEntryAt != null;
   final owed = [
     for (final b in person.balances)
       if (b.amount != 0)
@@ -285,10 +289,12 @@ Future<void> _confirmDelete(BuildContext context, CustomerItem person) async {
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(t.personDeleteTitle(person.name)),
-      content: Text([
-        if (owed.isNotEmpty) t.personDeleteOwed(owed),
-        t.personDeleteBody,
-      ].join('\n\n')),
+      content: hasHistory
+          ? Text([
+              if (owed.isNotEmpty) t.personDeleteOwed(owed),
+              t.personDeleteBody,
+            ].join('\n\n'))
+          : null,
       actions: [
         TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),

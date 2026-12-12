@@ -307,7 +307,9 @@ class _EntryTile extends StatelessWidget {
     final hasName = entry.name.isNotEmpty;
     final note = entry.note.trim();
     // no name: the note says what it is, on top
-    final title = hasName ? entry.name : (note.isNotEmpty ? note : t.unknownName);
+    final title = hasName
+        ? (entry.contactRemoved ? t.personRemovedName(entry.name) : entry.name)
+        : (note.isNotEmpty ? note : t.unknownName);
     final kindLabel = kind == 'payment' ? t.entryKindIncome : t.entryKind(kind);
     return ListTile(
       leading: CircleAvatar(

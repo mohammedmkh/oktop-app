@@ -19,3 +19,12 @@ class SaveMonthlyDebtLimitUseCase {
   Future<Either<Failure, void>> call(int minor) =>
       repository.saveMonthlyDebtLimit(minor);
 }
+
+class SaveHiddenCurrenciesUseCase {
+  SaveHiddenCurrenciesUseCase({required this.repository});
+
+  final SettingsRepository repository;
+
+  Future<Either<Failure, void>> call(List<String> hidden) =>
+      repository.saveHiddenCurrencies(hidden);
+}

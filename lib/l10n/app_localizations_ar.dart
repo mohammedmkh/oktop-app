@@ -1459,6 +1459,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get personDelete => 'حذف';
 
   @override
+  String personRemovedName(String name) {
+    return '$name (محذوف)';
+  }
+
+  @override
+  String get currenciesChooseHint =>
+      'اختر العملات التي تظهر لك عند التسجيل. الأرصدة القديمة تبقى ظاهرة.';
+
+  @override
   String personDeleted(String name) {
     return 'حُذف $name';
   }

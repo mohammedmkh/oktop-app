@@ -49,12 +49,17 @@ class CurrenciesRepositoryImpl extends CurrenciesRepository {
     final def = tenant is Map ? tenant['currency'] as String? ?? '' : '';
     // the operator decides the currencies (Z211, one switch with the till): every currency the server marks enabled is the
     // business's, its own first; the vendor no longer picks them
+    // of those, the vendor may hide some from what the app offers (never its own currency)
+    final settings = await state.readJson(SyncStateStore.settingsKey);
+    final hidden = settings is Map && settings['hiddenCurrencies'] is List
+        ? {for (final c in settings['hiddenCurrencies'] as List) '$c'}
+        : const <String>{};
     return CurrencySettings(
       available: available,
       chosen: [
         if (def.isNotEmpty) def,
         for (final c in available)
-          if (c.code != def) c.code,
+          if (c.code != def && !hidden.contains(c.code)) c.code,
       ],
     );
   }

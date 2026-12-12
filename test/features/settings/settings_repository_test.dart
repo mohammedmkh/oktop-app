@@ -17,10 +17,17 @@ void main() {
     await state.writeJson(SyncStateStore.settingsKey, {
       'businessName': {'ar': 'متجر أبو سامي', 'en': 'Abu Sami'},
       'monthlyDebtLimit': 30000,
+      'hiddenCurrencies': ['JOD'],
     });
+    await state.writeJson(SyncStateStore.currenciesKey, [
+      {'code': 'ILS', 'exponent': 2, 'enabled': true},
+      {'code': 'USD', 'exponent': 2, 'enabled': true},
+      {'code': 'JOD', 'exponent': 3, 'enabled': true},
+    ]);
     final info = await SettingsRepositoryImpl(db: db, state: state, api: _NoApi(), networkInfo: _NoNet()).businessInfo();
     expect(info.name, 'متجر أبو سامي');
     expect(info.monthlyDebtLimit, 30000);
+    expect(info.shownCurrencies, ['ILS', 'USD']); // the hidden one is not offered
     await db.close();
   });
 }

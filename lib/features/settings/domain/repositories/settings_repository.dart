@@ -7,4 +7,7 @@ abstract class SettingsRepository {
 
   /// Sets the monthly debt limit (minor units, 0 = none) on the server, then on the phone's copy.
   Future<Either<Failure, void>> saveMonthlyDebtLimit(int minor);
+
+  /// Which of the business's currencies the app should not offer.
+  Future<Either<Failure, void>> saveHiddenCurrencies(List<String> hidden);
 }

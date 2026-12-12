@@ -51,6 +51,13 @@ class ChangesApplier {
         }
         for (final m in _list(changes['contacts'])) {
           if (_deleted(m)) {
+            // deleted elsewhere: his name is written on his entries before he goes, so the records still show it
+            final gone = await (_db.select(_db.contacts)..where((t) => t.id.equals(_id(m)))).getSingleOrNull();
+            if (gone != null) {
+              await (_db.update(_db.transactions)
+                    ..where((t) => t.contactId.equals(gone.id) & t.counterpartyName.isNull()))
+                  .write(TransactionsCompanion(counterpartyName: Value(gone.name)));
+            }
             await (_db.delete(_db.contacts)..where((t) => t.id.equals(_id(m))))
                 .go();
             continue;
@@ -124,7 +131,10 @@ class ChangesApplier {
                   occurredAt: Value(m['occurredAt'] as String?),
                   recordedAt: m['recordedAt'] as String,
                   contactId: Value(m['contactId'] as String?),
-                  counterpartyName: Value(m['counterpartyName'] as String?),
+                  // no name from the server never erases the one the phone has
+                  counterpartyName: m['counterpartyName'] == null
+                      ? const Value.absent()
+                      : Value(m['counterpartyName'] as String),
                   counterpartyPhone: Value(m['counterpartyPhone'] as String?),
                   amount: _int(m['amount']),
                   currency: m['currency'] as String,

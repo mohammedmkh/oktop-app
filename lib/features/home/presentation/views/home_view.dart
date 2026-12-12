@@ -320,7 +320,7 @@ class _EntryTile extends StatelessWidget {
       _ => t.entryKindIncome,
     };
     final title = entry.name.isNotEmpty
-        ? '$what · ${entry.name}'
+        ? '$what · ${entry.contactRemoved ? t.personRemovedName(entry.name) : entry.name}'
         : (entry.note.isNotEmpty ? entry.note : what);
     final d = DateTime.tryParse(entry.recordedAt)?.toLocal();
     final sub = [

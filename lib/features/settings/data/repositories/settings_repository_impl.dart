@@ -65,6 +65,10 @@ class SettingsRepositoryImpl extends SettingsRepository {
           support is Map ? support['whatsapp']?.toString() ?? '' : '',
       currencyExponent: exponent,
       currencies: working,
+      hiddenCurrencies: [
+        if (settings is Map && settings['hiddenCurrencies'] is List)
+          for (final c in settings['hiddenCurrencies'] as List) '$c'
+      ],
       monthlyDebtLimit: settings is Map && settings['monthlyDebtLimit'] is num
           ? (settings['monthlyDebtLimit'] as num).toInt()
           : 0,
@@ -74,11 +78,20 @@ class SettingsRepositoryImpl extends SettingsRepository {
   @override
   Future<Either<Failure, void>> saveMonthlyDebtLimit(int minor) async {
     if (minor < 0) return Left(Failure(code: 'VALIDATION_FAILED'));
+    return _save('monthlyDebtLimit', minor);
+  }
+
+  @override
+  Future<Either<Failure, void>> saveHiddenCurrencies(List<String> hidden) =>
+      _save('hiddenCurrencies', hidden);
+
+  /// One setting of the business: saved on the server, then on the phone's copy.
+  Future<Either<Failure, void>> _save(String key, Object value) async {
     if (!await networkInfo.isConnected) {
       return Left(Failure(code: 'NETWORK_ERROR'));
     }
     try {
-      await api.patch(EndPoints.settings, data: {'monthlyDebtLimit': minor});
+      await api.patch(EndPoints.settings, data: {key: value});
     } on ServerException catch (e) {
       return Left(e.errorModel.toFailure());
     } catch (e) {
@@ -88,7 +101,7 @@ class SettingsRepositoryImpl extends SettingsRepository {
     final settings = await state.readJson(SyncStateStore.settingsKey);
     await state.writeJson(SyncStateStore.settingsKey, {
       if (settings is Map) ...settings,
-      'monthlyDebtLimit': minor,
+      key: value,
     });
     return const Right(null);
   }

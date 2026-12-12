@@ -10,7 +10,17 @@ class BusinessInfo {
     this.monthlyDebtLimit = 0,
     this.currencyExponent = 2,
     this.currencies = const [],
+    this.hiddenCurrencies = const [],
   });
+
+  /// The ones the vendor does not want offered when recording (display only).
+  final List<String> hiddenCurrencies;
+
+  /// What the app offers: every currency of the business but the hidden ones; its own is never hidden.
+  List<String> get shownCurrencies => [
+        for (final c in currencies)
+          if (c == currency || !hiddenCurrencies.contains(c)) c
+      ];
 
   /// Every currency the business works in (the operator's switch decides them), its own first.
   final List<String> currencies;

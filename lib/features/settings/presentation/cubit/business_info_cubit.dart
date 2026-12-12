@@ -12,7 +12,19 @@ class BusinessInfoCubit extends Cubit<BusinessInfo?> {
   BusinessInfoCubit({
     required this.getBusinessInfoUseCase,
     required this.saveMonthlyDebtLimitUseCase,
+    required this.saveHiddenCurrenciesUseCase,
   }) : super(null);
+
+  final SaveHiddenCurrenciesUseCase saveHiddenCurrenciesUseCase;
+
+  /// Saves which currencies are not offered; the failure, or `null` when it was saved.
+  Future<Failure?> saveHiddenCurrencies(List<String> hidden) async {
+    final result = await saveHiddenCurrenciesUseCase(hidden);
+    return result.fold((f) => f, (_) {
+      load();
+      return null;
+    });
+  }
 
   Future<void> load() async => emit(await getBusinessInfoUseCase());
 

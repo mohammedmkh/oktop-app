@@ -738,7 +738,7 @@ class _Active extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                            Text(a.removed ? AppLocalizations.of(context)!.personRemovedName(a.name) : a.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                             Text(t.reportActiveLine(a.moves, m(a.took), m(a.paid)),
                                 style: const TextStyle(fontSize: 11.5, color: AppColors.ink3)),
                           ],

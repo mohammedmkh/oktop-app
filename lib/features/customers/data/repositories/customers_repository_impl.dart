@@ -140,8 +140,14 @@ class CustomersRepositoryImpl extends CustomersRepository {
       await outbox.record(
         kind: 'contact.update',
         payload: {'id': id, 'archived': true},
-        applyLocal: () =>
-            (db.delete(db.contacts)..where((t) => t.id.equals(id))).go(),
+        applyLocal: () async {
+          // his entries stay in the records under his name, so the name is written on them before he goes
+          if (row != null) {
+            await (db.update(db.transactions)..where((t) => t.contactId.equals(id) & t.counterpartyName.isNull()))
+                .write(TransactionsCompanion(counterpartyName: Value(row.name)));
+          }
+          await (db.delete(db.contacts)..where((t) => t.id.equals(id))).go();
+        },
       );
       return const Right(null);
     } on SubscriptionInactiveException {

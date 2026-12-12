@@ -2734,6 +2734,18 @@ abstract class AppLocalizations {
   /// **'حذف'**
   String get personDelete;
 
+  /// No description provided for @personRemovedName.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} (محذوف)'**
+  String personRemovedName(String name);
+
+  /// No description provided for @currenciesChooseHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر العملات التي تظهر لك عند التسجيل. الأرصدة القديمة تبقى ظاهرة.'**
+  String get currenciesChooseHint;
+
   /// No description provided for @personDeleted.
   ///
   /// In ar, this message translates to:

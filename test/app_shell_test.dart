@@ -126,7 +126,9 @@ Widget app(SyncCubit sync) => MaterialApp(
                 getBusinessInfoUseCase:
                     GetBusinessInfoUseCase(repository: FakeSettings()),
                 saveMonthlyDebtLimitUseCase:
-                    SaveMonthlyDebtLimitUseCase(repository: FakeSettings())),
+                    SaveMonthlyDebtLimitUseCase(repository: FakeSettings()),
+                saveHiddenCurrenciesUseCase:
+                    SaveHiddenCurrenciesUseCase(repository: FakeSettings())),
           ),
         ],
         child: const HomeView(),

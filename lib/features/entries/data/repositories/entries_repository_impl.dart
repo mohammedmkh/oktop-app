@@ -77,14 +77,17 @@ class EntriesRepositoryImpl extends EntriesRepository {
         (t) => OrderingTerm.desc(t.recordedAt),
       ])
       ..limit(query.limit);
-    return select.watch().asyncMap((rows) async {
+    // read again when a person changes too: deleting one (or undoing it) changes how his entries are named
+    return db.customSelect('select 1', readsFrom: {db.transactions, db.contacts}).watch().asyncMap((_) async {
+      final rows = await select.get();
       final exponents = await _exponents();
+      final names = await _contactNames();
       return [
         for (final r in rows)
           EntryItem(
             id: r.id,
             businessDate: r.businessDate,
-            name: r.counterpartyName ?? '',
+            name: r.counterpartyName ?? names[r.contactId] ?? '',
             phone: r.counterpartyPhone ?? '',
             amount: r.amount,
             currency: r.currency,
@@ -96,10 +99,15 @@ class EntriesRepositoryImpl extends EntriesRepository {
             recordedAt: r.recordedAt,
             source: r.source,
             contactId: r.contactId,
+            contactRemoved: r.contactId != null && !names.containsKey(r.contactId),
           ),
       ];
     });
   }
+
+  Future<Map<String, String>> _contactNames() async => {
+        for (final c in await db.select(db.contacts).get()) c.id: c.name,
+      };
 
   Future<Map<String, int>> _exponents() async {
     final currencies = await state.readJson(SyncStateStore.currenciesKey);
@@ -168,15 +176,16 @@ class EntriesRepositoryImpl extends EntriesRepository {
   Stream<EntryRecord?> watchEntry(String id) => (db.select(db.transactions)
         ..where((t) => t.id.equals(id)))
       .watchSingleOrNull()
-      .map(
-        (r) => r == null
-            ? null
-            : EntryRecord(
+      .asyncMap((r) async {
+        if (r == null) return null;
+        final names = await _contactNames();
+        return EntryRecord(
+                contactRemoved: r.contactId != null && !names.containsKey(r.contactId),
                 id: r.id,
                 businessDate: r.businessDate,
                 occurredAt: r.occurredAt,
                 contactId: r.contactId,
-                name: r.counterpartyName ?? '',
+                name: r.counterpartyName ?? names[r.contactId] ?? '',
                 phone: r.counterpartyPhone ?? '',
                 amount: r.amount,
                 currency: r.currency,
@@ -190,8 +199,8 @@ class EntriesRepositoryImpl extends EntriesRepository {
                 source: r.source,
                 duplicateState: r.duplicateState,
                 duplicateOf: r.duplicateOf,
-              ),
-      );
+              );
+      });
 
   @override
   Future<EntryFormContext> formContext() async {

@@ -15,9 +15,13 @@ class EntryItem {
     this.recordedAt = '',
     this.source = 'manual',
     this.contactId,
+    this.contactRemoved = false,
   });
 
   final String id;
+
+  /// The person the entry is about was deleted: the lists write «(محذوف)» beside the name.
+  final bool contactRemoved;
 
   /// The customer or trader the entry is about (a debt, a repayment); `null` for cash income and expenses.
   final String? contactId;
@@ -106,6 +110,7 @@ class EntryQuery {
 /// A whole entry, for its details and for editing.
 class EntryRecord {
   const EntryRecord({
+    this.contactRemoved = false,
     required this.id,
     required this.businessDate,
     required this.occurredAt,
@@ -123,6 +128,9 @@ class EntryRecord {
     required this.duplicateState,
     required this.duplicateOf,
   });
+
+  /// The person the entry is about was deleted.
+  final bool contactRemoved;
 
   final String id;
   final String businessDate;
