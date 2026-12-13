@@ -1089,6 +1089,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get actionRemind => 'مراسلة';
 
   @override
+  String get personEdit => 'تعديل';
+
+  @override
+  String get personEditTitle => 'تعديل الاسم والجوال';
+
+  @override
+  String personSameName(String names) {
+    return 'يوجد بنفس الاسم: $names';
+  }
+
+  @override
+  String personSamePhone(String names) {
+    return 'هذا الرقم مسجّل لـ: $names. لا يتكرر الرقم لزبونين على السيرفر، فيبقى رقمه القديم هناك ويُحفظ الاسم.';
+  }
+
+  @override
+  String get personSaveAnyway => 'حفظ على أي حال';
+
+  @override
   String get actionStatement => 'كشف حساب';
 
   @override

@@ -212,6 +212,8 @@ class CustomerCubit extends Cubit<CustomerState> {
   final GetLocalWindowDaysUseCase getLocalWindowDaysUseCase;
   final DeleteCustomerUseCase deleteCustomerUseCase;
   final RestoreCustomerUseCase restoreCustomerUseCase;
+  final EditCustomerUseCase editCustomerUseCase;
+  final FindLookalikesUseCase findLookalikesUseCase;
   final DateTime Function() _clock;
 
   CustomerCubit({
@@ -221,6 +223,8 @@ class CustomerCubit extends Cubit<CustomerState> {
     required this.getLocalWindowDaysUseCase,
     required this.deleteCustomerUseCase,
     required this.restoreCustomerUseCase,
+    required this.editCustomerUseCase,
+    required this.findLookalikesUseCase,
     DateTime Function()? clock,
   })  : _clock = clock ?? DateTime.now,
         super(const CustomerState());
@@ -265,6 +269,16 @@ class CustomerCubit extends Cubit<CustomerState> {
   /// Soft delete: gone from the phone's lists, kept on the server. `null` = done.
   Future<Failure?> delete() async =>
       (await deleteCustomerUseCase(_id)).fold((f) => f, (_) => null);
+
+  /// A new name or phone (Z230); `null` when saved.
+  Future<Failure?> edit({required String name, required String phone}) async =>
+      (await editCustomerUseCase(_id, name: name, phone: phone))
+          .fold((f) => f, (_) => null);
+
+  /// The others with the same name or number, to warn before saving (never refused).
+  Future<({List<String> sameName, List<String> samePhone})> lookalikes(
+          {required String name, required String phone}) =>
+      findLookalikesUseCase(_id, name: name, phone: phone);
 
   /// The undo of [delete], right after it (it emits nothing, so it works after the page is gone).
   Future<Failure?> restore() async =>

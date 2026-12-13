@@ -17,6 +17,16 @@ abstract class CustomersRepository {
   Future<Either<Failure, String>> addCustomer(
       {required String name, String phone = '', String kind = 'customer'});
 
+  /// A new name or phone for a person (Z230), written on the phone and queued to be sent. Only what changed is sent.
+  Future<Either<Failure, void>> editCustomer(String id,
+      {required String name, required String phone});
+
+  /// The others already called [name] or using [phone] (the same last nine digits), to warn before saving; never refused.
+  Future<({List<String> sameName, List<String> samePhone})> lookalikes(
+      String id,
+      {required String name,
+      required String phone});
+
   /// Removes a customer or trader from the phone's lists. Soft: the server keeps the person and every entry.
   Future<Either<Failure, void>> deleteCustomer(String id);
 

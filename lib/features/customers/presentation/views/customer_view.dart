@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/core/errors/failure_texts.dart';
+import 'package:oktop_app/features/customers/presentation/widgets/phone_field.dart';
 import 'package:oktop_app/core/functions/navigation.dart';
 import 'package:oktop_app/core/functions/open_link.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
@@ -263,6 +264,12 @@ class _Header extends StatelessWidget {
             ),
           ),
           IconButton(
+            tooltip: t.personEdit,
+            icon: const Icon(Icons.edit_outlined),
+            color: Colors.white,
+            onPressed: () => _editPerson(context, person),
+          ),
+          IconButton(
             tooltip: t.personDelete,
             icon: const Icon(Icons.delete_outline),
             color: Colors.white,
@@ -272,6 +279,89 @@ class _Header extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A new name or phone (Z230). The same name or number as another person is said before saving, never refused.
+Future<void> _editPerson(BuildContext context, CustomerItem person) async {
+  final t = AppLocalizations.of(context)!;
+  final cubit = context.read<CustomerCubit>();
+  final sync = context.read<SyncCubit>();
+  final messenger = ScaffoldMessenger.of(context);
+  final name = TextEditingController(text: person.name);
+  var phone = person.phone;
+  final saved = await showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    builder: (ctx) => Padding(
+      padding: EdgeInsets.fromLTRB(
+          20, 20, 20, MediaQuery.viewInsetsOf(ctx).bottom + 20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(t.personEditTitle,
+              style:
+                  const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 14),
+          TextField(
+            controller: name,
+            textInputAction: TextInputAction.next,
+            decoration: InputDecoration(
+                labelText:
+                    person.isTrader ? t.addTraderName : t.addCustomerName),
+          ),
+          const SizedBox(height: 10),
+          PhoneField(
+            value: phone,
+            label: t.addCustomerPhone,
+            onChanged: (v) => phone = v,
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: () async {
+              if (name.text.trim().isEmpty) return;
+              final same =
+                  await cubit.lookalikes(name: name.text, phone: phone);
+              if (!ctx.mounted) return;
+              if (same.sameName.isNotEmpty || same.samePhone.isNotEmpty) {
+                final go = await showDialog<bool>(
+                  context: ctx,
+                  builder: (d) => AlertDialog(
+                    content: Text([
+                      if (same.sameName.isNotEmpty)
+                        t.personSameName(same.sameName.join('، ')),
+                      if (same.samePhone.isNotEmpty)
+                        t.personSamePhone(same.samePhone.join('، ')),
+                    ].join('\n\n')),
+                    actions: [
+                      TextButton(
+                          onPressed: () => Navigator.of(d).pop(false),
+                          child: Text(t.cancel)),
+                      TextButton(
+                          onPressed: () => Navigator.of(d).pop(true),
+                          child: Text(t.personSaveAnyway)),
+                    ],
+                  ),
+                );
+                if (go != true || !ctx.mounted) return;
+              }
+              Navigator.of(ctx).pop(true);
+            },
+            child: Text(t.entrySave),
+          ),
+        ],
+      ),
+    ),
+  );
+  final newName = name.text;
+  name.dispose();
+  if (saved != true) return;
+  final failure = await cubit.edit(name: newName, phone: phone);
+  if (failure != null) {
+    messenger.showSnackBar(SnackBar(content: Text(t.failureText(failure))));
+    return;
+  }
+  sync.syncSoon();
 }
 
 /// Asks first; a person who still owes (or is owed) gets the amount in the question. Soft: the server keeps everything.

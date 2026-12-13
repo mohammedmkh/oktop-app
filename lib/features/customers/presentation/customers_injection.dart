@@ -25,6 +25,8 @@ void initCustomersDependencies() {
   getIt.registerLazySingleton(() => WatchCustomerUseCase(repository: getIt()));
   getIt.registerLazySingleton(() => AddCustomerUseCase(repository: getIt()));
   getIt.registerLazySingleton(() => DeleteCustomerUseCase(repository: getIt()));
+  getIt.registerLazySingleton(() => EditCustomerUseCase(repository: getIt()));
+  getIt.registerLazySingleton(() => FindLookalikesUseCase(repository: getIt()));
   getIt
       .registerLazySingleton(() => RestoreCustomerUseCase(repository: getIt()));
 
@@ -53,5 +55,7 @@ void initCustomersDependencies() {
         getLocalWindowDaysUseCase: getIt(),
         deleteCustomerUseCase: getIt(),
         restoreCustomerUseCase: getIt(),
+        editCustomerUseCase: getIt(),
+        findLookalikesUseCase: getIt(),
       ));
 }

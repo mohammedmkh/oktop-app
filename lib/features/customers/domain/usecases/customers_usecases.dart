@@ -34,6 +34,26 @@ class AddCustomerUseCase {
       repository.addCustomer(name: name, phone: phone, kind: kind);
 }
 
+class EditCustomerUseCase {
+  EditCustomerUseCase({required this.repository});
+
+  final CustomersRepository repository;
+
+  Future<Either<Failure, void>> call(String id,
+          {required String name, required String phone}) =>
+      repository.editCustomer(id, name: name, phone: phone);
+}
+
+class FindLookalikesUseCase {
+  FindLookalikesUseCase({required this.repository});
+
+  final CustomersRepository repository;
+
+  Future<({List<String> sameName, List<String> samePhone})> call(String id,
+          {required String name, required String phone}) =>
+      repository.lookalikes(id, name: name, phone: phone);
+}
+
 class DeleteCustomerUseCase {
   DeleteCustomerUseCase({required this.repository});
 

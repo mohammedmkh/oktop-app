@@ -2074,6 +2074,36 @@ abstract class AppLocalizations {
   /// **'مراسلة'**
   String get actionRemind;
 
+  /// No description provided for @personEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get personEdit;
+
+  /// No description provided for @personEditTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الاسم والجوال'**
+  String get personEditTitle;
+
+  /// No description provided for @personSameName.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوجد بنفس الاسم: {names}'**
+  String personSameName(String names);
+
+  /// No description provided for @personSamePhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الرقم مسجّل لـ: {names}. لا يتكرر الرقم لزبونين على السيرفر، فيبقى رقمه القديم هناك ويُحفظ الاسم.'**
+  String personSamePhone(String names);
+
+  /// No description provided for @personSaveAnyway.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ على أي حال'**
+  String get personSaveAnyway;
+
   /// No description provided for @actionStatement.
   ///
   /// In ar, this message translates to:
