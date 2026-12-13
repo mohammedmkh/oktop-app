@@ -94,6 +94,28 @@
   "settingsLogoutTitle": "تسجيل الخروج؟",
   "settingsLogoutBody": "ستُمسح بيانات هذا الهاتف وتحتاج إنترنت للدخول مرة أخرى.",
   "cancel": "إلغاء",
+  "captureHomeTitle": "تصوير الدفتر",
+  "captureRemaining": "باقي اليوم: {left} من {limit}",
+  "@captureRemaining": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "captureHint": "صوّر الصفحة كاملة في ضوء واضح",
+  "captureKeptOffline": "لا يوجد إنترنت. حفظنا الصورة وسنرسلها عند الاتصال",
+  "pageStatusWaiting": "بانتظار الإنترنت",
+  "pageStatusNotNotebook": "ليست صفحة دفتر",
+  "pageNotNotebookBody": "لم نجد فيها أسماء ومبالغ. صوّر صفحة من دفتر الديون.",
+  "pageBusyHint": "أكمل شغلك، ستظهر هنا عند الانتهاء",
+  "pageShootAgain": "صوّر من جديد",
+  "pageDelete": "احذف الصورة",
+  "reviewRowDoubt": "⚠ تأكّد من هذا السطر",
+  "reviewRowSkipped": "لن يُحفظ",
   "setupTitle": "إعداد دفترك",
   "setupChooseType": "ماذا تسجّل في دفترك؟",
   "setupPayments": "حوالات ومدفوعات",
@@ -396,11 +418,11 @@
     }
   },
   "ledgerFromPhoto": "من صورة",
-  "navPaperAi": "ورقي AI",
-  "paperAiWaiting": "بانتظار المراجعة",
-  "paperAiDone": "تمّت",
+  "navPaperAi": "تصوير",
+  "paperAiWaiting": "بانتظارك",
+  "paperAiDone": "تم حفظها",
   "paperAiShoot": "صوّر ورقة",
-  "paperAiWaitingEmpty": "لا توجد صفحات بانتظارك. صوّر ورقة وسيقرؤها التطبيق ويطلب موافقتك.",
+  "paperAiWaitingEmpty": "لا توجد صفحات بانتظارك. صوّر صفحة من دفترك.",
   "paperAiDoneEmpty": "لم تُحفظ أي صفحة بعد.",
   "paperAiHowToWrite": "كيف أكتب الصفحة؟",
   "settingsRecords": "السجل (كل القيود)",

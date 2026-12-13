@@ -69,7 +69,7 @@ class SyncStateStore {
 
   /// On unless the server said otherwise (a phone that has not synced yet shows everything).
   Future<bool> get captureEnabled async =>
-      (await read(captureEnabledKey)) != 'false';
+      (await read(captureEnabledKey)) == 'true';
 
   /// Kept current: the flag changes when a sync brings a different answer.
   Stream<bool> watchCaptureEnabled() => _db

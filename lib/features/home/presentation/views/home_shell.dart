@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oktop_app/core/services/service_locator.dart';
 import 'package:oktop_app/features/auth/presentation/cubit/logout_cubit.dart';
+import 'package:oktop_app/features/capture/presentation/cubit/captures_cubit.dart';
+import 'package:oktop_app/features/capture/presentation/views/captures_view.dart';
 import 'package:oktop_app/features/customers/presentation/cubit/customers_cubits.dart';
 import 'package:oktop_app/features/customers/presentation/views/customers_view.dart';
 import 'package:oktop_app/features/home/presentation/cubit/cash_book_cubit.dart';
@@ -37,7 +39,9 @@ class _HomeShellState extends State<HomeShell> {
   final _gate = getIt<LedgerGateCubit>();
   final _layout = getIt<ShopLayoutCubit>()..load();
   final _day = getIt<ShopDayCubit>();
-  var _index = 0;
+
+  /// The open tab; `null` = the first one. Kept by name: a tab can appear or go while the app is open.
+  _Tab? _selected;
 
   @override
   void initState() {
@@ -64,6 +68,7 @@ class _HomeShellState extends State<HomeShell> {
         BlocProvider.value(value: _layout),
         BlocProvider.value(value: _day),
         BlocProvider(create: (_) => getIt<CashBookCubit>()..load()),
+        BlocProvider(create: (_) => getIt<CapturesCubit>()),
         BlocProvider(create: (_) => getIt<LogoutCubit>()),
         BlocProvider(create: (_) => getIt<BusinessInfoCubit>()..load()),
         BlocProvider(create: (_) => getIt<SubscriptionCubit>()),
@@ -81,7 +86,7 @@ class _HomeShellState extends State<HomeShell> {
           ),
           BlocListener<ShopLayoutCubit, ShopLayout?>(
             listener: (context, layout) {
-              setState(() => _index = 0);
+              setState(() => _selected = null);
               if (layout != null) _day.load();
             },
           ),
@@ -93,12 +98,19 @@ class _HomeShellState extends State<HomeShell> {
         ],
         child: BlocBuilder<ShopLayoutCubit, ShopLayout?>(
           builder: (context, layout) {
-            final tabs = _tabs(layout);
-            final index = _index < tabs.length ? _index : 0;
+            // the photograph tab only where the operator switched it on
+            final photo = context.select<CashBookCubit, bool>(
+                (cubit) => cubit.state.captureEnabled);
+            final tabs = _tabs(layout, photo);
+            final at = tabs.indexOf(_selected ?? tabs.first);
+            final index = at < 0 ? 0 : at;
             return Scaffold(
               body: IndexedStack(
                 index: index,
-                children: [for (final tab in tabs) _page(tab, tabs)],
+                children: [
+                  for (final tab in tabs)
+                    KeyedSubtree(key: ValueKey(tab), child: _page(tab, tabs))
+                ],
               ),
               // the subscription's line sits above the menu, so every tab shows it
               bottomNavigationBar: Column(
@@ -107,7 +119,8 @@ class _HomeShellState extends State<HomeShell> {
                   const SubscriptionBanner(),
                   NavigationBar(
                     selectedIndex: index,
-                    onDestinationSelected: (i) => setState(() => _index = i),
+                    onDestinationSelected: (i) =>
+                        setState(() => _selected = tabs[i]),
                     destinations: [
                       for (final tab in tabs) _destination(tab, t)
                     ],
@@ -125,15 +138,15 @@ class _HomeShellState extends State<HomeShell> {
         _Tab.debts => BlocProvider(
             create: (_) => getIt<CustomersListCubit>(),
             child: CustomersView(onReports: () {
-              final i = tabs.indexOf(_Tab.reports);
-              if (i >= 0) {
-                setState(() => _index = i);
+              if (tabs.contains(_Tab.reports)) {
+                setState(() => _selected = _Tab.reports);
               } else {
                 context.push('/reportsPage');
               }
             }),
           ),
         _Tab.cash => const HomeView(),
+        _Tab.capture => const CapturesView(),
         _Tab.reports => BlocProvider(
             create: (_) => getIt<ReportsCubit>(), child: const ReportsView()),
         _Tab.sales => const SalesView(),
@@ -143,10 +156,20 @@ class _HomeShellState extends State<HomeShell> {
 }
 
 /// A screen of the bottom menu.
-enum _Tab { debts, cash, reports, sales, stock, more }
+enum _Tab { debts, cash, capture, reports, sales, stock, more }
+
+/// The layout's tabs, with the photograph tab before the reports (or «more») when it is on.
+List<_Tab> _tabs(ShopLayout? layout, bool photo) {
+  final tabs = [..._layoutTabs(layout)];
+  if (photo) {
+    final reports = tabs.indexOf(_Tab.reports);
+    tabs.insert(reports < 0 ? tabs.indexOf(_Tab.more) : reports, _Tab.capture);
+  }
+  return tabs;
+}
 
 /// The simple notebook keeps its menu; the extended one shows the shop first, in the layout the vendor chose (Z210).
-List<_Tab> _tabs(ShopLayout? layout) => switch (layout) {
+List<_Tab> _layoutTabs(ShopLayout? layout) => switch (layout) {
       null => const [_Tab.debts, _Tab.cash, _Tab.reports, _Tab.more],
       ShopLayout.withStock => const [
           _Tab.sales,
@@ -172,6 +195,10 @@ NavigationDestination _destination(_Tab tab, AppLocalizations t) =>
           icon: const Icon(Icons.account_balance_wallet_outlined),
           selectedIcon: const Icon(Icons.account_balance_wallet),
           label: t.navCash),
+      _Tab.capture => NavigationDestination(
+          icon: const Icon(Icons.photo_camera_outlined),
+          selectedIcon: const Icon(Icons.photo_camera),
+          label: t.navPaperAi),
       _Tab.reports => NavigationDestination(
           icon: const Icon(Icons.bar_chart_outlined),
           selectedIcon: const Icon(Icons.bar_chart_rounded),

@@ -13,7 +13,7 @@ class CashBookState {
       {this.figures,
       this.selected,
       this.recent,
-      this.captureEnabled = true,
+      this.captureEnabled = false,
       this.traderIds = const {}});
 
   /// The traders: a repayment on one of them is money paid out, not received (Z209).

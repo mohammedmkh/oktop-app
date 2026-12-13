@@ -532,6 +532,78 @@ abstract class AppLocalizations {
   /// **'إلغاء'**
   String get cancel;
 
+  /// No description provided for @captureHomeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصوير الدفتر'**
+  String get captureHomeTitle;
+
+  /// No description provided for @captureRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي اليوم: {left} من {limit}'**
+  String captureRemaining(int left, int limit);
+
+  /// No description provided for @captureHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر الصفحة كاملة في ضوء واضح'**
+  String get captureHint;
+
+  /// No description provided for @captureKeptOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد إنترنت. حفظنا الصورة وسنرسلها عند الاتصال'**
+  String get captureKeptOffline;
+
+  /// No description provided for @pageStatusWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار الإنترنت'**
+  String get pageStatusWaiting;
+
+  /// No description provided for @pageStatusNotNotebook.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليست صفحة دفتر'**
+  String get pageStatusNotNotebook;
+
+  /// No description provided for @pageNotNotebookBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نجد فيها أسماء ومبالغ. صوّر صفحة من دفتر الديون.'**
+  String get pageNotNotebookBody;
+
+  /// No description provided for @pageBusyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل شغلك، ستظهر هنا عند الانتهاء'**
+  String get pageBusyHint;
+
+  /// No description provided for @pageShootAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر من جديد'**
+  String get pageShootAgain;
+
+  /// No description provided for @pageDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف الصورة'**
+  String get pageDelete;
+
+  /// No description provided for @reviewRowDoubt.
+  ///
+  /// In ar, this message translates to:
+  /// **'⚠ تأكّد من هذا السطر'**
+  String get reviewRowDoubt;
+
+  /// No description provided for @reviewRowSkipped.
+  ///
+  /// In ar, this message translates to:
+  /// **'لن يُحفظ'**
+  String get reviewRowSkipped;
+
   /// No description provided for @setupTitle.
   ///
   /// In ar, this message translates to:
@@ -1759,19 +1831,19 @@ abstract class AppLocalizations {
   /// No description provided for @navPaperAi.
   ///
   /// In ar, this message translates to:
-  /// **'ورقي AI'**
+  /// **'تصوير'**
   String get navPaperAi;
 
   /// No description provided for @paperAiWaiting.
   ///
   /// In ar, this message translates to:
-  /// **'بانتظار المراجعة'**
+  /// **'بانتظارك'**
   String get paperAiWaiting;
 
   /// No description provided for @paperAiDone.
   ///
   /// In ar, this message translates to:
-  /// **'تمّت'**
+  /// **'تم حفظها'**
   String get paperAiDone;
 
   /// No description provided for @paperAiShoot.
@@ -1783,7 +1855,7 @@ abstract class AppLocalizations {
   /// No description provided for @paperAiWaitingEmpty.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد صفحات بانتظارك. صوّر ورقة وسيقرؤها التطبيق ويطلب موافقتك.'**
+  /// **'لا توجد صفحات بانتظارك. صوّر صفحة من دفترك.'**
   String get paperAiWaitingEmpty;
 
   /// No description provided for @paperAiDoneEmpty.

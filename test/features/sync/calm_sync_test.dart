@@ -149,9 +149,10 @@ void main() {
       expect(await state.captureEnabled, isTrue);
     });
 
-    test('a phone that has not synced yet shows everything and uses a default pace',
+    test('a phone that has not synced yet hides reading and uses a default pace',
         () async {
-      expect(await state.captureEnabled, isTrue);
+      // photo reading is a service the operator switches on (Z224)
+      expect(await state.captureEnabled, isFalse);
       expect(await state.pacing, (delay: 30, jitter: 15));
     });
   });

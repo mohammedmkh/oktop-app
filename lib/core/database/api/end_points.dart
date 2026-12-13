@@ -18,6 +18,12 @@ abstract class EndPoints {
   // entries older than the phone keeps, read online
   static const String transactions = 'v1/transactions';
 
+  // captures (photographed notebook pages)
+  static const String captures = 'v1/captures';
+  static String capture(String id) => 'v1/captures/$id';
+  static String captureRetry(String id) => 'v1/captures/$id/retry';
+  static String captureDiscard(String id) => 'v1/captures/$id/discard';
+
   // mobile sync
   static const String bootstrap = 'v1/app/bootstrap';
   static const String syncPull = 'v1/app/sync/pull';

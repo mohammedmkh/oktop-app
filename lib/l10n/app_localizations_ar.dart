@@ -247,6 +247,46 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cancel => 'إلغاء';
 
   @override
+  String get captureHomeTitle => 'تصوير الدفتر';
+
+  @override
+  String captureRemaining(int left, int limit) {
+    return 'باقي اليوم: $left من $limit';
+  }
+
+  @override
+  String get captureHint => 'صوّر الصفحة كاملة في ضوء واضح';
+
+  @override
+  String get captureKeptOffline =>
+      'لا يوجد إنترنت. حفظنا الصورة وسنرسلها عند الاتصال';
+
+  @override
+  String get pageStatusWaiting => 'بانتظار الإنترنت';
+
+  @override
+  String get pageStatusNotNotebook => 'ليست صفحة دفتر';
+
+  @override
+  String get pageNotNotebookBody =>
+      'لم نجد فيها أسماء ومبالغ. صوّر صفحة من دفتر الديون.';
+
+  @override
+  String get pageBusyHint => 'أكمل شغلك، ستظهر هنا عند الانتهاء';
+
+  @override
+  String get pageShootAgain => 'صوّر من جديد';
+
+  @override
+  String get pageDelete => 'احذف الصورة';
+
+  @override
+  String get reviewRowDoubt => '⚠ تأكّد من هذا السطر';
+
+  @override
+  String get reviewRowSkipped => 'لن يُحفظ';
+
+  @override
   String get setupTitle => 'إعداد دفترك';
 
   @override
@@ -907,20 +947,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ledgerFromPhoto => 'من صورة';
 
   @override
-  String get navPaperAi => 'ورقي AI';
+  String get navPaperAi => 'تصوير';
 
   @override
-  String get paperAiWaiting => 'بانتظار المراجعة';
+  String get paperAiWaiting => 'بانتظارك';
 
   @override
-  String get paperAiDone => 'تمّت';
+  String get paperAiDone => 'تم حفظها';
 
   @override
   String get paperAiShoot => 'صوّر ورقة';
 
   @override
   String get paperAiWaitingEmpty =>
-      'لا توجد صفحات بانتظارك. صوّر ورقة وسيقرؤها التطبيق ويطلب موافقتك.';
+      'لا توجد صفحات بانتظارك. صوّر صفحة من دفترك.';
 
   @override
   String get paperAiDoneEmpty => 'لم تُحفظ أي صفحة بعد.';

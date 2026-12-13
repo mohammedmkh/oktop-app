@@ -15,6 +15,10 @@ import 'package:oktop_app/features/auth/presentation/cubit/change_password_cubit
 import 'package:oktop_app/features/auth/presentation/cubit/login_cubit.dart';
 import 'package:oktop_app/features/auth/presentation/views/change_password_view.dart';
 import 'package:oktop_app/features/auth/presentation/views/login_view.dart';
+import 'package:oktop_app/features/capture/presentation/cubit/capture_cubit.dart';
+import 'package:oktop_app/features/capture/presentation/cubit/review_cubit.dart';
+import 'package:oktop_app/features/capture/presentation/views/capture_view.dart';
+import 'package:oktop_app/features/capture/presentation/views/review_view.dart';
 import 'package:oktop_app/features/currencies/presentation/cubit/currencies_cubit.dart';
 import 'package:oktop_app/features/currencies/presentation/views/currencies_view.dart';
 import 'package:oktop_app/features/backup/presentation/cubit/backup_cubit.dart';
@@ -93,6 +97,21 @@ final GoRouter router = GoRouter(
           BlocProvider(create: (context) => getIt<CurrenciesCubit>()),
         ],
         child: const LedgerSetupView(),
+      ),
+    ),
+    GoRoute(
+      path: "/capture",
+      builder: (context, state) => BlocProvider(
+        create: (context) => getIt<CaptureCubit>(),
+        child: const CaptureView(),
+      ),
+    ),
+    GoRoute(
+      path: "/captures/:id/review",
+      builder: (context, state) => BlocProvider(
+        create: (context) =>
+            getIt<ReviewCubit>()..load(state.pathParameters['id']!),
+        child: const ReviewView(),
       ),
     ),
     GoRoute(
