@@ -25,6 +25,12 @@ class PhoneField extends StatefulWidget {
   State<PhoneField> createState() => _PhoneFieldState();
 }
 
+/// Arabic-Indic digits typed become western ones as they are typed.
+final _western = TextInputFormatter.withFunction((old, value) {
+  final text = Money.toWesternDigits(value.text);
+  return text == value.text ? value : value.copyWith(text: text);
+});
+
 class _PhoneFieldState extends State<PhoneField> {
   final _code = TextEditingController();
   final _number = TextEditingController();
@@ -82,7 +88,8 @@ class _PhoneFieldState extends State<PhoneField> {
             keyboardType: TextInputType.phone,
             textDirection: TextDirection.ltr,
             inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩+\s\-]')),
+              _western,
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9+\s\-]')),
               LengthLimitingTextInputFormatter(16),
             ],
             decoration: InputDecoration(labelText: widget.label),
@@ -92,18 +99,23 @@ class _PhoneFieldState extends State<PhoneField> {
         const SizedBox(width: 8),
         SizedBox(
           width: 84,
-          child: TextField(
-            controller: _code,
-            enabled: widget.enabled,
-            keyboardType: TextInputType.number,
+          // a code reads left to right: «+970», never «970+»
+          child: Directionality(
             textDirection: TextDirection.ltr,
-            textAlign: TextAlign.center,
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(3),
-            ],
-            decoration: const InputDecoration(prefixText: '+'),
-            onChanged: (_) => _changed(),
+            child: TextField(
+              controller: _code,
+              enabled: widget.enabled,
+              keyboardType: TextInputType.number,
+              textAlign: TextAlign.center,
+              inputFormatters: [
+                // an Arabic keyboard types ٩٧٢: taken as 972, not thrown away
+                _western,
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(3),
+              ],
+              decoration: const InputDecoration(prefixText: '+'),
+              onChanged: (_) => _changed(),
+            ),
           ),
         ),
       ],
