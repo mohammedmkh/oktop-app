@@ -275,16 +275,11 @@ class EntriesRepositoryImpl extends EntriesRepository {
 
   @override
   Future<List<KnownContact>> findContacts(String query) async {
-    final q = query.trim();
-    if (q.isEmpty) return const [];
-    final rows = await (db.select(db.contacts)
-          ..where((t) => t.name.like('%$q%') | t.phone.like('%$q%'))
-          ..orderBy([(t) => OrderingTerm.asc(t.name)])
-          ..limit(20))
-        .get();
-    return [
-      for (final c in rows) KnownContact(id: c.id, name: c.name, phone: c.phone)
-    ];
+    if (query.trim().isEmpty) return const [];
+    return ContactMatcher.similar([
+      for (final c in await db.select(db.contacts).get())
+        KnownContact(id: c.id, name: c.name, phone: c.phone)
+    ], query);
   }
 
   @override

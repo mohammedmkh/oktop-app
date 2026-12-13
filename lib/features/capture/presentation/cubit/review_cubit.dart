@@ -98,24 +98,28 @@ class ReviewCubit extends Cubit<ReviewState> {
           phase: ReviewPhase.failed,
           failureCode: failure.pageCode,
           context: context)),
-      (r) => emit(ReviewState(
-        phase: ReviewPhase.ready,
-        context: context,
-        page: r.page,
-        rows: [
+      (r) {
+        final rows = [
           for (final row in r.rows)
-            ReviewRow.fromResult(row, pageDate: r.businessDate),
-        ],
-        // the customers a doubtful name could be, listed under it before the vendor types anything
-        suggestions: {
-          for (final row in r.rows)
-            if (row.candidates.isNotEmpty)
-              row.rowIndex: [
-                for (final id in row.candidates)
-                  ...context.contacts.where((c) => c.id == id),
-              ],
-        },
-      )),
+            ReviewRow.fromResult(row,
+                pageDate: r.businessDate, known: context.contacts),
+        ];
+        emit(ReviewState(
+          phase: ReviewPhase.ready,
+          context: context,
+          page: r.page,
+          rows: rows,
+          // the customers a doubtful name could be, listed under it before the vendor types anything
+          suggestions: {
+            for (final row in rows)
+              if (row.candidates.isNotEmpty)
+                row.rowIndex: [
+                  for (final id in row.candidates)
+                    ...context.contacts.where((c) => c.id == id),
+                ],
+          },
+        ));
+      },
     );
   }
 

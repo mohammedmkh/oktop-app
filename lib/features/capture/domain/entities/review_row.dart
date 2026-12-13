@@ -1,4 +1,6 @@
 import 'package:oktop_app/features/capture/domain/entities/capture_result.dart';
+import 'package:oktop_app/features/entries/domain/logic/contact_matcher.dart';
+import 'package:oktop_app/features/entries/domain/logic/note_suggester.dart';
 
 /// The longest note (a longer one read from a page is cut, the field shows a counter).
 const maxNoteText = 500;
@@ -27,38 +29,59 @@ class ReviewRow {
     this.candidates = const [],
     this.kind = 'payment',
     this.confirmed = false,
+    this.picks = 0,
   });
 
-  factory ReviewRow.fromResult(ResultRow r, {required String pageDate}) =>
-      ReviewRow(
-        rowIndex: r.rowIndex,
-        state: r.state,
-        matchedTransactionId: r.matchedTransactionId,
-        selected: r.selected,
-        name: r.name.value ?? r.name.raw ?? '',
-        contactId: r.contactId,
-        written: (r.name.raw ?? '').trim(),
-        candidates: r.candidates,
-        // the app asks for no phone and no channel here: a phone written on the page goes to the note
-        phone: '',
-        amount: r.amount.value,
-        currency: r.currency,
-        channelId: null,
-        // what the vendor confirms on the card is saved as confirmed: the app has no other status
-        status: 'confirmed',
-        note: _noteWithPhone(r.note.value ?? r.note.raw ?? '',
-            r.phone.value ?? r.phone.raw ?? ''),
-        businessDate: pageDate,
-        kind: r.kind.value ?? 'payment',
-        // nothing is confirmed by itself (Z231): every line waits for the vendor's tap
-        doubtful: {
-          if (r.kind.isUncertain) ReviewField.kind,
-          if (r.name.isUncertain) ReviewField.name,
-          if (r.amount.isUncertain || r.amount.value == null)
-            ReviewField.amount,
-          if (r.note.isUncertain) ReviewField.note,
-        },
-      );
+  /// [known] are the phone's customers: the server's link is kept only for one of them whose name or number the line
+  /// carries. Any other is just a customer to pick from.
+  factory ReviewRow.fromResult(ResultRow r,
+      {required String pageDate, required List<KnownContact> known}) {
+    final linked = _linked(r, known);
+    return ReviewRow(
+      rowIndex: r.rowIndex,
+      state: r.state,
+      matchedTransactionId: r.matchedTransactionId,
+      selected: r.selected,
+      name: r.name.value ?? r.name.raw ?? '',
+      contactId: linked,
+      written: (r.name.raw ?? '').trim(),
+      candidates: [
+        if (linked == null && r.contactId != null) r.contactId!,
+        ...r.candidates,
+      ],
+      // the app asks for no phone and no channel here: a phone written on the page goes to the note
+      phone: '',
+      amount: r.amount.value,
+      currency: r.currency,
+      channelId: null,
+      // what the vendor confirms on the card is saved as confirmed: the app has no other status
+      status: 'confirmed',
+      note: _noteWithPhone(
+          r.note.value ?? r.note.raw ?? '', r.phone.value ?? r.phone.raw ?? ''),
+      businessDate: pageDate,
+      kind: r.kind.value ?? 'payment',
+      // nothing is confirmed by itself (Z231): every line waits for the vendor's tap
+      doubtful: {
+        if (r.kind.isUncertain) ReviewField.kind,
+        if (r.name.isUncertain) ReviewField.name,
+        if (r.amount.isUncertain || r.amount.value == null) ReviewField.amount,
+        if (r.note.isUncertain) ReviewField.note,
+      },
+    );
+  }
+
+  static String? _linked(ResultRow r, List<KnownContact> known) {
+    String key(String? s) => NoteSuggester.normalize((s ?? '').trim())
+        .replaceAll(RegExp(r'\s+'), ' ');
+    for (final c in known) {
+      if (c.id != r.contactId) continue;
+      final samePhone = r.phone.value != null && r.phone.value == c.phone;
+      return samePhone || key(r.name.value ?? r.name.raw) == key(c.name)
+          ? c.id
+          : null;
+    }
+    return null;
+  }
 
   static String _noteWithPhone(String note, String phone) {
     final n = note.trim();
@@ -102,6 +125,9 @@ class ReviewRow {
 
   /// The vendor tapped confirm on this card (no line is saved before that).
   final bool confirmed;
+
+  /// How many times a customer was picked for this line: the name field is filled again only then.
+  final int picks;
 
   /// Cells the reading was unsure about and the vendor has not touched yet.
   final Set<ReviewField> doubtful;
@@ -157,6 +183,7 @@ class ReviewRow {
         channelId: clearChannel ? null : (channelId ?? this.channelId),
         written: written,
         candidates: candidates,
+        picks: contactId == null ? picks : picks + 1,
         status: status ?? this.status,
         note: note ?? this.note,
         businessDate: businessDate ?? this.businessDate,

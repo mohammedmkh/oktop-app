@@ -278,7 +278,8 @@ class _RowCard extends StatelessWidget {
             const SizedBox(height: 10),
             if (!expense && (context.showName || debtLike)) ...[
               TextFormField(
-                key: ValueKey('name-${row.rowIndex}-${row.contactId}'),
+                // not the contact: typing drops it, and a new field would close the keyboard
+                key: ValueKey('name-${row.rowIndex}-${row.picks}'),
                 initialValue: row.name,
                 enabled: enabled,
                 decoration: _decoration(
