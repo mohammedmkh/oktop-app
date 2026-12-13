@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oktop_app/core/functions/custom_toast.dart';
@@ -68,17 +69,25 @@ class _CapturesViewState extends State<CapturesView> {
                 if (daily != null)
                   Center(
                     child: Text(t.captureRemaining(daily.left, daily.limit),
-                        style: Theme.of(context).textTheme.bodySmall),
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodySmall
+                            ?.copyWith(color: Colors.white70)),
                   ),
                 const Padding(
                   padding: EdgeInsetsDirectional.symmetric(horizontal: 12),
                   child: Center(child: SyncStatusChip()),
                 ),
               ],
-              bottom: TabBar(tabs: [
-                Tab(text: t.paperAiWaiting),
-                Tab(text: t.paperAiDone),
-              ]),
+              bottom: TabBar(
+                labelColor: Colors.white,
+                unselectedLabelColor: Colors.white70,
+                indicatorColor: AppColors.accent,
+                tabs: [
+                  Tab(text: t.paperAiWaiting),
+                  Tab(text: t.paperAiDone),
+                ],
+              ),
             ),
             floatingActionButton: FloatingActionButton.extended(
               onPressed: () => context.push('/capture'),
