@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 
-/// Where the API lives. The default is the permanent ngrok address of the development backend (the laptop runs
-/// `ngrok http --url=... 3000`), so a build works on any network. To point a build elsewhere:
+/// Where the API lives. The default is the production server, so a plain build works for every merchant. To point a
+/// build elsewhere (a test backend on the laptop, for example):
 ///   flutter build apk --dart-define=API_BASE_URL=https://your-server.example/
 /// (the Android emulator reaches a backend on the computer at `http://10.0.2.2:3000/`).
 abstract class ApiConfig {
@@ -10,7 +10,7 @@ abstract class ApiConfig {
 
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://monday-snide-dilute.ngrok-free.dev/',
+    defaultValue: 'https://api.zadah.app/',
   );
 
   static const Duration connectTimeout = Duration(seconds: 20);
