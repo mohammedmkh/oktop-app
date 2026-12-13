@@ -29,9 +29,10 @@ class AppLockRepositoryImpl extends AppLockRepository {
   @override
   Future<bool> authenticate(String reason) async {
     try {
-      // not biometric only: the phone's pin or pattern opens it too; kept across a switch to the pin screen
-      return await auth.authenticate(
-          localizedReason: reason, persistAcrossBackgrounding: true);
+      // not biometric only: the phone's pin or pattern opens it too. Never persistAcrossBackgrounding: on older
+      // Android the check is the system's own screen, so the app pauses, and the plugin would throw the success away
+      // and ask again, several times over. A cancelled check leaves the «فتح» button.
+      return await auth.authenticate(localizedReason: reason);
     } catch (_) {
       return false;
     }
