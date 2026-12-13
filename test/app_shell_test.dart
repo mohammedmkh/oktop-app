@@ -49,6 +49,8 @@ class FakeSyncRepository extends SyncRepository {
   @override
   Stream<SyncProgress?> watchProgress() => const Stream.empty();
   @override
+  Stream<int> watchPending() => const Stream.empty();
+  @override
   Stream<SubscriptionAccess> watchAccess() => const Stream.empty();
   @override
   Future<int> pendingCount() async => pending;

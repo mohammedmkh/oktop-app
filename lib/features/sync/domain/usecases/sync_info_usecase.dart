@@ -14,9 +14,13 @@ class SyncInfoUseCase {
 
   final SyncRepository repository;
 
-  Future<({int pending, List<RejectedFact> rejected, DateTime? lastSyncAt})> call() async => (
-        pending: await repository.pendingCount(),
-        rejected: await repository.rejectedFacts(),
-        lastSyncAt: await repository.lastSyncAt(),
-      );
+  /// The number waiting to be sent, live: the status must change the moment something is recorded.
+  Stream<int> watchPending() => repository.watchPending();
+
+  Future<({int pending, List<RejectedFact> rejected, DateTime? lastSyncAt})>
+      call() async => (
+            pending: await repository.pendingCount(),
+            rejected: await repository.rejectedFacts(),
+            lastSyncAt: await repository.lastSyncAt(),
+          );
 }

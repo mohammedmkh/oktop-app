@@ -100,6 +100,15 @@ class OutboxStore {
     return (await query.map((r) => r.read(count)).getSingle()) ?? 0;
   }
 
+  /// [pendingCount], again every time the queue changes.
+  Stream<int> watchPendingCount() {
+    final count = _db.outbox.id.count();
+    final query = _db.selectOnly(_db.outbox)
+      ..addColumns([count])
+      ..where(_db.outbox.state.equals('pending'));
+    return query.map((r) => r.read(count) ?? 0).watchSingle();
+  }
+
   Future<int> rejectedCount() async {
     final count = _db.outbox.id.count();
     final query = _db.selectOnly(_db.outbox)

@@ -17,6 +17,9 @@ class SyncCubit extends Cubit<SyncState> {
     required this.watchSyncProgressUseCase,
     this.pacing,
   }) : super(const SyncState()) {
+    _pending = syncInfoUseCase.watchPending().listen((n) {
+      if (!isClosed && n != state.pending) emit(state.copyWith(pending: n));
+    });
     _progress = watchSyncProgressUseCase().listen((p) {
       if (isClosed) return;
       if (p == null) {
@@ -36,6 +39,7 @@ class SyncCubit extends Cubit<SyncState> {
   final Connectivity connectivity;
   final WatchSyncProgressUseCase watchSyncProgressUseCase;
   StreamSubscription<dynamic>? _progress;
+  StreamSubscription<int>? _pending;
 
   /// How long to wait before trying a big download again after it broke off.
   static const catchUpRetryWait = Duration(seconds: 10);
@@ -63,7 +67,12 @@ class SyncCubit extends Cubit<SyncState> {
     // opened again (after signing in anew, say): a block from before no longer holds
     if (_blocked) emit(const SyncState());
     _subscription ??= connectivity.onConnectivityChanged.listen((results) {
-      if (!results.contains(ConnectivityResult.none)) sync();
+      if (!results.contains(ConnectivityResult.none)) {
+        sync();
+      } else if (!_blocked) {
+        // said at once: nothing else would tell until the next save is sent
+        emit(state.copyWith(phase: SyncPhase.offline));
+      }
     });
     await sync();
   }
@@ -154,6 +163,7 @@ class SyncCubit extends Cubit<SyncState> {
   Future<void> close() {
     stop();
     _progress?.cancel();
+    _pending?.cancel();
     return super.close();
   }
 }

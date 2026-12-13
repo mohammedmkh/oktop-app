@@ -53,13 +53,14 @@ class SyncState {
 
   SyncState copyWith({
     SyncPhase? phase,
+    int? pending,
     SyncProgress? Function()? catchUp,
     DateTime? catchUpStartedAt,
     bool? catchUpSkipped,
   }) =>
       SyncState(
         phase: phase ?? this.phase,
-        pending: pending,
+        pending: pending ?? this.pending,
         rejected: rejected,
         lastSyncAt: lastSyncAt,
         failureCode: failureCode,

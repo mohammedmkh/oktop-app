@@ -1,3 +1,4 @@
+import 'package:oktop_app/features/sync/presentation/cubit/sync_state.dart';
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -41,6 +42,7 @@ class _Api implements ApiConsumer {
 
 class _Repo extends SyncRepository {
   int syncs = 0;
+  final waiting = StreamController<int>();
   @override
   Future<Either<Failure, void>> sync() async {
     syncs++;
@@ -53,6 +55,8 @@ class _Repo extends SyncRepository {
   @override
   Stream<SyncProgress?> watchProgress() => const Stream.empty();
   @override
+  Stream<int> watchPending() => waiting.stream;
+  @override
   Stream<SubscriptionAccess> watchAccess() => const Stream.empty();
   @override
   Future<int> pendingCount() async => 0;
@@ -63,9 +67,9 @@ class _Repo extends SyncRepository {
 }
 
 class _Connectivity extends Fake implements Connectivity {
+  final changes = StreamController<List<ConnectivityResult>>();
   @override
-  Stream<List<ConnectivityResult>> get onConnectivityChanged =>
-      const Stream.empty();
+  Stream<List<ConnectivityResult>> get onConnectivityChanged => changes.stream;
 }
 
 void main() {
@@ -212,6 +216,23 @@ void main() {
       await cubit.syncSoon();
       await Future<void>.delayed(const Duration(milliseconds: 20));
       expect(repo.syncs, 1);
+    });
+
+    test('losing the network and a new entry show at once, not after a sync',
+        () async {
+      final network = _Connectivity();
+      cubit = SyncCubit(
+        syncNowUseCase: SyncNowUseCase(repository: repo),
+        syncInfoUseCase: SyncInfoUseCase(repository: repo),
+        watchSyncProgressUseCase: WatchSyncProgressUseCase(repository: repo),
+        connectivity: network,
+      );
+      await cubit.start();
+      network.changes.add([ConnectivityResult.none]);
+      repo.waiting.add(1);
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.phase, SyncPhase.offline);
+      expect(cubit.state.pending, 1);
     });
 
     test('closing the app cancels a waiting sync', () async {

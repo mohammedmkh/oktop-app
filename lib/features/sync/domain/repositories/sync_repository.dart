@@ -30,6 +30,9 @@ abstract class SyncRepository {
   /// Facts made on the phone that the server has not accepted yet.
   Future<int> pendingCount();
 
+  /// [pendingCount], again every time something is added or sent.
+  Stream<int> watchPending();
+
   /// Facts the server refused (they stay on the phone and are not sent again).
   Future<List<RejectedFact>> rejectedFacts();
 

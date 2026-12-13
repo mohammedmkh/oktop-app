@@ -21,6 +21,12 @@ class SyncStatusChip extends StatelessWidget {
               Icons.sync,
               t.syncSyncing
             ),
+          // what is waiting matters more than why
+          SyncPhase.offline when state.pending > 0 => (
+              AppColors.unconfirmed,
+              Icons.cloud_off,
+              t.syncPending(state.pending)
+            ),
           SyncPhase.offline => (
               AppColors.unconfirmed,
               Icons.cloud_off,

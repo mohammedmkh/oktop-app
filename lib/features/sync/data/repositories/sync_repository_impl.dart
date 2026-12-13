@@ -229,6 +229,9 @@ class SyncRepositoryImpl extends SyncRepository {
   Future<int> pendingCount() => outbox.pendingCount();
 
   @override
+  Stream<int> watchPending() => outbox.watchPendingCount();
+
+  @override
   Future<List<RejectedFact>> rejectedFacts() async => [
         for (final r in await outbox.rejected())
           (
