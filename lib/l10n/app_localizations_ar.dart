@@ -866,7 +866,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reviewPickCustomer => 'من هو؟ اختر من زبائنك:';
 
   @override
-  String get reviewConfirmAllPlain => 'تأكيد كل السطور العادية';
+  String reviewConfirmAll(int count) {
+    return 'تأكيد الكل ($count)';
+  }
+
+  @override
+  String reviewConfirmRest(int count) {
+    return 'تأكيد المتبقي ($count)';
+  }
 
   @override
   String reviewNeedConfirm(int count) {

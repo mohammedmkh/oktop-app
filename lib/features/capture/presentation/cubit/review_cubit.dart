@@ -44,12 +44,6 @@ class ReviewState {
   int get awaitingCount =>
       rows.where((r) => r.awaitsConfirmation(debts: _debts)).length;
 
-  /// Plain cash lines that wait for a tap (the "confirm all" button is for these only: a debt or a repayment is
-  /// confirmed one by one).
-  int get awaitingPlainCount => rows
-      .where((r) => r.awaitsConfirmation(debts: _debts) && r.kind == 'payment')
-      .length;
-
   /// Something to save, and nothing left unconfirmed.
   bool get canSaveNow => saveCount > 0 && awaitingCount == 0;
 
@@ -166,10 +160,10 @@ class ReviewCubit extends Cubit<ReviewState> {
   void confirm(int rowIndex) =>
       _change(rowIndex, (r) => r.edit(confirmed: true));
 
-  /// Confirms every plain cash line that waits for a tap; debts, repayments and expenses stay one by one.
-  void confirmAllPlain() => emit(state.copyWith(rows: [
+  /// «تأكيد الكل / المتبقي»: every line that waits for a tap. One that cannot be saved yet stays unconfirmed.
+  void confirmAll() => emit(state.copyWith(rows: [
         for (final r in state.rows)
-          r.awaitsConfirmation(debts: state._debts) && r.kind == 'payment'
+          r.awaitsConfirmation(debts: state._debts)
               ? r.edit(confirmed: true)
               : r,
       ]));

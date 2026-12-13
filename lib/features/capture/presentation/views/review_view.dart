@@ -100,14 +100,16 @@ class ReviewView extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (state.awaitingPlainCount > 1)
+                      if (state.awaitingCount > 1)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8),
                           child: OutlinedButton(
                             onPressed: saving
                                 ? null
-                                : context.read<ReviewCubit>().confirmAllPlain,
-                            child: Text(t.reviewConfirmAllPlain),
+                                : context.read<ReviewCubit>().confirmAll,
+                            child: Text(state.saveCount > 0
+                                ? t.reviewConfirmRest(state.awaitingCount)
+                                : t.reviewConfirmAll(state.awaitingCount)),
                           ),
                         ),
                       FilledButton(

@@ -1672,11 +1672,17 @@ abstract class AppLocalizations {
   /// **'من هو؟ اختر من زبائنك:'**
   String get reviewPickCustomer;
 
-  /// No description provided for @reviewConfirmAllPlain.
+  /// No description provided for @reviewConfirmAll.
   ///
   /// In ar, this message translates to:
-  /// **'تأكيد كل السطور العادية'**
-  String get reviewConfirmAllPlain;
+  /// **'تأكيد الكل ({count})'**
+  String reviewConfirmAll(int count);
+
+  /// No description provided for @reviewConfirmRest.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد المتبقي ({count})'**
+  String reviewConfirmRest(int count);
 
   /// No description provided for @reviewNeedConfirm.
   ///

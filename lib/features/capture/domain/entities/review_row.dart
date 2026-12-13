@@ -50,12 +50,7 @@ class ReviewRow {
             r.phone.value ?? r.phone.raw ?? ''),
         businessDate: pageDate,
         kind: r.kind.value ?? 'payment',
-        // a plain cash line the reading is sure of needs no extra confirmation; the others wait for the vendor's tap
-        confirmed: (r.kind.value ?? 'payment') == 'payment' &&
-            !(r.name.isUncertain ||
-                r.amount.isUncertain ||
-                r.amount.value == null ||
-                r.kind.isUncertain),
+        // nothing is confirmed by itself (Z231): every line waits for the vendor's tap
         doubtful: {
           if (r.kind.isUncertain) ReviewField.kind,
           if (r.name.isUncertain) ReviewField.name,
@@ -105,7 +100,7 @@ class ReviewRow {
   /// What this line is: `payment` (cash income), `expense`, `debt` or `repayment`. The vendor can change it.
   final String kind;
 
-  /// The vendor tapped confirm on this card (a line that is not plain, sure cash income is not saved before that).
+  /// The vendor tapped confirm on this card (no line is saved before that).
   final bool confirmed;
 
   /// Cells the reading was unsure about and the vendor has not touched yet.

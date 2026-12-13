@@ -370,7 +370,10 @@
   "reviewWrittenInNotebook": "المكتوب في الدفتر: {text}",
   "@reviewWrittenInNotebook": {"placeholders": {"text": {"type": "String"}}},
   "reviewPickCustomer": "من هو؟ اختر من زبائنك:",
-  "reviewConfirmAllPlain": "تأكيد كل السطور العادية",
+  "reviewConfirmAll": "تأكيد الكل ({count})",
+  "@reviewConfirmAll": {"placeholders": {"count": {"type": "int"}}},
+  "reviewConfirmRest": "تأكيد المتبقي ({count})",
+  "@reviewConfirmRest": {"placeholders": {"count": {"type": "int"}}},
   "reviewNeedConfirm": "أكّد {count} سطراً للمتابعة",
   "@reviewNeedConfirm": {
     "placeholders": {
