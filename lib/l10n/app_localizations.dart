@@ -2104,6 +2104,12 @@ abstract class AppLocalizations {
   /// **'حفظ على أي حال'**
   String get personSaveAnyway;
 
+  /// No description provided for @personPhoneLength.
+  ///
+  /// In ar, this message translates to:
+  /// **'يبدو رقم الجوال ناقصاً أو زائداً: بعد المقدمة 9 أرقام عادةً.'**
+  String get personPhoneLength;
+
   /// No description provided for @actionStatement.
   ///
   /// In ar, this message translates to:

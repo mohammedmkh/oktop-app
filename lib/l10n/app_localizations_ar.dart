@@ -1108,6 +1108,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get personSaveAnyway => 'حفظ على أي حال';
 
   @override
+  String get personPhoneLength =>
+      'يبدو رقم الجوال ناقصاً أو زائداً: بعد المقدمة 9 أرقام عادةً.';
+
+  @override
   String get actionStatement => 'كشف حساب';
 
   @override

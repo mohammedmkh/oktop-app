@@ -41,6 +41,15 @@ String cleanPhone(String raw, {String? home}) {
   return (code: h, number: v.startsWith('0') ? v.substring(1) : v);
 }
 
+/// A Palestinian or Saudi number that is not 9 digits after its code: probably a digit missing or extra. Only a
+/// warning: a landline is shorter, and another country's number is not judged.
+bool oddPhoneLength(String kept, {String? home}) {
+  final parts = splitPhone(kept, home: home);
+  return knownDialCodes.contains(parts.code) &&
+      parts.number.isNotEmpty &&
+      parts.number.length != 9;
+}
+
 /// The two boxes back into the kept number: the `0` typed in front of the number goes, the code joins it.
 String joinPhone(String code, String number, {String? home}) {
   final n = number.replaceAll(RegExp(r'[^0-9+]'), '');

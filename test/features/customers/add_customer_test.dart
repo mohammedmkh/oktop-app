@@ -58,6 +58,10 @@ void main() {
     // a Saudi business: its local numbers go to 966 on WhatsApp, not 970
     expect(internationalPhone('0551234567', home: '966'), '966551234567');
     expect(internationalPhone('+972598099091', home: '966'), '972598099091');
+    // a digit missing is warned about; a whole number and another country's are not
+    expect(oddPhoneLength('+97259809909', home: '970'), isTrue);
+    expect(oddPhoneLength('0598099091', home: '970'), isFalse);
+    expect(oddPhoneLength('+962790000000', home: '970'), isFalse);
     expect(cleanPhone('+962 79 000 0000'), '+962790000000');
     expect(cleanPhone('(059) 809 9091'), '0598099091');
     expect(cleanPhone('  '), '');

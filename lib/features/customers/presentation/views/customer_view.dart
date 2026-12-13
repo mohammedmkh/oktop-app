@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/core/errors/failure_texts.dart';
+import 'package:oktop_app/features/customers/domain/entities/phone_text.dart';
 import 'package:oktop_app/features/customers/presentation/widgets/phone_field.dart';
 import 'package:oktop_app/core/functions/navigation.dart';
 import 'package:oktop_app/core/functions/open_link.dart';
@@ -323,11 +324,15 @@ Future<void> _editPerson(BuildContext context, CustomerItem person) async {
               final same =
                   await cubit.lookalikes(name: name.text, phone: phone);
               if (!ctx.mounted) return;
-              if (same.sameName.isNotEmpty || same.samePhone.isNotEmpty) {
+              final oddNumber = phone != person.phone && oddPhoneLength(phone);
+              if (same.sameName.isNotEmpty ||
+                  same.samePhone.isNotEmpty ||
+                  oddNumber) {
                 final go = await showDialog<bool>(
                   context: ctx,
                   builder: (d) => AlertDialog(
                     content: Text([
+                      if (oddNumber) t.personPhoneLength,
                       if (same.sameName.isNotEmpty)
                         t.personSameName(same.sameName.join('، ')),
                       if (same.samePhone.isNotEmpty)

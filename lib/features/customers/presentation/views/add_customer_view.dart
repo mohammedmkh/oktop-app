@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oktop_app/features/customers/domain/entities/phone_text.dart';
 import 'package:oktop_app/features/customers/presentation/widgets/phone_field.dart';
 import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/core/errors/failure_texts.dart';
@@ -118,7 +119,8 @@ class AddCustomerView extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                   child: FilledButton(
-                    onPressed: s.canSave ? cubit.save : null,
+                    onPressed:
+                        s.canSave ? () => _save(context, cubit, s.phone) : null,
                     child: s.saving
                         ? const SizedBox(
                             width: 24,
@@ -138,6 +140,30 @@ class AddCustomerView extends StatelessWidget {
       },
     );
   }
+}
+
+/// A number that looks short or long is said before saving, never refused.
+Future<void> _save(
+    BuildContext context, AddCustomerCubit cubit, String phone) async {
+  if (oddPhoneLength(phone)) {
+    final t = AppLocalizations.of(context)!;
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (d) => AlertDialog(
+        content: Text(t.personPhoneLength),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.of(d).pop(false),
+              child: Text(t.cancel)),
+          TextButton(
+              onPressed: () => Navigator.of(d).pop(true),
+              child: Text(t.personSaveAnyway)),
+        ],
+      ),
+    );
+    if (go != true) return;
+  }
+  await cubit.save();
 }
 
 class _KindCard extends StatelessWidget {
