@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:oktop_app/core/utils/dial_code.dart';
 
 /// Opens a link with the phone's own app (see `MainActivity.kt`): `tel:` opens the dialer, `https://wa.me/…` WhatsApp.
 /// `false` when nothing could open it.
@@ -19,7 +20,7 @@ abstract class OpenLink {
 
   /// A WhatsApp message, ready to send. Without a number WhatsApp asks whom to send it to.
   static Future<bool> whatsapp(String text, {String phone = ''}) => open(
-      'https://wa.me/${_international(phone)}?text=${Uri.encodeComponent(text)}');
+      'https://wa.me/${internationalPhone(phone)}?text=${Uri.encodeComponent(text)}');
 
   /// A PDF the app wrote, to the phone's PDF viewer (which saves and prints) or straight to WhatsApp.
   static Future<bool> pdf(String path, {bool whatsapp = false}) async {
@@ -34,13 +35,19 @@ abstract class OpenLink {
     }
   }
 
-  static String _digits(String v) => v.replaceAll(RegExp(r'[^0-9+]'), '');
-
-  /// `0599…` (Palestine) becomes `970599…`; `+970…` loses its plus. wa.me wants the number without `+` or `00`.
-  static String _international(String phone) {
-    var d = _digits(phone).replaceAll('+', '');
-    if (d.startsWith('00')) d = d.substring(2);
-    if (d.startsWith('05')) d = '970${d.substring(1)}';
-    return d;
+  /// A file the app wrote, kept in the phone's Download folder (older phones ask where). Where it went
+  /// (`Download/<name>`, or `picked` when the person chose the place), `null` when it was not saved.
+  static Future<String?> saveDownload(String path,
+      {required String name, required String mime}) async {
+    try {
+      return await _channel.invokeMethod<String>(
+          'saveDownload', {'path': path, 'name': name, 'mime': mime});
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
   }
+
+  static String _digits(String v) => v.replaceAll(RegExp(r'[^0-9+]'), '');
 }

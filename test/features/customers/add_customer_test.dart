@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oktop_app/core/database/local/app_database.dart';
 import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/features/customers/data/repositories/customers_repository_impl.dart';
+import 'package:oktop_app/core/utils/dial_code.dart';
 import 'package:oktop_app/features/customers/domain/entities/phone_text.dart';
 import 'package:oktop_app/features/customers/domain/entities/picked_contact.dart';
 import 'package:oktop_app/features/customers/domain/repositories/phone_contacts_source.dart';
@@ -43,9 +44,20 @@ void main() {
     await db.close();
   });
 
-  test('a phone number is kept as digits with an optional plus', () {
-    expect(cleanPhone('+972 59-809-9091'), '0598099091');
-    expect(cleanPhone('970598099091'), '0598099091');
+  test(
+      'a phone is kept local in the business\'s country, with its code otherwise (Z229)',
+      () {
+    // a Palestinian business: 970 is local, 972 stays, so WhatsApp opens the right account
+    expect(cleanPhone('+970 59-809-9091', home: '970'), '0598099091');
+    expect(cleanPhone('970598099091', home: '970'), '0598099091');
+    expect(cleanPhone('+972 59-809-9091', home: '970'), '+972598099091');
+    expect(joinPhone('972', '0598099091', home: '970'), '+972598099091');
+    expect(joinPhone('970', '598099091', home: '970'), '0598099091');
+    expect(splitPhone('+972598099091', home: '970'),
+        (code: '972', number: '598099091'));
+    // a Saudi business: its local numbers go to 966 on WhatsApp, not 970
+    expect(internationalPhone('0551234567', home: '966'), '966551234567');
+    expect(internationalPhone('+972598099091', home: '966'), '972598099091');
     expect(cleanPhone('+962 79 000 0000'), '+962790000000');
     expect(cleanPhone('(059) 809 9091'), '0598099091');
     expect(cleanPhone('  '), '');
@@ -54,15 +66,21 @@ void main() {
 
   group('the repository', () {
     test('a customer is written on the phone and queued to be sent', () async {
-      final r = await repo.addCustomer(name: ' محمد مخيمر ', phone: '059 809 9091');
+      final r =
+          await repo.addCustomer(name: ' محمد مخيمر ', phone: '059 809 9091');
       expect(r.fold((_) => '', (id) => id), 'c1');
       final row = await db.select(db.contacts).getSingle();
       expect(row.name, 'محمد مخيمر');
       expect(row.phone, '0598099091');
       final queued = await db.select(db.outbox).getSingle();
       expect(queued.kind, 'contact');
-      expect(queued.payload,
-          {'id': 'c1', 'kind': 'customer', 'name': 'محمد مخيمر', 'phone': '0598099091', 'notes': null});
+      expect(queued.payload, {
+        'id': 'c1',
+        'kind': 'customer',
+        'name': 'محمد مخيمر',
+        'phone': '0598099091',
+        'notes': null
+      });
     });
 
     test('a name is required; the phone may be left out', () async {
@@ -98,7 +116,8 @@ void main() {
   });
 
   group('the form', () {
-    test('picking a contact fills the name and the number, which can still be edited',
+    test(
+        'picking a contact fills the name and the number, which can still be edited',
         () async {
       contacts.answer = const Right(
           PickedContact(name: 'Ali Abu Samra', phone: '+970 598 276 050'));
@@ -114,7 +133,8 @@ void main() {
       expect(row.phone, '0598276050');
     });
 
-    test('closing the picker changes nothing; a refused permission says so', () async {
+    test('closing the picker changes nothing; a refused permission says so',
+        () async {
       await cubit.pickFromContacts();
       expect(cubit.state.name, '');
       expect(cubit.state.failureCode, isNull);

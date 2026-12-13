@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:oktop_app/features/customers/presentation/widgets/phone_input_formatter.dart';
+import 'package:oktop_app/features/customers/presentation/widgets/phone_field.dart';
 import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/core/errors/failure_texts.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
@@ -85,14 +85,10 @@ class AddCustomerView extends StatelessWidget {
                         onChanged: cubit.setName,
                       ),
                       const SizedBox(height: 10),
-                      TextFormField(
-                        key: ValueKey('phone-${s.pickedVersion}'),
-                        initialValue: s.phone,
+                      PhoneField(
+                        value: s.phone,
                         enabled: !s.saving,
-                        keyboardType: TextInputType.phone,
-                        inputFormatters: [PhoneInputFormatter()],
-                        decoration:
-                            InputDecoration(labelText: t.addCustomerPhone),
+                        label: t.addCustomerPhone,
                         onChanged: cubit.setPhone,
                       ),
                       const SizedBox(height: 4),

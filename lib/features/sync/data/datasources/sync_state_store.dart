@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:oktop_app/core/utils/dial_code.dart';
 import 'package:oktop_app/core/database/local/app_database.dart';
 
 /// The small facts about the sync, kept in the `sync_state` table: where to continue pulling from, the local
@@ -61,8 +62,19 @@ class SyncStateStore {
     return text == null ? null : jsonDecode(text);
   }
 
-  Future<void> writeJson(String key, Object? value) =>
-      write(key, jsonEncode(value));
+  Future<void> writeJson(String key, Object? value) {
+    // numbers kept the local way belong to the business's country (Z229)
+    if (key == tenantKey && value is Map) {
+      homeDialCode = dialCodeOf(value['country']);
+    }
+    return write(key, jsonEncode(value));
+  }
+
+  /// On start: the business's dialling code, for numbers kept the local way (Z229).
+  Future<void> loadHomeDialCode() async {
+    final tenant = await readJson(tenantKey);
+    if (tenant is Map) homeDialCode = dialCodeOf(tenant['country']);
+  }
 
   /// The version to continue pulling from; `null` = never bootstrapped.
   Future<int?> get cursor async => int.tryParse(await read(cursorKey) ?? '');

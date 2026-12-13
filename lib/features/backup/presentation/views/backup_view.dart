@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/core/errors/failure_texts.dart';
+import 'package:oktop_app/core/functions/open_link.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/features/backup/domain/entities/backup_result.dart';
 import 'package:oktop_app/features/backup/presentation/cubit/backup_cubit.dart';
@@ -52,8 +53,7 @@ class _Start extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
     final cubit = context.read<BackupCubit>();
-    final network =
-        failureCode == 'NETWORK_ERROR' || failureCode == 'TIMEOUT';
+    final network = failureCode == 'NETWORK_ERROR' || failureCode == 'TIMEOUT';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -178,6 +178,26 @@ class _Ready extends StatelessWidget {
               text: t.backupShareText,
             )),
             child: Text(t.backupShare),
+          ),
+        ),
+        const SizedBox(height: 8),
+        // a copy on the phone itself, for when the share menu offers no place to keep it
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            icon: const Icon(Icons.download_rounded),
+            label: Text(t.backupSaveOnPhone),
+            onPressed: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              final name = result.path.split(RegExp(r'[\\/]')).last;
+              final where = await OpenLink.saveDownload(result.path,
+                  name: name, mime: 'application/json');
+              if (where == null) return;
+              messenger.showSnackBar(SnackBar(
+                  content: Text(where == 'picked'
+                      ? t.backupSavedPicked
+                      : t.backupSaved(where))));
+            },
           ),
         ),
       ],

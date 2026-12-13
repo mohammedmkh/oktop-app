@@ -2071,7 +2071,7 @@ abstract class AppLocalizations {
   /// No description provided for @actionRemind.
   ///
   /// In ar, this message translates to:
-  /// **'تذكير'**
+  /// **'مراسلة'**
   String get actionRemind;
 
   /// No description provided for @actionStatement.
@@ -3055,7 +3055,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderWhatsapp.
   ///
   /// In ar, this message translates to:
-  /// **'تذكير على الواتساب'**
+  /// **'مراسلة على الواتساب'**
   String get reminderWhatsapp;
 
   /// No description provided for @pickPersonTitle.
@@ -3531,6 +3531,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حفظ أو إرسال'**
   String get backupShare;
+
+  /// No description provided for @backupSaveOnPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ على الجوال'**
+  String get backupSaveOnPhone;
+
+  /// No description provided for @backupSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت النسخة في التنزيلات: {path}'**
+  String backupSaved(String path);
+
+  /// No description provided for @backupSavedPicked.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت النسخة في المكان الذي اخترته'**
+  String get backupSavedPicked;
 
   /// No description provided for @noticesTitle.
   ///

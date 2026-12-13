@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:oktop_app/features/customers/presentation/widgets/phone_input_formatter.dart';
+import 'package:oktop_app/features/customers/presentation/widgets/phone_field.dart';
 import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/core/errors/failure_texts.dart';
 import 'package:oktop_app/core/utils/app_theme.dart';
@@ -25,7 +25,6 @@ class EntryFormView extends StatefulWidget {
 class _EntryFormViewState extends State<EntryFormView> {
   static const _maxDaysBack = 30;
   final _name = TextEditingController();
-  final _phone = TextEditingController();
   final _amount = TextEditingController();
   final _note = TextEditingController();
   final _noteFocus = FocusNode();
@@ -43,7 +42,6 @@ class _EntryFormViewState extends State<EntryFormView> {
     _note.dispose();
     _noteFocus.dispose();
     _name.dispose();
-    _phone.dispose();
     _amount.dispose();
     super.dispose();
   }
@@ -53,7 +51,6 @@ class _EntryFormViewState extends State<EntryFormView> {
     if (_seeded || s.phase == EntryFormPhase.loading) return;
     _seeded = true;
     _name.text = s.name;
-    _phone.text = s.phone;
     _note.text = s.note;
     final ctx = s.context;
     if (s.amount != null && ctx != null) {
@@ -98,9 +95,8 @@ class _EntryFormViewState extends State<EntryFormView> {
       listener: (context, s) {
         _seed(s);
         if (s.contactId != null) {
-          // a picked contact fills the name and the phone
+          // a picked contact fills the name (the phone field follows the state)
           _name.text = s.name;
-          _phone.text = s.phone;
         }
         if (s.phase == EntryFormPhase.saved) {
           context
@@ -333,12 +329,10 @@ class _EntryFormViewState extends State<EntryFormView> {
         ];
       case 'phone':
         return [
-          TextField(
-            controller: _phone,
+          PhoneField(
+            value: s.phone,
             enabled: !busy,
-            keyboardType: TextInputType.phone,
-            inputFormatters: [PhoneInputFormatter()],
-            decoration: InputDecoration(labelText: c.label),
+            label: c.label,
             onChanged: cubit.setPhone,
           ),
           gap,

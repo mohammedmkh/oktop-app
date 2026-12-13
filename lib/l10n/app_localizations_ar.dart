@@ -1086,7 +1086,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get actionCollect => 'تحصيل';
 
   @override
-  String get actionRemind => 'تذكير';
+  String get actionRemind => 'مراسلة';
 
   @override
   String get actionStatement => 'كشف حساب';
@@ -1649,7 +1649,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reminderDone => 'تمّ';
 
   @override
-  String get reminderWhatsapp => 'تذكير على الواتساب';
+  String get reminderWhatsapp => 'مراسلة على الواتساب';
 
   @override
   String get pickPersonTitle => 'على من؟';
@@ -1940,6 +1940,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupShare => 'حفظ أو إرسال';
+
+  @override
+  String get backupSaveOnPhone => 'حفظ على الجوال';
+
+  @override
+  String backupSaved(String path) {
+    return 'حُفظت النسخة في التنزيلات: $path';
+  }
+
+  @override
+  String get backupSavedPicked => 'حُفظت النسخة في المكان الذي اخترته';
 
   @override
   String get noticesTitle => 'الإشعارات';
