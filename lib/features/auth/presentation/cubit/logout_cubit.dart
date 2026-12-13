@@ -8,10 +8,11 @@ class LogoutCubit extends Cubit<LoginState> {
 
   LogoutCubit({required this.logoutUseCase}) : super(LoginInitial());
 
-  Future<void> logout() async {
+  /// [erase] also takes the notebook off the phone (Z228); a plain sign-out keeps it.
+  Future<void> logout({bool erase = false}) async {
     if (state is LoginLoadingState) return;
     emit(LoginLoadingState());
-    final result = await logoutUseCase();
+    final result = await logoutUseCase(erase: erase);
     result.fold(
       (failure) => emit(LoginFailureState(failure: failure)),
       (_) => emit(LoginSuccessState()),

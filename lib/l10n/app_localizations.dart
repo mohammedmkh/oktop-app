@@ -271,8 +271,14 @@ abstract class AppLocalizations {
   /// No description provided for @errUnsentData.
   ///
   /// In ar, this message translates to:
-  /// **'لديك بيانات لم تُرسل بعد. اتصل بالإنترنت وانتظر المزامنة ثم سجّل الخروج.'**
+  /// **'لديك بيانات لم تُرسل بعد. اتصل بالإنترنت وانتظر المزامنة ثم حاول مرة أخرى.'**
   String get errUnsentData;
+
+  /// No description provided for @errOtherBusinessUnsent.
+  ///
+  /// In ar, this message translates to:
+  /// **'على هذا الهاتف قيود لم تُرسل بعد لدفتر «{business}». ادخل بحسابه واتركه يتزامن أولاً.'**
+  String errOtherBusinessUnsent(String business);
 
   /// No description provided for @errUpgradeRequired.
   ///
@@ -649,8 +655,14 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLogoutBody.
   ///
   /// In ar, this message translates to:
-  /// **'ستُمسح بيانات هذا الهاتف وتحتاج إنترنت للدخول مرة أخرى.'**
+  /// **'يبقى دفترك على هذا الهاتف، ويفتح كما هو عند دخولك بنفس الحساب. ما لم يُرسل بعد يُرسَل عند الدخول.'**
   String get settingsLogoutBody;
+
+  /// No description provided for @settingsLogoutErase.
+  ///
+  /// In ar, this message translates to:
+  /// **'خروج ومسح الدفتر'**
+  String get settingsLogoutErase;
 
   /// No description provided for @cancel.
   ///

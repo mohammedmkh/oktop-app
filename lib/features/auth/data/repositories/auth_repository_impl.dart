@@ -53,18 +53,31 @@ class AuthRepositoryImpl extends AuthRepository {
         // a person with several businesses: not supported on the phone yet
         return Left(Failure(code: 'TENANT_SELECTION_REQUIRED'));
       }
-      // a different business on this phone must not see the previous one's data
-      final previous = await syncState.tenantId;
-      final tenantId = (data['tenant'] as Map)['id'] as String;
-      if (previous != null && previous != tenantId) await syncState.wipeAll();
-
       final t = data['tokens'] as Map;
+      // the same business finds its notebook as it was left (Z228); a different one must not see the previous one's
+      // data, but what never reached the server is never erased: that business has to sign in and send it first
+      final stored = await syncState.readJson(SyncStateStore.tenantKey);
+      final previous = stored is Map ? stored : null;
+      final tenantId = (data['tenant'] as Map)['id'] as String;
+      if (previous != null && previous['id'] != tenantId) {
+        if (await sync.pendingCount() > 0) {
+          try {
+            await remote.logout(t['refreshToken'] as String);
+          } catch (_) {}
+          return Left(Failure(
+              code: 'OTHER_BUSINESS_UNSENT',
+              extensions: {'business': previous['name']?.toString() ?? ''}));
+        }
+        await syncState.wipeAll();
+      }
+
       await tokens.save(
         accessToken: t['accessToken'] as String,
         refreshToken: t['refreshToken'] as String,
       );
       final must = (data['user'] as Map?)?['mustChangePassword'] == true;
-      await syncState.write(SyncStateStore.mustChangePasswordKey, must ? '1' : '0');
+      await syncState.write(
+          SyncStateStore.mustChangePasswordKey, must ? '1' : '0');
       return const Right(null);
     } on ServerException catch (e) {
       return Left(e.errorModel.toFailure());
@@ -74,7 +87,8 @@ class AuthRepositoryImpl extends AuthRepository {
   }
 
   @override
-  Future<Either<Failure, void>> changePassword({required String current, required String next}) async {
+  Future<Either<Failure, void>> changePassword(
+      {required String current, required String next}) async {
     if (!await networkInfo.isConnected) {
       return Left(Failure(code: 'NETWORK_ERROR'));
     }
@@ -90,11 +104,13 @@ class AuthRepositoryImpl extends AuthRepository {
   }
 
   @override
-  Future<bool> mustChangePassword() async => await syncState.read(SyncStateStore.mustChangePasswordKey) == '1';
+  Future<bool> mustChangePassword() async =>
+      await syncState.read(SyncStateStore.mustChangePasswordKey) == '1';
 
   @override
-  Future<Either<Failure, void>> logout() async {
-    if (await sync.pendingCount() > 0) {
+  Future<Either<Failure, void>> logout({bool erase = false}) async {
+    // a plain sign-out keeps the notebook, unsent facts included, for the next sign-in (Z228); erasing it would lose them
+    if (erase && await sync.pendingCount() > 0) {
       return Left(Failure(code: 'UNSENT_DATA'));
     }
     // tell the server when we can; signing out must work offline too
@@ -105,7 +121,7 @@ class AuthRepositoryImpl extends AuthRepository {
       } catch (_) {}
     }
     await tokens.clear();
-    await syncState.wipeAll();
+    if (erase) await syncState.wipeAll();
     return const Right(null);
   }
 

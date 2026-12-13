@@ -198,29 +198,36 @@ void main() {
     await repo.login(email: 'a@b.c', password: 'x');
     expect(await state.cursor, 5);
 
+    // the previous business's unsent facts are never erased: the other business is refused (Z228)
+    sync.pending = 1;
     api.loginReply = loginOk('tn2');
+    final refused = await repo.login(email: 'a@b.c', password: 'x');
+    expect(refused.fold((f) => f.code, (_) => ''), 'OTHER_BUSINESS_UNSENT');
+    expect(await state.cursor, 5);
+
+    sync.pending = 0;
     await repo.login(email: 'a@b.c', password: 'x');
     expect(await state.cursor, isNull);
   });
 
-  test('logout clears the session and the phone\'s data', () async {
-    tokens.refresh = 'R';
-    await state.setCursor(5);
-    final result = await repo.logout();
-    expect(result.isRight(), isTrue);
-    expect(await repo.hasSession(), isFalse);
-    expect(await state.cursor, isNull);
-    expect(api.logoutCalls, 1);
-  });
-
-  test('logout is refused while facts are unsent, and nothing is lost',
+  test('logout keeps the notebook, unsent facts too; erasing is refused while any is unsent (Z228)',
       () async {
     tokens.refresh = 'R';
     await state.setCursor(5);
     sync.pending = 2;
-    final result = await repo.logout();
-    expect(result.fold((f) => f.code, (_) => ''), 'UNSENT_DATA');
+    final erase = await repo.logout(erase: true);
+    expect(erase.fold((f) => f.code, (_) => ''), 'UNSENT_DATA');
     expect(await repo.hasSession(), isTrue);
+
+    final result = await repo.logout();
+    expect(result.isRight(), isTrue);
+    expect(await repo.hasSession(), isFalse);
     expect(await state.cursor, 5);
+    expect(api.logoutCalls, 1);
+
+    sync.pending = 0;
+    tokens.refresh = 'R';
+    await repo.logout(erase: true);
+    expect(await state.cursor, isNull);
   });
 }

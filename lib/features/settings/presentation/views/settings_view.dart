@@ -29,22 +29,26 @@ class SettingsView extends StatelessWidget {
   Future<void> _confirmLogout(BuildContext context) async {
     final t = AppLocalizations.of(context)!;
     final cubit = context.read<LogoutCubit>();
-    final yes = await showDialog<bool>(
+    // null: cancel; false: sign out and keep the notebook; true: sign out and erase it (Z228)
+    final erase = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(t.settingsLogoutTitle),
         content: Text(t.settingsLogoutBody),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(t.cancel)),
-          TextButton(
               onPressed: () => Navigator.pop(context, true),
+              style: TextButton.styleFrom(foregroundColor: AppColors.expense),
+              child: Text(t.settingsLogoutErase)),
+          TextButton(
+              onPressed: () => Navigator.pop(context), child: Text(t.cancel)),
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
               child: Text(t.settingsLogout)),
         ],
       ),
     );
-    if (yes == true) cubit.logout();
+    if (erase != null) cubit.logout(erase: erase);
   }
 
   @override
@@ -112,7 +116,10 @@ class SettingsView extends StatelessWidget {
                       title: t.settingsCurrencies,
                       subtitle: info == null
                           ? null
-                          : [for (final c in info.shownCurrencies) Money.symbol(c)].join('  ·  '),
+                          : [
+                              for (final c in info.shownCurrencies)
+                                Money.symbol(c)
+                            ].join('  ·  '),
                       onTap: info == null || info.currencies.length < 2
                           ? null
                           : () => _chooseCurrencies(context, info),
@@ -255,8 +262,7 @@ class _DebtRemindersState extends State<_DebtReminders> {
 
   Future<void> _pick() async {
     final picked = await showTimePicker(
-        context: context,
-        initialTime: _time(_minute ?? defaultReminderMinute));
+        context: context, initialTime: _time(_minute ?? defaultReminderMinute));
     if (picked == null) return;
     final minute = picked.hour * 60 + picked.minute;
     await _repo.setMinuteOfDay(minute);
@@ -287,8 +293,7 @@ class _DebtRemindersState extends State<_DebtReminders> {
                 title: t.reminderSettingsTime,
                 subtitle: minute == null
                     ? null
-                    : t.reminderSettingsTimeHint(
-                        _time(minute).format(context)),
+                    : t.reminderSettingsTimeHint(_time(minute).format(context)),
                 onTap: _pick,
               ),
               _Item(
@@ -437,8 +442,8 @@ Future<void> _chooseCurrencies(BuildContext context, BusinessInfo info) async {
                   // the business's own currency is always there
                   onChanged: c == info.currency
                       ? null
-                      : (on) => setState(() =>
-                          on == true ? hidden.remove(c) : hidden.add(c)),
+                      : (on) => setState(
+                          () => on == true ? hidden.remove(c) : hidden.add(c)),
                 ),
               const SizedBox(height: 8),
               FilledButton(
@@ -465,8 +470,7 @@ Future<void> _editDebtLimit(BuildContext context, BusinessInfo info) async {
   final messenger = ScaffoldMessenger.of(context);
   final controller = TextEditingController(
       text: info.monthlyDebtLimit > 0
-          ? Money.format(info.monthlyDebtLimit,
-                  exponent: info.currencyExponent)
+          ? Money.format(info.monthlyDebtLimit, exponent: info.currencyExponent)
               .replaceAll(',', '')
           : '');
   final minor = await showModalBottomSheet<int>(

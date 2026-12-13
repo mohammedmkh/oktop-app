@@ -105,7 +105,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errUnsentData =>
-      'لديك بيانات لم تُرسل بعد. اتصل بالإنترنت وانتظر المزامنة ثم سجّل الخروج.';
+      'لديك بيانات لم تُرسل بعد. اتصل بالإنترنت وانتظر المزامنة ثم حاول مرة أخرى.';
+
+  @override
+  String errOtherBusinessUnsent(String business) {
+    return 'على هذا الهاتف قيود لم تُرسل بعد لدفتر «$business». ادخل بحسابه واتركه يتزامن أولاً.';
+  }
 
   @override
   String get errUpgradeRequired => 'يلزم تحديث التطبيق للمتابعة.';
@@ -316,7 +321,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsLogoutBody =>
-      'ستُمسح بيانات هذا الهاتف وتحتاج إنترنت للدخول مرة أخرى.';
+      'يبقى دفترك على هذا الهاتف، ويفتح كما هو عند دخولك بنفس الحساب. ما لم يُرسل بعد يُرسَل عند الدخول.';
+
+  @override
+  String get settingsLogoutErase => 'خروج ومسح الدفتر';
 
   @override
   String get cancel => 'إلغاء';

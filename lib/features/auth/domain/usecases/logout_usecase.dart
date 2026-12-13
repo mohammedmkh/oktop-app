@@ -7,5 +7,6 @@ class LogoutUseCase {
 
   final AuthRepository repository;
 
-  Future<Either<Failure, void>> call() => repository.logout();
+  Future<Either<Failure, void>> call({bool erase = false}) =>
+      repository.logout(erase: erase);
 }

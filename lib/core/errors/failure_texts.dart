@@ -5,11 +5,16 @@ import 'package:oktop_app/l10n/app_localizations.dart';
 /// A feature with codes of its own handles those first and falls back to this.
 extension FailureTexts on AppLocalizations {
   String failureText(Failure failure) {
-    if (failure.code == 'VALIDATION_FAILED' && failure.hasFieldError('device.id')) return errDeviceTaken;
+    if (failure.code == 'VALIDATION_FAILED' &&
+        failure.hasFieldError('device.id')) {
+      return errDeviceTaken;
+    }
     final text = _byCode(failure);
     // an unknown failure shows a short reference, so it can be found in the backend log
     final ref = failure.requestId;
-    if (text == errGeneric && ref != null && ref.length >= 8) return '$text (${ref.substring(0, 8)})';
+    if (text == errGeneric && ref != null && ref.length >= 8) {
+      return '$text (${ref.substring(0, 8)})';
+    }
     return text;
   }
 
@@ -23,6 +28,8 @@ extension FailureTexts on AppLocalizations {
         'RATE_LIMITED' => errRateLimited,
         'TENANT_SELECTION_REQUIRED' => errTenantSelection,
         'UNSENT_DATA' => errUnsentData,
+        'OTHER_BUSINESS_UNSENT' => errOtherBusinessUnsent(
+            failure.extensions['business']?.toString() ?? ''),
         'SUBSCRIPTION_INACTIVE' => errSubscriptionInactive,
         'CLIENT_UPGRADE_REQUIRED' => errUpgradeRequired,
         _ => errGeneric,
