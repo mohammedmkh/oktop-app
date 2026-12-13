@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:oktop_app/core/utils/arabic_search.dart';
 import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/features/customers/domain/entities/customer_item.dart';
 import 'package:oktop_app/features/customers/domain/usecases/customers_usecases.dart';
@@ -49,7 +50,7 @@ class CustomersListState {
     final now = DateTime.now();
     return [
       for (final c in all)
-        if ((q.isEmpty || c.name.contains(q) || c.phone.contains(q)) &&
+        if (matchesSearch(q, name: c.name, phone: c.phone) &&
             switch (filter) {
               PeopleFilter.all => true,
               PeopleFilter.owing => c.standing == CustomerStanding.owes,

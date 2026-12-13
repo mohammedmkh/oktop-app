@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:drift/drift.dart';
+import 'package:oktop_app/core/utils/arabic_search.dart';
 import 'package:oktop_app/core/connection/network_info.dart';
 import 'package:oktop_app/core/database/api/api_consumer.dart';
 import 'package:oktop_app/core/database/api/end_points.dart';
@@ -65,27 +66,31 @@ class EntriesRepositoryImpl extends EntriesRepository {
         if (query.captureId != null) {
           cond = cond & t.captureId.equals(query.captureId!);
         }
-        final q = query.search.trim();
-        if (q.isNotEmpty) {
-          cond = cond &
-              (t.counterpartyName.like('%$q%') |
-                  t.counterpartyPhone.like('%$q%'));
-        }
         return cond;
       })
       ..orderBy([
         (t) => OrderingTerm.desc(t.businessDate),
         (t) => OrderingTerm.desc(t.recordedAt),
-      ])
-      ..limit(query.limit);
+      ]);
+    // a search reads every row and keeps the matches: SQL cannot spell Arabic loosely
+    final search = query.search.trim();
+    if (search.isEmpty) select.limit(query.limit);
     // read again when a person changes too: deleting one (or undoing it) changes how his entries are named
     return db
         .customSelect('select 1', readsFrom: {db.transactions, db.contacts})
         .watch()
         .asyncMap((_) async {
-          final rows = await select.get();
+          var rows = await select.get();
           final exponents = await _exponents();
           final names = await _contactNames();
+          if (search.isNotEmpty) {
+            rows = rows
+                .where((r) => matchesSearch(search,
+                    name: r.counterpartyName ?? names[r.contactId] ?? '',
+                    phone: r.counterpartyPhone ?? ''))
+                .take(query.limit)
+                .toList();
+          }
           return [
             for (final r in rows)
               EntryItem(

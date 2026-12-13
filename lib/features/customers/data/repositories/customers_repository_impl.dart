@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:drift/drift.dart';
+import 'package:oktop_app/core/utils/arabic_search.dart';
 import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/features/customers/domain/entities/phone_text.dart';
 import 'package:oktop_app/features/sync/data/datasources/outbox_store.dart';
@@ -38,10 +39,7 @@ class CustomersRepositoryImpl extends CustomersRepository {
     return _changes.asyncMap((_) async {
       final rows = await (db.select(db.contacts)
             ..where((t) =>
-                (q.isEmpty
-                    ? const Constant(true)
-                    : (t.name.like('%$q%') | t.phone.like('%$q%'))) &
-                (kind == null ? const Constant(true) : t.kind.equals(kind)))
+                kind == null ? const Constant(true) : t.kind.equals(kind))
             // the last entry first; customers with none come last
             ..orderBy([
               (t) => OrderingTerm(
@@ -52,7 +50,11 @@ class CustomersRepositoryImpl extends CustomersRepository {
             ]))
           .get();
       final ctx = await _context();
-      final all = [for (final r in rows) _item(r, ctx)];
+      final all = [
+        for (final r in rows)
+          if (matchesSearch(q, name: r.name, phone: r.phone ?? ''))
+            _item(r, ctx)
+      ];
       return onlyOwing
           ? [
               for (final c in all)
@@ -164,7 +166,7 @@ class CustomersRepositoryImpl extends CustomersRepository {
     return (
       sameName: [
         for (final c in others)
-          if (n.isNotEmpty && c.name.trim() == n) c.name
+          if (n.isNotEmpty && foldArabic(c.name) == foldArabic(n)) c.name
       ],
       samePhone: [
         for (final c in others)

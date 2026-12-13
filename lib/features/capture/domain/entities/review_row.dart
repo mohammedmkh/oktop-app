@@ -1,6 +1,6 @@
+import 'package:oktop_app/core/utils/arabic_search.dart';
 import 'package:oktop_app/features/capture/domain/entities/capture_result.dart';
 import 'package:oktop_app/features/entries/domain/logic/contact_matcher.dart';
-import 'package:oktop_app/features/entries/domain/logic/note_suggester.dart';
 
 /// The longest note (a longer one read from a page is cut, the field shows a counter).
 const maxNoteText = 500;
@@ -71,12 +71,11 @@ class ReviewRow {
   }
 
   static String? _linked(ResultRow r, List<KnownContact> known) {
-    String key(String? s) => NoteSuggester.normalize((s ?? '').trim())
-        .replaceAll(RegExp(r'\s+'), ' ');
     for (final c in known) {
       if (c.id != r.contactId) continue;
       final samePhone = r.phone.value != null && r.phone.value == c.phone;
-      return samePhone || key(r.name.value ?? r.name.raw) == key(c.name)
+      return samePhone ||
+              foldArabic(r.name.value ?? r.name.raw ?? '') == foldArabic(c.name)
           ? c.id
           : null;
     }

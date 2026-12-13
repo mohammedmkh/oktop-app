@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oktop_app/core/utils/arabic_search.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/core/utils/money.dart';
 import 'package:oktop_app/core/widgets/person_avatar.dart';
@@ -47,7 +48,7 @@ class _PersonPickerSheetState extends State<PersonPickerSheet> {
     final q = _search.trim();
     final shown = [
       for (final c in widget.people)
-        if (q.isEmpty || c.name.contains(q) || c.phone.contains(q)) c
+        if (matchesSearch(q, name: c.name, phone: c.phone)) c
     ];
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),

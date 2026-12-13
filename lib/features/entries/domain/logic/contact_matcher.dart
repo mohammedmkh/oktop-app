@@ -1,4 +1,4 @@
-import 'package:oktop_app/features/entries/domain/logic/note_suggester.dart';
+import 'package:oktop_app/core/utils/arabic_search.dart';
 
 /// A contact the phone already has, to reuse instead of creating a second one.
 class KnownContact {
@@ -20,17 +20,14 @@ abstract class ContactMatcher {
   /// whose name or number holds the whole text, then those sharing its words (a word or its beginning).
   static List<KnownContact> similar(List<KnownContact> known, String query,
       {int limit = 20}) {
-    List<String> words(String s) =>
-        NoteSuggester.normalize(s.trim()).split(RegExp(r'\s+'));
+    List<String> words(String s) => foldArabic(s).split(' ');
     final typed = words(query);
     final text = typed.join(' ');
     if (text.isEmpty) return const [];
-    final number = digits(query);
     final found = <(int, KnownContact)>[];
     for (final c in known) {
       final name = words(c.name);
-      if (name.join(' ').contains(text) ||
-          (number.isNotEmpty && digits(c.phone ?? '').contains(number))) {
+      if (matchesSearch(query, name: c.name, phone: c.phone ?? '')) {
         found.add((1000, c));
         continue;
       }
@@ -51,10 +48,10 @@ abstract class ContactMatcher {
   static KnownContact? find(List<KnownContact> known,
       {required String name, required String phone}) {
     final phoneKey = digits(phone);
-    final nameKey = name.trim().toLowerCase();
+    final nameKey = foldArabic(name);
     for (final c in known) {
       if ((phoneKey.isNotEmpty && digits(c.phone ?? '') == phoneKey) ||
-          (nameKey.isNotEmpty && c.name.trim().toLowerCase() == nameKey)) {
+          (nameKey.isNotEmpty && foldArabic(c.name) == nameKey)) {
         return c;
       }
     }

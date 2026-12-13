@@ -1,3 +1,4 @@
+import 'package:oktop_app/core/utils/arabic_search.dart';
 import 'package:oktop_app/features/capture/domain/entities/review_row.dart';
 import 'package:oktop_app/features/entries/domain/logic/contact_matcher.dart';
 
@@ -51,7 +52,7 @@ class CommitPlan {
           ContactMatcher.find(knownContacts, name: r.name, phone: r.phone);
       if (known != null) return known.id;
       final phoneKey = ContactMatcher.digits(r.phone);
-      final nameKey = r.name.trim().toLowerCase();
+      final nameKey = foldArabic(r.name);
       final key = phoneKey.isNotEmpty ? 'p$phoneKey' : 'n$nameKey';
       return created.putIfAbsent(key, () {
         final id = newId();
