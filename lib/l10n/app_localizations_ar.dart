@@ -1089,6 +1089,28 @@ class AppLocalizationsAr extends AppLocalizations {
   String get actionRemind => 'مراسلة';
 
   @override
+  String get appLockTitle => 'قفل التطبيق';
+
+  @override
+  String get appLockOn => 'يعمل: ببصمة الجوال أو رمزه';
+
+  @override
+  String get appLockOff => 'متوقف';
+
+  @override
+  String get appLockReason => 'تأكيد هويتك لفتح دفترك';
+
+  @override
+  String get appLockLocked => 'الدفتر مقفول';
+
+  @override
+  String get appLockOpen => 'فتح';
+
+  @override
+  String get appLockNoPhoneLock =>
+      'فعّل بصمة أو رمز قفل من إعدادات الجوال أولاً.';
+
+  @override
   String get personEdit => 'تعديل';
 
   @override

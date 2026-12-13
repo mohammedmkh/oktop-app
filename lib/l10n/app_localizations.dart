@@ -2074,6 +2074,48 @@ abstract class AppLocalizations {
   /// **'مراسلة'**
   String get actionRemind;
 
+  /// No description provided for @appLockTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قفل التطبيق'**
+  String get appLockTitle;
+
+  /// No description provided for @appLockOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'يعمل: ببصمة الجوال أو رمزه'**
+  String get appLockOn;
+
+  /// No description provided for @appLockOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوقف'**
+  String get appLockOff;
+
+  /// No description provided for @appLockReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد هويتك لفتح دفترك'**
+  String get appLockReason;
+
+  /// No description provided for @appLockLocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفتر مقفول'**
+  String get appLockLocked;
+
+  /// No description provided for @appLockOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح'**
+  String get appLockOpen;
+
+  /// No description provided for @appLockNoPhoneLock.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل بصمة أو رمز قفل من إعدادات الجوال أولاً.'**
+  String get appLockNoPhoneLock;
+
   /// No description provided for @personEdit.
   ///
   /// In ar, this message translates to:

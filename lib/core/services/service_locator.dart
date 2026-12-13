@@ -1,3 +1,4 @@
+import 'package:oktop_app/features/app_lock/presentation/app_lock_injection.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
@@ -72,4 +73,5 @@ void setupServiceLocator() {
   initShopDependencies();
   initBackupDependencies();
   initNotificationsDependencies();
+  initAppLockDependencies();
 }

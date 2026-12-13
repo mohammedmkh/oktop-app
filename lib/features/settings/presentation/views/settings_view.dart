@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:oktop_app/features/app_lock/presentation/widgets/app_lock_tile.dart';
 import 'package:oktop_app/features/backup/presentation/widgets/backup_tile.dart';
 import 'package:oktop_app/core/errors/failure_texts.dart';
 import 'package:oktop_app/core/functions/open_link.dart';
@@ -166,6 +167,14 @@ class SettingsView extends StatelessWidget {
                       icon: Icons.receipt_long_outlined,
                       title: t.settingsRecords,
                       onTap: () => context.push('/records'),
+                    ),
+                    AppLockTile(
+                      builder: (context, enabled, onTap) => _Item(
+                        icon: Icons.fingerprint,
+                        title: t.appLockTitle,
+                        subtitle: enabled ? t.appLockOn : t.appLockOff,
+                        onTap: onTap,
+                      ),
                     ),
                     BackupTile(
                       builder: (context, onTap) => _Item(

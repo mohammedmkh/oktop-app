@@ -8,12 +8,13 @@ import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import androidx.core.content.FileProvider
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 
-class MainActivity : FlutterActivity() {
+// a FragmentActivity: the fingerprint prompt (local_auth) needs one
+class MainActivity : FlutterFragmentActivity() {
     private var pendingSave: Pair<File, MethodChannel.Result>? = null
 
     // Opens a link with the app that handles it: `tel:` dials, `https://wa.me/...` opens WhatsApp. No package needed.
