@@ -10,6 +10,12 @@ class SyncStateStore {
   final AppDatabase _db;
 
   static const cursorKey = 'cursor';
+
+  /// A first download that is reading its transactions page by page: the snapshot's cursor, the next page and the total.
+  /// The cursor is only set when every page is in, so a break goes on from the page it stopped at.
+  static const bootstrapCursorKey = 'bootstrapCursor';
+  static const bootstrapOffsetKey = 'bootstrapOffset';
+  static const bootstrapTotalKey = 'bootstrapTotal';
   static const localWindowDaysKey = 'localWindowDays';
   static const tenantKey = 'tenant';
   static const currenciesKey = 'currencies';

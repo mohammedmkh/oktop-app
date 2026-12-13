@@ -88,6 +88,9 @@ class FakeSync extends SyncRepository {
   Future<Either<Failure, void>> sync() async => const Right(null);
   @override
   Stream<bool> watchCaptureEnabled() => Stream.value(true);
+
+  @override
+  Stream<SyncProgress?> watchProgress() => const Stream.empty();
   @override
   Stream<SubscriptionAccess> watchAccess() => const Stream.empty();
   @override
@@ -154,7 +157,8 @@ void main() {
     expect(device['appVersion'], isNotEmpty);
   });
 
-  test('an easy password (digits only, like 12341234) goes to the server unchanged: the app judges nothing',
+  test(
+      'an easy password (digits only, like 12341234) goes to the server unchanged: the app judges nothing',
       () async {
     api.loginReply = loginOk('tn1');
     final result = await repo.login(email: 'a@b.c', password: '12341234');

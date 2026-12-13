@@ -4,6 +4,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oktop_app/features/sync/domain/usecases/sync_info_usecase.dart';
 import 'package:oktop_app/features/sync/domain/usecases/sync_now_usecase.dart';
+import 'package:oktop_app/features/sync/domain/usecases/watch_sync_progress_usecase.dart';
 import 'package:oktop_app/features/sync/presentation/cubit/sync_state.dart';
 
 /// Runs the sync and tells the screens where it stands. It starts when the app opens (and again when the connection
@@ -13,12 +14,31 @@ class SyncCubit extends Cubit<SyncState> {
     required this.syncNowUseCase,
     required this.syncInfoUseCase,
     required this.connectivity,
+    required this.watchSyncProgressUseCase,
     this.pacing,
-  }) : super(const SyncState());
+  }) : super(const SyncState()) {
+    _progress = watchSyncProgressUseCase().listen((p) {
+      if (isClosed) return;
+      if (p == null) {
+        emit(state.copyWith(catchUp: () => null, catchUpSkipped: false));
+      } else {
+        emit(state.copyWith(
+          catchUp: () => p,
+          catchUpStartedAt:
+              state.catchUp == null ? DateTime.now() : state.catchUpStartedAt,
+        ));
+      }
+    });
+  }
 
   final SyncNowUseCase syncNowUseCase;
   final SyncInfoUseCase syncInfoUseCase;
   final Connectivity connectivity;
+  final WatchSyncProgressUseCase watchSyncProgressUseCase;
+  StreamSubscription<dynamic>? _progress;
+
+  /// How long to wait before trying a big download again after it broke off.
+  static const catchUpRetryWait = Duration(seconds: 10);
 
   /// How long to wait after a save before syncing: the operator's delay plus a random extra. `null` = no wait.
   final Future<Duration> Function()? pacing;
@@ -60,6 +80,16 @@ class SyncCubit extends Cubit<SyncState> {
     });
   }
 
+  /// «متابعة بدون تحديث»: open the app with what has come so far. Not for a phone with nothing on it.
+  void skipCatchUp() {
+    final c = state.catchUp;
+    if (c == null || c.firstRun) return;
+    emit(state.copyWith(catchUpSkipped: true));
+  }
+
+  /// «أكمل التحديث»: show the download screen again.
+  void resumeCatchUp() => emit(state.copyWith(catchUpSkipped: false));
+
   void stop() {
     _soon?.cancel();
     _soon = null;
@@ -82,6 +112,7 @@ class SyncCubit extends Cubit<SyncState> {
         (failure) => emit(SyncState(
           phase: switch (failure.code) {
             'NETWORK_ERROR' || 'TIMEOUT' => SyncPhase.offline,
+            'SERVER_UNREACHABLE' => SyncPhase.serverDown,
             'DEVICE_REVOKED' => SyncPhase.revoked,
             'TENANT_SUSPENDED' => SyncPhase.suspended,
             'CLIENT_UPGRADE_REQUIRED' => SyncPhase.upgradeRequired,
@@ -91,6 +122,10 @@ class SyncCubit extends Cubit<SyncState> {
           rejected: info.rejected,
           lastSyncAt: info.lastSyncAt,
           failureCode: failure.code,
+          // a download that broke off stays on screen, and goes on from where it stopped
+          catchUp: state.catchUp,
+          catchUpStartedAt: state.catchUpStartedAt,
+          catchUpSkipped: state.catchUpSkipped,
         )),
         (_) => emit(SyncState(
           pending: info.pending,
@@ -98,6 +133,13 @@ class SyncCubit extends Cubit<SyncState> {
           lastSyncAt: info.lastSyncAt,
         )),
       );
+      if (state.catchUp != null &&
+          const {SyncPhase.serverDown, SyncPhase.failed, SyncPhase.offline}
+              .contains(state.phase)) {
+        // try again by itself; the connection coming back also starts a sync
+        _backoff?.cancel();
+        _backoff = Timer(catchUpRetryWait, sync);
+      }
       if (state.failureCode == 'RATE_LIMITED') {
         // back off, then try again once
         _backoff?.cancel();
@@ -111,6 +153,7 @@ class SyncCubit extends Cubit<SyncState> {
   @override
   Future<void> close() {
     stop();
+    _progress?.cancel();
     return super.close();
   }
 }

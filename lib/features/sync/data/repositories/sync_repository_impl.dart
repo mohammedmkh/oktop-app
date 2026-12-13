@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:dartz/dartz.dart';
 import 'package:oktop_app/core/connection/network_info.dart';
@@ -36,19 +38,28 @@ class SyncRepositoryImpl extends SyncRepository {
   final DateTime Function() _clock;
 
   static const _pageSize = 500;
+  static const _entriesPage = 1000;
+
+  final _progress = StreamController<SyncProgress?>.broadcast();
+
+  @override
+  Stream<SyncProgress?> watchProgress() => _progress.stream;
 
   @override
   Future<Either<Failure, void>> sync() async {
+    final first = await state.cursor == null;
+    // a phone with nothing on it shows the download screen at once, even before it knows it is offline
+    if (first) _progress.add((done: 0, total: null, firstRun: true));
     if (!await networkInfo.isConnected) {
       return Left(Failure(code: 'NETWORK_ERROR'));
     }
     try {
-      final first = await state.cursor == null;
       if (first) await _bootstrap();
       // what the phone made goes first, so the pull that follows already brings the server's view of it
       await _push();
       if (!first) await _pull(); // a snapshot is already up to date
       await state.markSynced(_clock());
+      _progress.add(null);
       // old, settled entries that the server has leave the phone (at most once a day); never worth failing a sync
       try {
         await pruner.pruneIfDue();
@@ -61,7 +72,12 @@ class SyncRepositoryImpl extends SyncRepository {
         await state.write(SyncStateStore.mustChangePasswordKey, '1');
         session?.notifyExpired();
       }
-      return Left(e.errorModel.toFailure());
+      final failure = e.errorModel.toFailure();
+      // the phone has internet but the server did not answer in time: say so, not «no connection»
+      if (failure.isNetwork && await networkInfo.isConnected) {
+        return Left(Failure(code: 'SERVER_UNREACHABLE'));
+      }
+      return Left(failure);
     } catch (e, st) {
       // a reply that is not what the contract promises: keep the data as it was and report
       debugPrint('sync failed: $e\n$st');
@@ -69,8 +85,13 @@ class SyncRepositoryImpl extends SyncRepository {
     }
   }
 
+  /// The first download: everything but the transactions, then the transactions a page at a time with a real count.
+  /// A break goes on from the page it stopped at; an older server that sends them all at once still works.
   Future<void> _bootstrap() async {
-    final data = await remote.bootstrap();
+    final started =
+        int.tryParse(await state.read(SyncStateStore.bootstrapCursorKey) ?? '');
+    if (started != null) return _bootstrapEntries(started);
+    final data = await remote.bootstrap(entriesLater: true);
     await applier.apply(Map<String, dynamic>.from(data['changes'] as Map));
     await state.writeJson(SyncStateStore.tenantKey, data['tenant']);
     await state.writeJson(SyncStateStore.settingsKey, data['settings']);
@@ -80,8 +101,39 @@ class SyncRepositoryImpl extends SyncRepository {
     await state.writeJson(SyncStateStore.entitlementsKey, data['entitlements']);
     await state.write(SyncStateStore.localWindowDaysKey,
         '${(data['localWindowDays'] as num?)?.toInt() ?? SyncStateStore.defaultLocalWindowDays}');
+    final total = data['entriesTotal'];
+    if (total is num) {
+      await state.write(SyncStateStore.bootstrapTotalKey, '${total.toInt()}');
+      await state.write(SyncStateStore.bootstrapOffsetKey, '0');
+      await state.write(
+          SyncStateStore.bootstrapCursorKey, '${_whole(data['cursor'])}');
+      return _bootstrapEntries(_whole(data['cursor']));
+    }
     // last: a bootstrap that stopped halfway has no cursor, so it is simply done again
     await state.setCursor(_whole(data['cursor']));
+  }
+
+  Future<void> _bootstrapEntries(int cursor) async {
+    var offset = int.tryParse(
+            await state.read(SyncStateStore.bootstrapOffsetKey) ?? '') ??
+        0;
+    var total =
+        int.tryParse(await state.read(SyncStateStore.bootstrapTotalKey) ?? '');
+    var more = true;
+    while (more) {
+      _progress.add((done: offset, total: total, firstRun: true));
+      final page = await remote.bootstrapEntries(
+          cursor: cursor, offset: offset, limit: _entriesPage);
+      await applier.apply({'transactions': page['transactions']});
+      offset = _whole(page['nextOffset']);
+      total = _whole(page['total']);
+      more = page['hasMore'] == true;
+      await state.write(SyncStateStore.bootstrapOffsetKey, '$offset');
+    }
+    _progress.add((done: offset, total: total, firstRun: true));
+    // every page is in: the phone is bootstrapped, and goes on with pulls from the snapshot's cursor
+    await state.setCursor(cursor);
+    await state.write(SyncStateStore.bootstrapCursorKey, '');
   }
 
   /// Sends the unsent facts, oldest first, a batch at a time. An item the server accepted (or already had) leaves the
@@ -126,10 +178,18 @@ class SyncRepositoryImpl extends SyncRepository {
 
   Future<void> _pull() async {
     var hasMore = true;
+    var received = 0;
     while (hasMore) {
       final since = (await state.cursor)!;
       final data = await remote.pull(since: since, limit: _pageSize);
-      await applier.apply(Map<String, dynamic>.from(data['changes'] as Map));
+      final changes = Map<String, dynamic>.from(data['changes'] as Map);
+      await applier.apply(changes);
+      received +=
+          changes.values.whereType<List>().fold(0, (n, l) => n + l.length);
+      // more than one page: a big catch-up, shown with what has come so far (the server does not say how much is left)
+      if (data['hasMore'] == true) {
+        _progress.add((done: received, total: null, firstRun: false));
+      }
       await state.writeJson(SyncStateStore.currenciesKey, data['currencies']);
       await state.writeJson(SyncStateStore.cashKey, data['cash']);
       await _writeFlags(data);

@@ -17,6 +17,7 @@ import 'package:oktop_app/features/sync/domain/logic/subscription_access.dart';
 import 'package:oktop_app/features/sync/domain/repositories/sync_repository.dart';
 import 'package:oktop_app/features/sync/domain/usecases/sync_info_usecase.dart';
 import 'package:oktop_app/features/sync/domain/usecases/sync_now_usecase.dart';
+import 'package:oktop_app/features/sync/domain/usecases/watch_sync_progress_usecase.dart';
 import 'package:oktop_app/features/sync/presentation/cubit/sync_cubit.dart';
 
 class _Net implements NetworkInfo {
@@ -48,6 +49,9 @@ class _Repo extends SyncRepository {
 
   @override
   Stream<bool> watchCaptureEnabled() => Stream.value(true);
+
+  @override
+  Stream<SyncProgress?> watchProgress() => const Stream.empty();
   @override
   Stream<SubscriptionAccess> watchAccess() => const Stream.empty();
   @override
@@ -149,7 +153,8 @@ void main() {
       expect(await state.captureEnabled, isTrue);
     });
 
-    test('a phone that has not synced yet hides reading and uses a default pace',
+    test(
+        'a phone that has not synced yet hides reading and uses a default pace',
         () async {
       // photo reading is a service the operator switches on (Z224)
       expect(await state.captureEnabled, isFalse);
@@ -164,6 +169,7 @@ void main() {
     SyncCubit make(Duration wait) => SyncCubit(
           syncNowUseCase: SyncNowUseCase(repository: repo),
           syncInfoUseCase: SyncInfoUseCase(repository: repo),
+          watchSyncProgressUseCase: WatchSyncProgressUseCase(repository: repo),
           connectivity: _Connectivity(),
           pacing: () async => wait,
         );
@@ -200,6 +206,7 @@ void main() {
       cubit = SyncCubit(
         syncNowUseCase: SyncNowUseCase(repository: repo),
         syncInfoUseCase: SyncInfoUseCase(repository: repo),
+        watchSyncProgressUseCase: WatchSyncProgressUseCase(repository: repo),
         connectivity: _Connectivity(),
       );
       await cubit.syncSoon();

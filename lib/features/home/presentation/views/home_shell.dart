@@ -23,6 +23,8 @@ import 'package:oktop_app/features/shop/presentation/views/stock_view.dart';
 import 'package:oktop_app/features/sync/presentation/cubit/subscription_cubit.dart';
 import 'package:oktop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:oktop_app/features/sync/presentation/cubit/sync_state.dart';
+import 'package:oktop_app/features/sync/presentation/widgets/catch_up_banner.dart';
+import 'package:oktop_app/features/sync/presentation/widgets/catch_up_view.dart';
 import 'package:oktop_app/features/sync/presentation/widgets/subscription_banner.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
 
@@ -96,39 +98,51 @@ class _HomeShellState extends State<HomeShell> {
             },
           ),
         ],
-        child: BlocBuilder<ShopLayoutCubit, ShopLayout?>(
-          builder: (context, layout) {
-            // the photograph tab only where the operator switched it on
-            final photo = context.select<CashBookCubit, bool>(
-                (cubit) => cubit.state.captureEnabled);
-            final tabs = _tabs(layout, photo);
-            final at = tabs.indexOf(_selected ?? tabs.first);
-            final index = at < 0 ? 0 : at;
-            return Scaffold(
-              body: IndexedStack(
-                index: index,
-                children: [
-                  for (final tab in tabs)
-                    KeyedSubtree(key: ValueKey(tab), child: _page(tab, tabs))
-                ],
-              ),
-              // the subscription's line sits above the menu, so every tab shows it
-              bottomNavigationBar: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const SubscriptionBanner(),
-                  NavigationBar(
-                    selectedIndex: index,
-                    onDestinationSelected: (i) =>
-                        setState(() => _selected = tabs[i]),
-                    destinations: [
-                      for (final tab in tabs) _destination(tab, t)
-                    ],
-                  ),
-                ],
-              ),
-            );
-          },
+        // a big download covers the app until it ends, so no one acts on an old balance
+        child: BlocBuilder<SyncCubit, SyncState>(
+          bloc: _sync,
+          buildWhen: (a, b) =>
+              a.showsCatchUp != b.showsCatchUp ||
+              (b.showsCatchUp &&
+                  (a.catchUp != b.catchUp || a.phase != b.phase)),
+          builder: (context, sync) => sync.showsCatchUp
+              ? CatchUpView(state: sync)
+              : BlocBuilder<ShopLayoutCubit, ShopLayout?>(
+                  builder: (context, layout) {
+                    // the photograph tab only where the operator switched it on
+                    final photo = context.select<CashBookCubit, bool>(
+                        (cubit) => cubit.state.captureEnabled);
+                    final tabs = _tabs(layout, photo);
+                    final at = tabs.indexOf(_selected ?? tabs.first);
+                    final index = at < 0 ? 0 : at;
+                    return Scaffold(
+                      body: IndexedStack(
+                        index: index,
+                        children: [
+                          for (final tab in tabs)
+                            KeyedSubtree(
+                                key: ValueKey(tab), child: _page(tab, tabs))
+                        ],
+                      ),
+                      // the subscription's line sits above the menu, so every tab shows it
+                      bottomNavigationBar: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const CatchUpBanner(),
+                          const SubscriptionBanner(),
+                          NavigationBar(
+                            selectedIndex: index,
+                            onDestinationSelected: (i) =>
+                                setState(() => _selected = tabs[i]),
+                            destinations: [
+                              for (final tab in tabs) _destination(tab, t)
+                            ],
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
         ),
       ),
     );

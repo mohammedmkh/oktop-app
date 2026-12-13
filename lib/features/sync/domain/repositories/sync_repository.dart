@@ -9,7 +9,13 @@ typedef RejectedFact = ({
   String reason
 });
 
+/// How far a big download is: [done] rows of [total] (`null` = not known). [firstRun]: a phone with nothing on it yet.
+typedef SyncProgress = ({int done, int? total, bool firstRun});
+
 abstract class SyncRepository {
+  /// A big download as it goes (the first one, or many changes at once); `null` once it has finished.
+  Stream<SyncProgress?> watchProgress();
+
   /// Brings the phone up to date with the server: the first snapshot when there is none yet, otherwise the changes
   /// since the last one. Safe to call at any time and to repeat.
   Future<Either<Failure, void>> sync();

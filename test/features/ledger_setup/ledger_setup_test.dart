@@ -55,6 +55,7 @@ class FakeApi implements ApiConsumer {
     if (patchError != null) throw patchError!;
     return {};
   }
+
   @override
   Future delete(String path,
           {Object? data, Map<String, dynamic>? queryParameters}) =>
@@ -86,6 +87,9 @@ class FakeSync extends SyncRepository {
 
   @override
   Stream<bool> watchCaptureEnabled() => Stream.value(true);
+
+  @override
+  Stream<SyncProgress?> watchProgress() => const Stream.empty();
   @override
   Stream<SubscriptionAccess> watchAccess() => const Stream.empty();
   @override
@@ -227,8 +231,8 @@ void main() {
     late LedgerSetupCubit cubit;
     setUp(() async {
       final state = SyncStateStore(db);
-      await state.writeJson(
-          SyncStateStore.tenantKey, {'id': 't', 'currency': 'ILS'});
+      await state
+          .writeJson(SyncStateStore.tenantKey, {'id': 't', 'currency': 'ILS'});
       await state.writeJson(SyncStateStore.currenciesKey, [
         {'code': 'ILS', 'exponent': 2, 'enabled': true, 'symbol': '₪'},
         {'code': 'USD', 'exponent': 2, 'enabled': true, 'symbol': 'USD'},

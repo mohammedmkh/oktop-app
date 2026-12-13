@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' show Table, TableInfo, Value;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oktop_app/features/sync/domain/repositories/sync_repository.dart';
 import 'package:oktop_app/core/connection/network_info.dart';
 import 'package:oktop_app/core/database/api/api_consumer.dart';
 import 'package:oktop_app/core/database/local/app_database.dart';
@@ -24,6 +25,10 @@ class FakeApi implements ApiConsumer {
   Future put(String path, {data, Map<String, dynamic>? queryParameters}) =>
       throw UnimplementedError();
   Map<String, dynamic> bootstrap = {};
+  var bootstraps = 0;
+
+  /// The pages of `bootstrap/entries`, in order; an exception in the list is thrown instead.
+  final List<Object> entryPages = [];
   final List<Map<String, dynamic>> pulls = [];
   final sinceSeen = <int>[];
   Object? failWith;
@@ -32,7 +37,15 @@ class FakeApi implements ApiConsumer {
   Future get(String path,
       {Object? data, Map<String, dynamic>? queryParameters}) async {
     if (failWith != null) throw failWith!;
-    if (path.endsWith('bootstrap')) return bootstrap;
+    if (path.endsWith('bootstrap')) {
+      bootstraps++;
+      return bootstrap;
+    }
+    if (path.endsWith('bootstrap/entries')) {
+      final page = entryPages.removeAt(0);
+      if (page is Exception) throw page;
+      return page;
+    }
     sinceSeen.add(queryParameters!['since'] as int);
     return pulls.removeAt(0);
   }
@@ -210,7 +223,8 @@ void main() {
 
   test('a cursor that arrives as text does not stop the pull', () async {
     await state.setCursor(7);
-    api.pulls.add({'changes': <String, dynamic>{}, 'nextCursor': '9', 'hasMore': false});
+    api.pulls.add(
+        {'changes': <String, dynamic>{}, 'nextCursor': '9', 'hasMore': false});
     expect((await repo.sync()).isRight(), isTrue);
     expect(await state.cursor, 9);
   });
@@ -218,13 +232,23 @@ void main() {
   test('a version that arrives as text does not stop the sync', () async {
     await ChangesApplier(db).apply({
       'contacts': [
-        {'id': 'c9', 'deleted': false, 'syncVersion': '12', 'name': 'سامر', 'phone': null, 'notes': null, 'balances': {'ILS': 4000}, 'lastEntryAt': null},
+        {
+          'id': 'c9',
+          'deleted': false,
+          'syncVersion': '12',
+          'name': 'سامر',
+          'phone': null,
+          'notes': null,
+          'balances': {'ILS': 4000},
+          'lastEntryAt': null
+        },
       ],
     });
     expect((await db.select(db.contacts).getSingle()).syncVersion, 12);
   });
 
-  test('a password the operator made is flagged, so the app asks for a new one', () async {
+  test('a password the operator made is flagged, so the app asks for a new one',
+      () async {
     api.failWith = ServerException(const ErrorModel(
         code: 'PERMISSION_DENIED',
         status: 403,
@@ -232,6 +256,49 @@ void main() {
     final result = await repo.sync();
     expect(result.fold((f) => f.code, (_) => ''), 'PERMISSION_DENIED');
     expect(await state.read(SyncStateStore.mustChangePasswordKey), '1');
+  });
+
+  test(
+      'a big first download comes page by page and a break goes on from the page it stopped at',
+      () async {
+    api.bootstrap = {
+      ...api.bootstrap,
+      'changes': {...everything(), 'transactions': []},
+      'entriesTotal': 2,
+    };
+    api.entryPages
+      ..add({
+        'transactions': [txJson('t1')],
+        'total': 2,
+        'nextOffset': 1,
+        'hasMore': true
+      })
+      ..add(ServerException(const ErrorModel(code: 'TIMEOUT')));
+    final seen = <SyncProgress?>[];
+    final sub = repo.watchProgress().listen(seen.add);
+    expect((await repo.sync()).isLeft(), isTrue);
+    expect(
+        await state.cursor, isNull); // not bootstrapped until every page is in
+    expect(await countOf(db.transactions), 1);
+
+    api.entryPages.add({
+      'transactions': [txJson('t2')],
+      'total': 2,
+      'nextOffset': 2,
+      'hasMore': false
+    });
+    expect((await repo.sync()).isRight(), isTrue);
+    expect(api.bootstraps, 1); // the snapshot is not asked for again
+    expect(await state.cursor, 7);
+    expect(await countOf(db.transactions), 2);
+    await sub.cancel();
+    expect(
+        seen,
+        containsAllInOrder([
+          (done: 1, total: 2, firstRun: true),
+          (done: 2, total: 2, firstRun: true),
+          null
+        ]));
   });
 
   test('the first sync takes the whole snapshot, the window and the cursor',
@@ -437,7 +504,8 @@ void main() {
       await queue('a');
       api.failWith = ServerException(const ErrorModel(code: 'NETWORK_ERROR'));
       final result = await repo.sync();
-      expect(result.fold((f) => f.code, (_) => ''), 'NETWORK_ERROR');
+      // the phone has internet, so it is the server that did not answer
+      expect(result.fold((f) => f.code, (_) => ''), 'SERVER_UNREACHABLE');
       expect(await repo.pendingCount(), 1);
       expect((await db.select(db.outbox).getSingle()).attempts, 1);
 
@@ -467,7 +535,7 @@ void main() {
         ];
       };
       final result = await repo.sync();
-      expect(result.fold((f) => f.code, (_) => ''), 'TIMEOUT');
+      expect(result.fold((f) => f.code, (_) => ''), 'SERVER_UNREACHABLE');
       expect(await repo.pendingCount(), 50);
     });
 

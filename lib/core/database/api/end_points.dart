@@ -26,6 +26,7 @@ abstract class EndPoints {
 
   // mobile sync
   static const String bootstrap = 'v1/app/bootstrap';
+  static const String bootstrapEntries = 'v1/app/bootstrap/entries';
   static const String syncPull = 'v1/app/sync/pull';
   static const String booksToday = 'v1/app/books/today';
   static const String syncPush = 'v1/app/sync/push';

@@ -5,6 +5,9 @@ enum SyncPhase {
   syncing,
   offline,
   failed,
+
+  /// The phone has internet but the server did not answer in time.
+  serverDown,
   revoked,
   suspended,
   upgradeRequired
@@ -18,6 +21,9 @@ class SyncState {
     this.rejected = const [],
     this.lastSyncAt,
     this.failureCode,
+    this.catchUp,
+    this.catchUpStartedAt,
+    this.catchUpSkipped = false,
   });
 
   final SyncPhase phase;
@@ -32,14 +38,33 @@ class SyncState {
   /// Why the last sync failed (`phase` is `failed`).
   final String? failureCode;
 
+  /// A big download that is not finished: the screen «جارٍ تحديث دفترك» shows it until it ends.
+  final SyncProgress? catchUp;
+  final DateTime? catchUpStartedAt;
+
+  /// The vendor chose «متابعة بدون تحديث» (never on a phone with nothing on it): the app opens with a warning line.
+  final bool catchUpSkipped;
+
+  /// The download screen covers the app.
+  bool get showsCatchUp => catchUp != null && !catchUpSkipped;
+
   bool get isGreen =>
       phase == SyncPhase.idle && pending == 0 && lastSyncAt != null;
 
-  SyncState copyWith({SyncPhase? phase}) => SyncState(
+  SyncState copyWith({
+    SyncPhase? phase,
+    SyncProgress? Function()? catchUp,
+    DateTime? catchUpStartedAt,
+    bool? catchUpSkipped,
+  }) =>
+      SyncState(
         phase: phase ?? this.phase,
         pending: pending,
         rejected: rejected,
         lastSyncAt: lastSyncAt,
         failureCode: failureCode,
+        catchUp: catchUp != null ? catchUp() : this.catchUp,
+        catchUpStartedAt: catchUpStartedAt ?? this.catchUpStartedAt,
+        catchUpSkipped: catchUpSkipped ?? this.catchUpSkipped,
       );
 }

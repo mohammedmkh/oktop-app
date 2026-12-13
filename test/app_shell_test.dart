@@ -32,6 +32,7 @@ import 'package:oktop_app/features/sync/domain/logic/subscription_access.dart';
 import 'package:oktop_app/features/sync/domain/repositories/sync_repository.dart';
 import 'package:oktop_app/features/sync/domain/usecases/sync_info_usecase.dart';
 import 'package:oktop_app/features/sync/domain/usecases/sync_now_usecase.dart';
+import 'package:oktop_app/features/sync/domain/usecases/watch_sync_progress_usecase.dart';
 import 'package:oktop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
 
@@ -44,6 +45,9 @@ class FakeSyncRepository extends SyncRepository {
   Future<Either<Failure, void>> sync() async => result;
   @override
   Stream<bool> watchCaptureEnabled() => Stream.value(true);
+
+  @override
+  Stream<SyncProgress?> watchProgress() => const Stream.empty();
   @override
   Stream<SubscriptionAccess> watchAccess() => const Stream.empty();
   @override
@@ -114,6 +118,7 @@ SyncCubit syncCubit(FakeSyncRepository repo,
     SyncCubit(
       syncNowUseCase: SyncNowUseCase(repository: repo),
       syncInfoUseCase: SyncInfoUseCase(repository: repo),
+      watchSyncProgressUseCase: WatchSyncProgressUseCase(repository: repo),
       connectivity: connectivity ?? FakeConnectivity(),
     );
 

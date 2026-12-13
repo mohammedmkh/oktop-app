@@ -16,6 +16,7 @@ import 'package:oktop_app/features/sync/domain/usecases/watch_access_usecase.dar
 import 'package:oktop_app/features/sync/presentation/cubit/subscription_cubit.dart';
 import 'package:oktop_app/features/sync/domain/usecases/sync_info_usecase.dart';
 import 'package:oktop_app/features/sync/domain/usecases/sync_now_usecase.dart';
+import 'package:oktop_app/features/sync/domain/usecases/watch_sync_progress_usecase.dart';
 import 'package:oktop_app/features/sync/presentation/cubit/sync_cubit.dart';
 
 void initSyncDependencies() {
@@ -52,6 +53,8 @@ void initSyncDependencies() {
   // 3. Use Cases
   getIt.registerLazySingleton(() => SyncNowUseCase(repository: getIt()));
   getIt.registerLazySingleton(() => SyncInfoUseCase(repository: getIt()));
+  getIt.registerLazySingleton(
+      () => WatchSyncProgressUseCase(repository: getIt()));
 
   // 4. Cubit: one for the whole app, the status is the same on every screen
   getIt.registerLazySingleton<SyncCubit>(
@@ -59,6 +62,7 @@ void initSyncDependencies() {
       syncNowUseCase: getIt(),
       syncInfoUseCase: getIt(),
       connectivity: getIt(),
+      watchSyncProgressUseCase: getIt(),
       // calm sync: the operator's delay plus a random extra, so phones do not all sync in the same second
       pacing: () async {
         final p = await getIt<SyncStateStore>().pacing;

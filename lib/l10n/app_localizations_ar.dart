@@ -208,6 +208,81 @@ class AppLocalizationsAr extends AppLocalizations {
   String get syncNever => 'لم تتم المزامنة بعد';
 
   @override
+  String get syncServerDown => 'السيرفر لا يردّ';
+
+  @override
+  String get catchUpTitle => 'جارٍ تحديث دفترك';
+
+  @override
+  String get catchUpSub =>
+      'نجلب آخر الحركات والأرصدة من السيرفر، حتى لا ترى رصيداً قديماً.';
+
+  @override
+  String get catchUpPreparing => 'نجهّز دفترك…';
+
+  @override
+  String catchUpCount(String done, String total) {
+    return '$done من $total حركة';
+  }
+
+  @override
+  String catchUpCountOnly(String done) {
+    return 'وصل $done تغييراً';
+  }
+
+  @override
+  String catchUpEta(int minutes) {
+    return 'باقٍ حوالي $minutes د';
+  }
+
+  @override
+  String get catchUpEtaLess => 'باقٍ أقل من دقيقة';
+
+  @override
+  String get catchUpPaused => 'متوقف مؤقتاً';
+
+  @override
+  String get catchUpFoot =>
+      'إذا انقطع النت يكمل من حيث توقف، ولا يضيع شيء سجّلته على هذا الجوال.';
+
+  @override
+  String get catchUpServerTitle => 'السيرفر بطيء الآن';
+
+  @override
+  String get catchUpServerBody =>
+      'جوالك متصل بالإنترنت، لكن السيرفر لم يردّ بعد. نعيد المحاولة بعد قليل…';
+
+  @override
+  String get catchUpOfflineTitle => 'انقطع الإنترنت';
+
+  @override
+  String get catchUpOfflineBody => 'نكمل من حيث توقفنا حين يعود الاتصال.';
+
+  @override
+  String get catchUpFailedTitle => 'تعذّر التحديث';
+
+  @override
+  String catchUpFailedBody(String code) {
+    return 'نعيد المحاولة بعد قليل… ($code)';
+  }
+
+  @override
+  String get catchUpRetry => 'أعد المحاولة الآن';
+
+  @override
+  String get catchUpSkip => 'متابعة بدون تحديث';
+
+  @override
+  String get catchUpSkipHint =>
+      '«متابعة بدون تحديث» تفتح الدفتر بآخر ما وصل، مع تنبيه أن الأرصدة قد لا تكون محدّثة.';
+
+  @override
+  String get catchUpStale => 'الأرصدة قد لا تكون محدّثة';
+
+  @override
+  String get catchUpResume => 'أكمل التحديث';
+
+  @override
   String get homeToday => 'اليوم';
 
   @override

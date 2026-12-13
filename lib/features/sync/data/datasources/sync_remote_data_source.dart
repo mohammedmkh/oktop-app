@@ -8,8 +8,20 @@ class SyncRemoteDataSource {
   final ApiConsumer _api;
 
   /// The first snapshot: tenant, settings, currencies, entitlements, the local window, `changes` and `cursor`.
-  Future<Map<String, dynamic>> bootstrap() async =>
-      Map<String, dynamic>.from(await _api.get(EndPoints.bootstrap) as Map);
+  /// With [entriesLater] the transactions are left out and counted in `entriesTotal`; read them with [bootstrapEntries].
+  Future<Map<String, dynamic>> bootstrap({bool entriesLater = false}) async =>
+      Map<String, dynamic>.from(await _api.get(
+        EndPoints.bootstrap,
+        queryParameters: entriesLater ? {'entries': 'later'} : null,
+      ) as Map);
+
+  /// A page of the first snapshot's transactions: `transactions`, `total`, `nextOffset`, `hasMore`.
+  Future<Map<String, dynamic>> bootstrapEntries(
+          {required int cursor, required int offset, int limit = 1000}) async =>
+      Map<String, dynamic>.from(await _api.get(
+        EndPoints.bootstrapEntries,
+        queryParameters: {'cursor': cursor, 'offset': offset, 'limit': limit},
+      ) as Map);
 
   /// The changes after [since]: `changes`, `currencies`, `nextCursor`, `hasMore`.
   Future<Map<String, dynamic>> pull(

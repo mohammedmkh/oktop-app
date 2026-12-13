@@ -460,6 +460,132 @@ abstract class AppLocalizations {
   /// **'لم تتم المزامنة بعد'**
   String get syncNever;
 
+  /// No description provided for @syncServerDown.
+  ///
+  /// In ar, this message translates to:
+  /// **'السيرفر لا يردّ'**
+  String get syncServerDown;
+
+  /// No description provided for @catchUpTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تحديث دفترك'**
+  String get catchUpTitle;
+
+  /// No description provided for @catchUpSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'نجلب آخر الحركات والأرصدة من السيرفر، حتى لا ترى رصيداً قديماً.'**
+  String get catchUpSub;
+
+  /// No description provided for @catchUpPreparing.
+  ///
+  /// In ar, this message translates to:
+  /// **'نجهّز دفترك…'**
+  String get catchUpPreparing;
+
+  /// No description provided for @catchUpCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {total} حركة'**
+  String catchUpCount(String done, String total);
+
+  /// No description provided for @catchUpCountOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل {done} تغييراً'**
+  String catchUpCountOnly(String done);
+
+  /// No description provided for @catchUpEta.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقٍ حوالي {minutes} د'**
+  String catchUpEta(int minutes);
+
+  /// No description provided for @catchUpEtaLess.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقٍ أقل من دقيقة'**
+  String get catchUpEtaLess;
+
+  /// No description provided for @catchUpPaused.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوقف مؤقتاً'**
+  String get catchUpPaused;
+
+  /// No description provided for @catchUpFoot.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذا انقطع النت يكمل من حيث توقف، ولا يضيع شيء سجّلته على هذا الجوال.'**
+  String get catchUpFoot;
+
+  /// No description provided for @catchUpServerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'السيرفر بطيء الآن'**
+  String get catchUpServerTitle;
+
+  /// No description provided for @catchUpServerBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'جوالك متصل بالإنترنت، لكن السيرفر لم يردّ بعد. نعيد المحاولة بعد قليل…'**
+  String get catchUpServerBody;
+
+  /// No description provided for @catchUpOfflineTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'انقطع الإنترنت'**
+  String get catchUpOfflineTitle;
+
+  /// No description provided for @catchUpOfflineBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نكمل من حيث توقفنا حين يعود الاتصال.'**
+  String get catchUpOfflineBody;
+
+  /// No description provided for @catchUpFailedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر التحديث'**
+  String get catchUpFailedTitle;
+
+  /// No description provided for @catchUpFailedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعيد المحاولة بعد قليل… ({code})'**
+  String catchUpFailedBody(String code);
+
+  /// No description provided for @catchUpRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد المحاولة الآن'**
+  String get catchUpRetry;
+
+  /// No description provided for @catchUpSkip.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة بدون تحديث'**
+  String get catchUpSkip;
+
+  /// No description provided for @catchUpSkipHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'«متابعة بدون تحديث» تفتح الدفتر بآخر ما وصل، مع تنبيه أن الأرصدة قد لا تكون محدّثة.'**
+  String get catchUpSkipHint;
+
+  /// No description provided for @catchUpStale.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأرصدة قد لا تكون محدّثة'**
+  String get catchUpStale;
+
+  /// No description provided for @catchUpResume.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل التحديث'**
+  String get catchUpResume;
+
   /// No description provided for @homeToday.
   ///
   /// In ar, this message translates to:

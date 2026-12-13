@@ -26,6 +26,11 @@ class SyncStatusChip extends StatelessWidget {
               Icons.cloud_off,
               t.syncOffline
             ),
+          SyncPhase.serverDown => (
+              AppColors.unconfirmed,
+              Icons.cloud_sync_outlined,
+              t.syncServerDown
+            ),
           SyncPhase.failed => (
               AppColors.unconfirmed,
               Icons.sync_problem,
