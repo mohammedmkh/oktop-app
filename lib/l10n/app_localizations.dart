@@ -1660,6 +1660,18 @@ abstract class AppLocalizations {
   /// **'تم التأكيد'**
   String get reviewConfirmed;
 
+  /// No description provided for @reviewWrittenInNotebook.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكتوب في الدفتر: {text}'**
+  String reviewWrittenInNotebook(String text);
+
+  /// No description provided for @reviewPickCustomer.
+  ///
+  /// In ar, this message translates to:
+  /// **'من هو؟ اختر من زبائنك:'**
+  String get reviewPickCustomer;
+
   /// No description provided for @reviewConfirmAllPlain.
   ///
   /// In ar, this message translates to:

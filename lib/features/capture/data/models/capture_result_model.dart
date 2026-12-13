@@ -34,6 +34,9 @@ abstract class CaptureResultModel {
       selected: r['selected'] == true,
       name: _reading<String>(name, (v) => v as String),
       contactId: name['contactId'] as String?,
+      candidates: [
+        for (final id in (name['candidates'] as List? ?? const [])) id as String
+      ],
       phone: _reading<String>(
           f['phone'] as Map<String, dynamic>, (v) => v as String),
       amount: _reading<int>(amount, (v) => (v as num).toInt()),

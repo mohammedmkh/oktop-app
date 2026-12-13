@@ -19,11 +19,7 @@ class ReviewState {
     this.context,
     this.suggestions = const {},
     this.limitInfo,
-    this.open = const {},
   });
-
-  /// The lines opened for editing, by row index.
-  final Set<int> open;
 
   final ReviewPhase phase;
   final String? failureCode;
@@ -48,6 +44,12 @@ class ReviewState {
   int get awaitingCount =>
       rows.where((r) => r.awaitsConfirmation(debts: _debts)).length;
 
+  /// Plain cash lines that wait for a tap (the "confirm all" button is for these only: a debt or a repayment is
+  /// confirmed one by one).
+  int get awaitingPlainCount => rows
+      .where((r) => r.awaitsConfirmation(debts: _debts) && r.kind == 'payment')
+      .length;
+
   /// Something to save, and nothing left unconfirmed.
   bool get canSaveNow => saveCount > 0 && awaitingCount == 0;
 
@@ -64,10 +66,8 @@ class ReviewState {
     Map<int, List<KnownContact>>? suggestions,
     LimitInfo? limitInfo,
     bool clearLimit = false,
-    Set<int>? open,
   }) =>
       ReviewState(
-        open: open ?? this.open,
         phase: phase ?? this.phase,
         failureCode: clearFailure ? null : (failureCode ?? this.failureCode),
         page: page ?? this.page,
@@ -112,6 +112,15 @@ class ReviewCubit extends Cubit<ReviewState> {
           for (final row in r.rows)
             ReviewRow.fromResult(row, pageDate: r.businessDate),
         ],
+        // the customers a doubtful name could be, listed under it before the vendor types anything
+        suggestions: {
+          for (final row in r.rows)
+            if (row.candidates.isNotEmpty)
+              row.rowIndex: [
+                for (final id in row.candidates)
+                  ...context.contacts.where((c) => c.id == id),
+              ],
+        },
       )),
     );
   }
@@ -157,11 +166,13 @@ class ReviewCubit extends Cubit<ReviewState> {
   void confirm(int rowIndex) =>
       _change(rowIndex, (r) => r.edit(confirmed: true));
 
-  /// Opens or closes a line's editor.
-  void toggle(int rowIndex) => emit(state.copyWith(
-      open: state.open.contains(rowIndex)
-          ? ({...state.open}..remove(rowIndex))
-          : {...state.open, rowIndex}));
+  /// Confirms every plain cash line that waits for a tap; debts, repayments and expenses stay one by one.
+  void confirmAllPlain() => emit(state.copyWith(rows: [
+        for (final r in state.rows)
+          r.awaitsConfirmation(debts: state._debts) && r.kind == 'payment'
+              ? r.edit(confirmed: true)
+              : r,
+      ]));
 
   void setPhone(int rowIndex, String v) =>
       _change(rowIndex, (r) => r.edit(phone: v));

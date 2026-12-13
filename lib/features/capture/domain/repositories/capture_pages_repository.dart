@@ -1,3 +1,4 @@
+import 'package:oktop_app/features/entries/domain/logic/contact_matcher.dart';
 import 'package:dartz/dartz.dart';
 import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/features/capture/domain/entities/capture_page.dart';
@@ -17,7 +18,11 @@ class ReviewContext {
     required this.channels,
     required this.exponents,
     required this.currency,
+    this.contacts = const [],
   });
+
+  /// The vendor's customers, to offer the ones a line could be.
+  final List<KnownContact> contacts;
 
   /// A debts ledger: every line is a customer's debt, the customer is required, there is no channel.
   final bool debts;

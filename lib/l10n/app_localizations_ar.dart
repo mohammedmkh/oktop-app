@@ -858,6 +858,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reviewConfirmed => 'تم التأكيد';
 
   @override
+  String reviewWrittenInNotebook(String text) {
+    return 'المكتوب في الدفتر: $text';
+  }
+
+  @override
+  String get reviewPickCustomer => 'من هو؟ اختر من زبائنك:';
+
+  @override
   String get reviewConfirmAllPlain => 'تأكيد كل السطور العادية';
 
   @override

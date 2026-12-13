@@ -253,7 +253,14 @@ class CapturePagesRepositoryImpl extends CapturePagesRepository {
 
     final currencies = await state.readJson(SyncStateStore.currenciesKey);
     final tenant = await state.readJson(SyncStateStore.tenantKey);
+    final contacts = [
+      for (final c in await (db.select(db.contacts)
+            ..where((t) => t.kind.equals('trader').not()))
+          .get())
+        KnownContact(id: c.id, name: c.name, phone: c.phone),
+    ];
     return ReviewContext(
+      contacts: contacts,
       debts: ledger?.type == 'debts',
       showName: shown.contains('name'),
       showChannel: shown.contains('channel'),
@@ -285,12 +292,7 @@ class CapturePagesRepositoryImpl extends CapturePagesRepository {
         rows: rows,
         debts: context.debts,
         defaultCurrency: context.currency,
-        knownContacts: [
-          for (final c in await (db.select(db.contacts)
-                ..where((t) => t.kind.equals('trader').not()))
-              .get())
-            KnownContact(id: c.id, name: c.name, phone: c.phone),
-        ],
+        knownContacts: context.contacts,
         now: _clock(),
         newId: _newId,
       );

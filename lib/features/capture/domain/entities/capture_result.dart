@@ -46,6 +46,7 @@ class ResultRow {
     required this.selected,
     required this.name,
     required this.contactId,
+    this.candidates = const [],
     required this.phone,
     required this.amount,
     required this.currency,
@@ -74,6 +75,9 @@ class ResultRow {
 
   /// The customer or contact the name was matched to.
   final String? contactId;
+
+  /// The customers the line could be, when the server is not sure of one.
+  final List<String> candidates;
   final FieldReading<String> phone;
 
   /// The amount in minor units of [currency].

@@ -367,6 +367,9 @@
   "errCaptureDisabled": "قراءة الصور متوقفة مؤقتاً. الإدخال اليدوي يعمل كالمعتاد.",
   "reviewConfirm": "تأكيد",
   "reviewConfirmed": "تم التأكيد",
+  "reviewWrittenInNotebook": "المكتوب في الدفتر: {text}",
+  "@reviewWrittenInNotebook": {"placeholders": {"text": {"type": "String"}}},
+  "reviewPickCustomer": "من هو؟ اختر من زبائنك:",
   "reviewConfirmAllPlain": "تأكيد كل السطور العادية",
   "reviewNeedConfirm": "أكّد {count} سطراً للمتابعة",
   "@reviewNeedConfirm": {

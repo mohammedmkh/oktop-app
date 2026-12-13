@@ -23,6 +23,8 @@ class ReviewRow {
     required this.note,
     required this.businessDate,
     required this.doubtful,
+    this.written = '',
+    this.candidates = const [],
     this.kind = 'payment',
     this.confirmed = false,
   });
@@ -35,6 +37,8 @@ class ReviewRow {
         selected: r.selected,
         name: r.name.value ?? r.name.raw ?? '',
         contactId: r.contactId,
+        written: (r.name.raw ?? '').trim(),
+        candidates: r.candidates,
         // the app asks for no phone and no channel here: a phone written on the page goes to the note
         phone: '',
         amount: r.amount.value,
@@ -46,11 +50,12 @@ class ReviewRow {
             r.phone.value ?? r.phone.raw ?? ''),
         businessDate: pageDate,
         kind: r.kind.value ?? 'payment',
-        // a line the reading is sure of is ready to save; a doubtful one waits for the vendor's tap
-        confirmed: !(r.name.isUncertain ||
-            r.amount.isUncertain ||
-            r.amount.value == null ||
-            r.kind.isUncertain),
+        // a plain cash line the reading is sure of needs no extra confirmation; the others wait for the vendor's tap
+        confirmed: (r.kind.value ?? 'payment') == 'payment' &&
+            !(r.name.isUncertain ||
+                r.amount.isUncertain ||
+                r.amount.value == null ||
+                r.kind.isUncertain),
         doubtful: {
           if (r.kind.isUncertain) ReviewField.kind,
           if (r.name.isUncertain) ReviewField.name,
@@ -74,6 +79,12 @@ class ReviewRow {
   /// Will this line be saved?
   final bool selected;
   final String name;
+
+  /// The name as it is written on the page.
+  final String written;
+
+  /// The customers it could be, when none is sure: the vendor picks.
+  final List<String> candidates;
 
   /// The existing customer or contact the name was matched to.
   final String? contactId;
@@ -149,6 +160,8 @@ class ReviewRow {
         amount: clearAmount ? null : (amount ?? this.amount),
         currency: currency,
         channelId: clearChannel ? null : (channelId ?? this.channelId),
+        written: written,
+        candidates: candidates,
         status: status ?? this.status,
         note: note ?? this.note,
         businessDate: businessDate ?? this.businessDate,

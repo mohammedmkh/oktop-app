@@ -83,7 +83,6 @@ class ReviewView extends StatelessWidget {
                           context: reviewContext,
                           needsFix: state.rowNeedsFix(row),
                           enabled: !saving,
-                          open: state.open.contains(row.rowIndex),
                           suggestions:
                               state.suggestions[row.rowIndex] ?? const [],
                           awaiting: row.awaitsConfirmation(
@@ -101,6 +100,16 @@ class ReviewView extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      if (state.awaitingPlainCount > 1)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: OutlinedButton(
+                            onPressed: saving
+                                ? null
+                                : context.read<ReviewCubit>().confirmAllPlain,
+                            child: Text(t.reviewConfirmAllPlain),
+                          ),
+                        ),
                       FilledButton(
                         onPressed: state.canSaveNow && !saving
                             ? () => context.read<ReviewCubit>().save()
@@ -179,11 +188,7 @@ class _RowCard extends StatelessWidget {
     required this.enabled,
     required this.suggestions,
     required this.awaiting,
-    required this.open,
   });
-
-  /// The editor is open; a closed line shows what will be saved in one glance.
-  final bool open;
 
   final ReviewRow row;
   final ReviewContext context;
@@ -239,8 +244,6 @@ class _RowCard extends StatelessWidget {
       );
     }
 
-    if (!open && !needsFix) return _summary(buildContext, t, cubit, exponent);
-
     return Card(
       elevation: 0,
       shape: RoundedRectangleBorder(
@@ -264,15 +267,8 @@ class _RowCard extends StatelessWidget {
                       ? (v) => cubit.setSelected(row.rowIndex, v ?? false)
                       : null,
                 ),
-                Expanded(
-                  child: Text(t.reviewRowNumber(row.rowIndex + 1),
-                      style: Theme.of(buildContext).textTheme.titleSmall),
-                ),
-                if (!needsFix)
-                  IconButton(
-                    onPressed: () => cubit.toggle(row.rowIndex),
-                    icon: const Icon(Icons.expand_less),
-                  ),
+                Text(t.reviewRowNumber(row.rowIndex + 1),
+                    style: Theme.of(buildContext).textTheme.titleSmall),
               ],
             ),
             // what the line is: it decides where the line goes
@@ -301,6 +297,21 @@ class _RowCard extends StatelessWidget {
                 ),
                 onChanged: (v) => cubit.setName(row.rowIndex, v),
               ),
+              // what the notebook says, when the field shows something else (the customer's recorded name)
+              if (row.written.isNotEmpty && row.written != row.name.trim())
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(t.reviewWrittenInNotebook(row.written),
+                      style: Theme.of(buildContext).textTheme.bodySmall),
+                ),
+              if (row.contactId == null &&
+                  row.candidates.isNotEmpty &&
+                  suggestions.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(t.reviewPickCustomer,
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                ),
               // the customers that look like what was typed: tap one instead of retyping
               // at most 20, as a short scrolling list: the vendor keeps typing to narrow it down
               if (suggestions.isNotEmpty && row.contactId == null)
@@ -405,79 +416,6 @@ class _RowCard extends StatelessWidget {
                 ),
             ],
           ],
-        ),
-      ),
-    );
-  }
-
-  /// The line in one glance: name, amount and what it is. A doubtful one is coloured and waits for the tap.
-  Widget _summary(BuildContext buildContext, AppLocalizations t,
-      ReviewCubit cubit, int exponent) {
-    final debtLike = context.debts || row.needsCustomer;
-    final kind = context.debts && row.kind == 'payment' ? 'debt' : row.kind;
-    final title = Theme.of(buildContext).textTheme.titleMedium;
-    Widget chip(String text, [Color color = AppColors.brand]) => Container(
-          padding:
-              const EdgeInsetsDirectional.symmetric(horizontal: 8, vertical: 2),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Text(text, style: TextStyle(color: color, fontSize: 12)),
-        );
-    return Card(
-      elevation: 0,
-      color: awaiting ? AppColors.unconfirmed.withValues(alpha: 0.12) : null,
-      child: InkWell(
-        onTap: enabled ? () => cubit.toggle(row.rowIndex) : null,
-        borderRadius: BorderRadius.circular(AppTheme.radius),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(row.name.isEmpty ? t.unknownName : row.name,
-                        style: title),
-                  ),
-                  Text(
-                      row.amount == null
-                          ? '—'
-                          : '${Money.format(row.amount!, exponent: exponent)} ${row.currency}',
-                      style: title),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 6,
-                runSpacing: 4,
-                children: [
-                  chip(kind == 'payment'
-                      ? t.entryKindIncome
-                      : t.entryKind(kind)),
-                  if (debtLike && row.name.trim().isNotEmpty)
-                    chip(row.contactId != null
-                        ? t.reviewKnownCustomer
-                        : t.reviewNewCustomer),
-                  if (row.note.isNotEmpty) chip(row.note),
-                  if (!row.selected) chip(t.reviewRowSkipped, AppColors.voided),
-                  if (awaiting) chip(t.reviewRowDoubt, AppColors.unconfirmed),
-                ],
-              ),
-              if (awaiting)
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: TextButton.icon(
-                    onPressed:
-                        enabled ? () => cubit.confirm(row.rowIndex) : null,
-                    icon: const Icon(Icons.check),
-                    label: Text(t.reviewConfirm),
-                  ),
-                ),
-            ],
-          ),
         ),
       ),
     );
