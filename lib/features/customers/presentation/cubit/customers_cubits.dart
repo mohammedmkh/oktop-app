@@ -12,12 +12,16 @@ import 'package:oktop_app/features/entries/domain/usecases/entries_usecases.dart
 /// Which people the debts book lists.
 enum PeopleFilter { all, owing, late, settled }
 
+/// Their order: the latest movement first, or the latest added first.
+enum PeopleSort { lastMove, newest }
+
 class CustomersListState {
   const CustomersListState({
     this.people,
     this.kind = 'customer',
     this.search = '',
     this.filter = PeopleFilter.all,
+    this.sort = PeopleSort.lastMove,
     this.movedThisMonth = const {},
   });
 
@@ -26,6 +30,7 @@ class CustomersListState {
   final String kind;
   final String search;
   final PeopleFilter filter;
+  final PeopleSort sort;
 
   /// Repayments received from the customers (or paid to the traders) since the first of the month, per currency.
   final Map<String, int> movedThisMonth;
@@ -42,7 +47,7 @@ class CustomersListState {
         now.difference(last.toLocal()).inDays >= lateAfterDays;
   }
 
-  /// What the list shows: the search, then the filter.
+  /// What the list shows: the search, then the filter, in the chosen order.
   List<CustomerItem>? get visible {
     final all = people;
     if (all == null) return null;
@@ -58,7 +63,15 @@ class CustomersListState {
               PeopleFilter.settled => c.standing != CustomerStanding.owes,
             })
           c
-    ];
+    ]..sort(_order);
+  }
+
+  int _order(CustomerItem a, CustomerItem b) {
+    // ids are made in time order, so a later one was added later
+    if (sort == PeopleSort.newest) return b.id.compareTo(a.id);
+    // no movement at all comes last; one not sent yet counts
+    final last = (b.lastEntryAt ?? '').compareTo(a.lastEntryAt ?? '');
+    return last != 0 ? last : a.name.compareTo(b.name);
   }
 
   /// What all of them owe (traders: what the vendor owes them), per currency, the default currency first.
@@ -86,6 +99,7 @@ class CustomersListState {
     String? kind,
     String? search,
     PeopleFilter? filter,
+    PeopleSort? sort,
     Map<String, int>? movedThisMonth,
   }) =>
       CustomersListState(
@@ -93,6 +107,7 @@ class CustomersListState {
         kind: kind ?? this.kind,
         search: search ?? this.search,
         filter: filter ?? this.filter,
+        sort: sort ?? this.sort,
         movedThisMonth: movedThisMonth ?? this.movedThisMonth,
       );
 }
@@ -119,7 +134,10 @@ class CustomersListCubit extends Cubit<CustomersListState> {
     _people?.cancel();
     _month?.cancel();
     emit(CustomersListState(
-        kind: kind, search: state.search, filter: state.filter));
+        kind: kind,
+        search: state.search,
+        filter: state.filter,
+        sort: state.sort));
     _people = watchCustomersUseCase(kind: kind)
         .listen((p) => emit(state.copyWith(people: p)));
     final now = _clock();
@@ -147,6 +165,8 @@ class CustomersListCubit extends Cubit<CustomersListState> {
   void setSearch(String text) => emit(state.copyWith(search: text));
 
   void setFilter(PeopleFilter f) => emit(state.copyWith(filter: f));
+
+  void setSort(PeopleSort s) => emit(state.copyWith(sort: s));
 
   @override
   Future<void> close() {

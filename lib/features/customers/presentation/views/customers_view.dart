@@ -77,6 +77,23 @@ class CustomersView extends StatelessWidget {
                           state.traders ? t.searchTraders : t.searchCustomers,
                       prefixIcon:
                           const Icon(Icons.search, color: AppColors.ink3),
+                      suffixIcon: PopupMenuButton<PeopleSort>(
+                        tooltip: t.sortPeople,
+                        icon:
+                            const Icon(Icons.swap_vert, color: AppColors.brand),
+                        initialValue: state.sort,
+                        onSelected: cubit.setSort,
+                        itemBuilder: (_) => [
+                          for (final s in PeopleSort.values)
+                            CheckedPopupMenuItem(
+                              value: s,
+                              checked: state.sort == s,
+                              child: Text(s == PeopleSort.newest
+                                  ? t.sortNewest
+                                  : t.sortLastMove),
+                            ),
+                        ],
+                      ),
                       isDense: true,
                     ),
                   ),

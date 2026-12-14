@@ -1613,6 +1613,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchCustomers => 'ابحث بالاسم أو رقم الجوال';
 
   @override
+  String get sortPeople => 'الترتيب';
+
+  @override
+  String get sortLastMove => 'آخر حركة';
+
+  @override
+  String get sortNewest => 'الأحدث إضافة';
+
+  @override
   String get searchTraders => 'ابحث عن تاجر';
 
   @override

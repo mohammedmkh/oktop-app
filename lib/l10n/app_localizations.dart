@@ -2998,6 +2998,24 @@ abstract class AppLocalizations {
   /// **'ابحث بالاسم أو رقم الجوال'**
   String get searchCustomers;
 
+  /// No description provided for @sortPeople.
+  ///
+  /// In ar, this message translates to:
+  /// **'الترتيب'**
+  String get sortPeople;
+
+  /// No description provided for @sortLastMove.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر حركة'**
+  String get sortLastMove;
+
+  /// No description provided for @sortNewest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحدث إضافة'**
+  String get sortNewest;
+
   /// No description provided for @searchTraders.
   ///
   /// In ar, this message translates to:
