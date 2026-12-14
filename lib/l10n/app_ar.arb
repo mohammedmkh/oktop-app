@@ -383,6 +383,7 @@
     }
   },
   "reviewNewCustomer": "عميل جديد سيُضاف إلى دفترك",
+  "reviewNotCustomer": "ليس من زبائنك",
   "reviewKindLabel": "نوع السطر",
   "reviewGuideTooltip": "كيف أكتب الصفحة؟",
   "guideTitle": "كيف أكتب الصفحة؟",

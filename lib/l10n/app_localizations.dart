@@ -1696,6 +1696,12 @@ abstract class AppLocalizations {
   /// **'عميل جديد سيُضاف إلى دفترك'**
   String get reviewNewCustomer;
 
+  /// No description provided for @reviewNotCustomer.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس من زبائنك'**
+  String get reviewNotCustomer;
+
   /// No description provided for @reviewKindLabel.
   ///
   /// In ar, this message translates to:

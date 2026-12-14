@@ -884,6 +884,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reviewNewCustomer => 'عميل جديد سيُضاف إلى دفترك';
 
   @override
+  String get reviewNotCustomer => 'ليس من زبائنك';
+
+  @override
   String get reviewKindLabel => 'نوع السطر';
 
   @override

@@ -223,6 +223,11 @@ class _RowCard extends StatelessWidget {
     final exponent = context.exponents[row.currency] ?? 2;
     // a debt or a repayment (and any line of the old debts notebook) belongs to a customer
     final debtLike = context.debts || row.needsCustomer;
+    // a debt or a repayment is linked on saving to a customer of the same name; other lines only when picked
+    final known = row.contactId != null ||
+        (debtLike &&
+            ContactMatcher.find(context.contacts, name: row.name, phone: '') !=
+                null);
     final expense = row.kind == 'expense';
 
     // a line the notebook already shows as recorded or crossed out: faded and off, one tap brings it back
@@ -292,11 +297,14 @@ class _RowCard extends StatelessWidget {
                   // the customer found in the list is told inside the field itself
                   hintText:
                       suggestions.isNotEmpty ? suggestions.first.name : null,
-                  suffixIcon: row.contactId != null
+                  // a customer of yours or not, told at a glance
+                  suffixIcon: known
                       ? const Icon(Icons.how_to_reg, color: AppColors.income)
-                      : null,
-                  helperText:
-                      row.contactId != null ? t.reviewKnownCustomer : null,
+                      : row.name.trim().isEmpty
+                          ? null
+                          : const Icon(Icons.person_off_outlined,
+                              color: AppColors.payable),
+                  helperText: known ? t.reviewKnownCustomer : null,
                 ),
                 onChanged: (v) => cubit.setName(row.rowIndex, v),
               ),
@@ -338,19 +346,21 @@ class _RowCard extends StatelessWidget {
                     ],
                   ),
                 ),
-              // no matching customer: the name is added as a new one when the page is saved
-              if (debtLike &&
-                  row.contactId == null &&
-                  row.name.trim().isNotEmpty)
+              // no matching customer: a debt or a repayment adds the name as a new one, any other line only keeps it
+              if (!known && row.name.trim().isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Row(
                     children: [
-                      const Icon(Icons.person_add_alt,
-                          size: 16, color: AppColors.brand),
+                      Icon(
+                          debtLike
+                              ? Icons.person_add_alt
+                              : Icons.person_off_outlined,
+                          size: 16,
+                          color: AppColors.payable),
                       const SizedBox(width: 6),
-                      Text(t.reviewNewCustomer,
-                          style: const TextStyle(color: AppColors.brand)),
+                      Text(debtLike ? t.reviewNewCustomer : t.reviewNotCustomer,
+                          style: const TextStyle(color: AppColors.payable)),
                     ],
                   ),
                 ),

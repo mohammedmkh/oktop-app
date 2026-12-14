@@ -83,8 +83,11 @@ class ReviewRow {
   }
 
   static String _noteWithPhone(String note, String phone) {
-    final n = note.trim();
-    final p = phone.trim();
+    // digits as the amounts are shown: the app's font draws the Eastern ones badly in a sum
+    String western(String s) => s.replaceAllMapped(
+        RegExp('[٠-٩۰-۹]'), (m) => '${m[0]!.codeUnitAt(0) & 0xF}');
+    final n = western(note.trim());
+    final p = western(phone.trim());
     final all = p.isEmpty || n.contains(p) ? n : (n.isEmpty ? p : '$n - $p');
     return all.length > maxNoteText ? all.substring(0, maxNoteText) : all;
   }
