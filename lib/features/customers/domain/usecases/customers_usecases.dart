@@ -1,3 +1,4 @@
+import 'package:oktop_app/features/customers/domain/entities/deleted_person.dart';
 import 'package:dartz/dartz.dart';
 import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/features/customers/domain/entities/customer_item.dart';
@@ -70,4 +71,12 @@ class RestoreCustomerUseCase {
 
   Future<Either<Failure, void>> call(String id) =>
       repository.restoreCustomer(id);
+}
+
+class WatchDeletedUseCase {
+  WatchDeletedUseCase({required this.repository});
+
+  final CustomersRepository repository;
+
+  Stream<List<DeletedPerson>> call() => repository.watchDeleted();
 }

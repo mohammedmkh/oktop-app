@@ -67,7 +67,7 @@ class CustomerView extends StatelessWidget {
       '${t.statementTitle} · ${c.name}',
       if (business.isNotEmpty) business,
       '',
-      for (final e in entries.take(40))
+      for (final e in entries.where((e) => !e.refused).take(40))
         '${e.businessDate}  ${_kindWord(t, e.entryKind, c.isTrader)}  ${Money.show(e.amount, exponent: e.exponent, currency: e.currency)}${e.note.isEmpty ? '' : '  (${e.note})'}',
       '',
       for (final b in c.balances)
@@ -379,18 +379,23 @@ Future<void> _confirmDelete(BuildContext context, CustomerItem person) async {
   final hasHistory = (cubit.state.entries?.isNotEmpty ?? false) ||
       person.balances.isNotEmpty ||
       person.lastEntryAt != null;
-  final owed = [
-    for (final b in person.balances)
-      if (b.amount != 0)
-        Money.show(b.amount.abs(), exponent: b.exponent, currency: b.currency)
-  ].join(' + ');
+  // what deleting writes off: a loss when they owe, a gain when the business owes them (Z236)
+  String sum({required bool loss}) => [
+        for (final b in person.balances)
+          if (b.amount != 0 && ((b.amount > 0) != person.isTrader) == loss)
+            Money.show(b.amount.abs(),
+                exponent: b.exponent, currency: b.currency)
+      ].join(' + ');
+  final lost = sum(loss: true);
+  final gained = sum(loss: false);
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(t.personDeleteTitle(person.name)),
       content: hasHistory
           ? Text([
-              if (owed.isNotEmpty) t.personDeleteOwed(owed),
+              if (lost.isNotEmpty) t.personDeleteLoss(lost),
+              if (gained.isNotEmpty) t.personDeleteGain(gained),
               t.personDeleteBody,
             ].join('\n\n'))
           : null,
@@ -545,7 +550,9 @@ class _Timeline extends StatelessWidget {
     String? day;
     for (final e in entries) {
       final after = running[e.currency] ?? 0;
-      final delta = e.entryKind == 'debt'
+      final delta = e.refused
+          ? 0
+          : e.entryKind == 'debt'
           ? e.amount
           : e.entryKind == 'repayment'
               ? -e.amount
@@ -657,6 +664,10 @@ class _MoveTile extends StatelessWidget {
                       Text(CustomerView._kindWord(t, entry.entryKind, trader),
                           style: const TextStyle(
                               fontSize: 14.5, fontWeight: FontWeight.w600)),
+                      if (entry.refused)
+                        Text(t.entryRefused,
+                            style: const TextStyle(
+                                fontSize: 12, color: AppColors.expense)),
                       if (sub.isNotEmpty)
                         Text(sub,
                             maxLines: 1,

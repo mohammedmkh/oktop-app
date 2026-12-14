@@ -1675,11 +1675,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get personDelete => 'حذف';
 
   @override
-  String personRemovedName(String name) {
-    return '$name (محذوف)';
-  }
-
-  @override
   String get currenciesChooseHint =>
       'اختر العملات التي تظهر لك عند التسجيل. الأرصدة القديمة تبقى ظاهرة.';
 
@@ -1694,13 +1689,54 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String personDeleteOwed(String amount) {
-    return 'رصيده الآن $amount.';
+  String personDeleteLoss(String amount) {
+    return 'عليه $amount. إذا حذفته يُسجَّل المبلغ خسارة.';
+  }
+
+  @override
+  String personDeleteGain(String amount) {
+    return 'له $amount عندك. إذا حذفته يُسجَّل المبلغ ربحاً.';
   }
 
   @override
   String get personDeleteBody =>
-      'يختفي من القائمة على جوالك، وتبقى حركاته محفوظة على السيرفر.';
+      'يختفي من قوائمك، ويمكنك استرجاعه من «المحذوفين» في صفحة المزيد.';
+
+  @override
+  String get deletedTitle => 'المحذوفين';
+
+  @override
+  String get deletedHint => 'من حذفتهم، ويمكن استرجاعهم';
+
+  @override
+  String get deletedEmpty => 'لا يوجد محذوفون';
+
+  @override
+  String get deletedRestore => 'استرجاع';
+
+  @override
+  String deletedRestored(String name) {
+    return 'رجع $name. يظهر بعد المزامنة.';
+  }
+
+  @override
+  String deletedLoss(String amount) {
+    return 'خسارة $amount';
+  }
+
+  @override
+  String deletedGain(String amount) {
+    return 'ربح $amount';
+  }
+
+  @override
+  String get reportWrittenOff => 'ديون مشطوبة (خسارة)';
+
+  @override
+  String get reportForgiven => 'أرباح من حسابات محذوفة';
+
+  @override
+  String get entryRefused => 'لم يُقبل — غير محسوب';
 
   @override
   String get backupTitle => 'نسخة احتياطية';

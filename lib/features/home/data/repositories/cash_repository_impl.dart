@@ -1,9 +1,9 @@
-import 'package:drift/drift.dart';
 import 'package:oktop_app/core/database/local/app_database.dart';
 import 'package:oktop_app/features/currencies/domain/repositories/currencies_repository.dart';
 import 'package:oktop_app/features/home/domain/entities/cash_figure.dart';
 import 'package:oktop_app/features/home/domain/repositories/cash_repository.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_state_store.dart';
+import 'package:oktop_app/features/sync/data/datasources/unreflected_entries.dart';
 
 class CashRepositoryImpl extends CashRepository {
   CashRepositoryImpl({
@@ -19,7 +19,7 @@ class CashRepositoryImpl extends CashRepository {
   @override
   Stream<List<CashFigure>> watchCash() => db
       .customSelect('select 1',
-          readsFrom: {db.syncState, db.outbox, db.contacts})
+          readsFrom: {db.syncState, db.outbox, db.contacts, db.transactions})
       .watch()
       .asyncMap((_) => _figures());
 
@@ -41,34 +41,30 @@ class CashRepositoryImpl extends CashRepository {
         );
       }
     }
-    // what the phone recorded and has not sent yet is not in the server's figures
-    final pending = await (db.select(db.outbox)
-          ..where(
-              (t) => t.kind.equals('transaction') & t.state.equals('pending')))
-        .get();
+    // what the phone recorded, edited or cancelled is not in the server's figures yet
     final traders = {
       for (final c in await (db.select(db.contacts)
             ..where((t) => t.kind.equals('trader')))
           .get())
         c.id
     };
-    for (final row in pending) {
-      final p = row.payload;
-      final code = p['currency'] as String?;
-      final amount = (p['amount'] as num?)?.toInt();
-      if (code == null || amount == null) continue;
-      final kind = p['entryKind'] as String? ?? 'payment';
-      final status = p['status'] as String? ?? 'confirmed';
-      final sums = byCurrency.putIfAbsent(code, _Sums.new);
-      if (kind == 'expense' ||
-          (kind == 'repayment' && traders.contains(p['contactId']))) {
-        sums.expense += amount;
-      } else if (kind == 'repayment') {
-        sums.income += amount;
-      } else if (kind == 'payment' &&
-          (status == 'confirmed' || status == 'unverified')) {
-        sums.income += amount;
+    void add(EntrySnapshot? e, int sign) {
+      if (e == null || e.currency.isEmpty) return;
+      final sums = byCurrency.putIfAbsent(e.currency, _Sums.new);
+      if (e.kind == 'expense' ||
+          (e.kind == 'repayment' && traders.contains(e.contactId))) {
+        sums.expense += sign * e.amount;
+      } else if (e.kind == 'repayment') {
+        sums.income += sign * e.amount;
+      } else if (e.kind == 'payment' &&
+          (e.status == 'confirmed' || e.status == 'unverified')) {
+        sums.income += sign * e.amount;
       }
+    }
+
+    for (final c in await UnreflectedEntries(db).changes()) {
+      add(c.before, -1);
+      add(c.now, 1);
     }
 
     final mine = await currencies.read();

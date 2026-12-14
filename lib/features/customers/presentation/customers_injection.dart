@@ -1,3 +1,4 @@
+import 'package:oktop_app/features/customers/presentation/cubit/deleted_cubit.dart';
 import 'package:oktop_app/core/database/local/app_database.dart';
 import 'package:oktop_app/core/services/service_locator.dart';
 import 'package:oktop_app/features/customers/data/repositories/customers_repository_impl.dart';
@@ -30,6 +31,8 @@ void initCustomersDependencies() {
   getIt
       .registerLazySingleton(() => RestoreCustomerUseCase(repository: getIt()));
 
+  getIt.registerLazySingleton(() => WatchDeletedUseCase(repository: getIt()));
+
   getIt.registerLazySingleton<StatementRepository>(
       () => StatementRepositoryImpl());
   getIt.registerLazySingleton(
@@ -37,6 +40,8 @@ void initCustomersDependencies() {
   getIt.registerLazySingleton(() => WriteStatementUseCase(repository: getIt()));
 
   // 3. Cubits
+  getIt.registerFactory(() => DeletedCubit(
+      watchDeletedUseCase: getIt(), restoreCustomerUseCase: getIt()));
   getIt.registerFactory(() => StatementCubit(
         collectStatementEntriesUseCase: getIt(),
         writeStatementUseCase: getIt(),

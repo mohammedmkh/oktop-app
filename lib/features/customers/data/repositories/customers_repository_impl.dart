@@ -1,9 +1,11 @@
+import 'package:oktop_app/features/customers/domain/entities/deleted_person.dart';
 import 'package:dartz/dartz.dart';
 import 'package:drift/drift.dart';
 import 'package:oktop_app/core/utils/arabic_search.dart';
 import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/features/customers/domain/entities/phone_text.dart';
 import 'package:oktop_app/features/sync/data/datasources/outbox_store.dart';
+import 'package:oktop_app/features/sync/data/datasources/unreflected_entries.dart';
 import 'package:uuid/uuid.dart';
 import 'package:oktop_app/core/database/local/app_database.dart';
 import 'package:oktop_app/features/customers/domain/entities/customer_item.dart';
@@ -178,19 +180,62 @@ class CustomersRepositoryImpl extends CustomersRepository {
     );
   }
 
+  @override
+  Stream<List<DeletedPerson>> watchDeleted() =>
+      _changes.asyncMap((_) async {
+        final stored = await state.readJson(SyncStateStore.deletedPartiesKey);
+        if (stored is! List) return const <DeletedPerson>[];
+        final ctx = await _context();
+        // brought back here and not sent yet, or already back on the phone
+        final back = <Object?>{
+          for (final r in await (db.select(db.outbox)
+                ..where((t) =>
+                    t.kind.equals('contact.update') &
+                    t.state.equals('pending')))
+              .get())
+            if (r.payload['archived'] == false) r.payload['id'],
+          for (final c in await db.select(db.contacts).get()) c.id,
+        };
+        return [
+          for (final m in stored.cast<Map<String, dynamic>>())
+            if (!back.contains(m['id']))
+              DeletedPerson(
+                id: m['id'] as String,
+                name: m['name'] as String,
+                phone: m['phone'] as String? ?? '',
+                isTrader: m['kind'] == 'trader',
+                deletedAt:
+                    DateTime.parse(m['deletedAt'] as String).toLocal(),
+                closed: [
+                  for (final c in (m['closed'] as List)
+                      .cast<Map<String, dynamic>>())
+                    CurrencyAmount(
+                        currency: c['currency'] as String,
+                        exponent: ctx.exponents[c['currency']] ?? 2,
+                        amount: (c['amount'] as num).toInt()),
+                ],
+              ),
+        ];
+      });
+
   /// The people deleted in this session, kept in memory so the undo right after puts back the same row.
   final _deleted = <String, ContactRow>{};
 
   @override
   Future<Either<Failure, void>> restoreCustomer(String id) async {
+    // the undo has the row at hand; one picked from the deleted list comes back with the next sync
     final row = _deleted.remove(id);
-    if (row == null) return Left(Failure(code: 'NOT_FOUND'));
     try {
       await outbox.record(
         kind: 'contact.update',
         payload: {'id': id, 'archived': false},
-        applyLocal: () =>
-            db.into(db.contacts).insertOnConflictUpdate(row.toCompanion(true)),
+        applyLocal: () async {
+          if (row != null) {
+            await db
+                .into(db.contacts)
+                .insertOnConflictUpdate(row.toCompanion(true));
+          }
+        },
       );
       return const Right(null);
     } on SubscriptionInactiveException {
@@ -246,61 +291,22 @@ class CustomersRepositoryImpl extends CustomersRepository {
           c['code'] as String: (c['exponent'] as num).toInt(),
     };
     final pending = <String, Map<String, int>>{};
-    void add(String? contact, String? kind, String? currency, int? amount,
-        int sign) {
-      if (contact == null || currency == null || amount == null) return;
-      if (kind != 'debt' && kind != 'repayment') return;
+    void add(EntrySnapshot? e, int sign) {
+      final contact = e?.contactId;
+      if (e == null || contact == null) return;
+      if (e.kind != 'debt' && e.kind != 'repayment') return;
       final byCurrency = pending.putIfAbsent(contact, () => {});
-      byCurrency[currency] = (byCurrency[currency] ?? 0) +
-          sign * (kind == 'debt' ? amount : -amount);
+      byCurrency[e.currency] = (byCurrency[e.currency] ?? 0) +
+          sign * (e.kind == 'debt' ? e.amount : -e.amount);
     }
 
-    final rows = await (db.select(db.outbox)
-          ..where((t) =>
-              t.kind.isIn(['transaction', 'transaction.status']) &
-              t.state.equals('pending'))
-          ..orderBy([(t) => OrderingTerm.asc(t.id)]))
-        .get();
-    final unsent = {
-      for (final r in rows)
-        if (r.kind == 'transaction' && r.payload['id'] is String)
-          r.payload['id'] as String,
-    };
-    final ids = {
-      ...unsent,
-      for (final r in rows)
-        if (r.kind == 'transaction.status')
-          r.payload['transactionId'] as String,
-    };
-    final local = {
-      for (final t in await (db.select(db.transactions)
-            ..where((t) => t.id.isIn(ids)))
-          .get())
-        t.id: t,
-    };
-    // an entry cancelled before it was sent counts for nothing
-    for (final row in rows.where((r) => r.kind == 'transaction')) {
-      final p = row.payload;
-      if (local[p['id']]?.status == 'void') continue;
-      add(p['contactId'] as String?, p['entryKind'] as String?,
-          p['currency'] as String?, (p['amount'] as num?)?.toInt(), 1);
+    // what the server's balances do not show yet: entries added, edited, cancelled or brought back here
+    final unreflected = UnreflectedEntries(db);
+    for (final c in await unreflected.changes()) {
+      add(c.before, -1);
+      add(c.now, 1);
     }
-    // an entry the server already counted, cancelled or brought back here and not sent yet: the server's balance
-    // still has the old state, so the difference is applied until the next sync brings the new balance
-    final firstChange = <String, String>{};
-    for (final row in rows.where((r) => r.kind == 'transaction.status')) {
-      firstChange.putIfAbsent(row.payload['transactionId'] as String,
-          () => row.payload['status'] as String);
-    }
-    for (final e in firstChange.entries) {
-      final t = local[e.key];
-      if (t == null || unsent.contains(e.key)) continue;
-      final serverCounts = e.value ==
-          'void'; // the first change was a cancel: the server still counted it
-      final localCounts = t.status != 'void';
-      add(t.contactId, t.entryKind, t.currency, t.amount,
-          (localCounts ? 1 : 0) - (serverCounts ? 1 : 0));
-    }
+    final refused = await unreflected.refusedIds();
     // what each customer took on credit since the first of this month, and the limit the vendor set (a warning only)
     final settings = await state.readJson(SyncStateStore.settingsKey);
     final rawLimit = settings is Map ? settings['monthlyDebtLimit'] : null;
@@ -317,7 +323,7 @@ class CustomersRepositoryImpl extends CustomersRepository {
                 t.businessDate.isBiggerOrEqualValue(from) &
                 t.contactId.isNotNull()))
           .get();
-      for (final d in debts) {
+      for (final d in debts.where((d) => !refused.contains(d.id))) {
         monthTaken[d.contactId!] = (monthTaken[d.contactId!] ?? 0) + d.amount;
       }
     }

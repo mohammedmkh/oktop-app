@@ -58,6 +58,8 @@ class SyncRepositoryImpl extends SyncRepository {
       // what the phone made goes first, so the pull that follows already brings the server's view of it
       await _push();
       if (!first) await _pull(); // a snapshot is already up to date
+      // the figures that just arrived include everything that was sent
+      await outbox.settle();
       await state.markSynced(_clock());
       _progress.add(null);
       // old, settled entries that the server has leave the phone (at most once a day); never worth failing a sync
@@ -97,6 +99,7 @@ class SyncRepositoryImpl extends SyncRepository {
     await state.writeJson(SyncStateStore.settingsKey, data['settings']);
     await state.writeJson(SyncStateStore.currenciesKey, data['currencies']);
     await state.writeJson(SyncStateStore.cashKey, data['cash']);
+    await _keepDeleted(data);
     await _writeFlags(data);
     await state.writeJson(SyncStateStore.entitlementsKey, data['entitlements']);
     await state.write(SyncStateStore.localWindowDaysKey,
@@ -192,9 +195,18 @@ class SyncRepositoryImpl extends SyncRepository {
       }
       await state.writeJson(SyncStateStore.currenciesKey, data['currencies']);
       await state.writeJson(SyncStateStore.cashKey, data['cash']);
+      await _keepDeleted(data);
       await _writeFlags(data);
       await state.setCursor(_whole(data['nextCursor']));
       hasMore = data['hasMore'] == true;
+    }
+  }
+
+  /// The deleted people with what was written off with each; an older server sends none.
+  Future<void> _keepDeleted(Map<String, dynamic> data) async {
+    if (data['deletedParties'] is List) {
+      await state.writeJson(
+          SyncStateStore.deletedPartiesKey, data['deletedParties']);
     }
   }
 

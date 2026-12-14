@@ -1,3 +1,5 @@
+import 'package:oktop_app/features/customers/presentation/cubit/deleted_cubit.dart';
+import 'package:oktop_app/features/customers/presentation/views/deleted_view.dart';
 import 'package:oktop_app/features/reports/presentation/views/reports_view.dart';
 import 'package:oktop_app/features/reports/presentation/cubit/reports_cubit.dart';
 import 'package:oktop_app/features/home/presentation/views/home_view.dart';
@@ -140,6 +142,13 @@ final GoRouter router = GoRouter(
           BlocProvider(create: (context) => getIt<BusinessInfoCubit>()..load()),
         ],
         child: const ReportsView(),
+      ),
+    ),
+    GoRoute(
+      path: "/deleted",
+      builder: (context, state) => BlocProvider(
+        create: (context) => getIt<DeletedCubit>(),
+        child: const DeletedView(),
       ),
     ),
     GoRoute(

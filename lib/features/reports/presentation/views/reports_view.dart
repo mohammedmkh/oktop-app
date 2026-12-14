@@ -36,7 +36,8 @@ class ReportsView extends StatelessWidget {
 
   static String _text(AppLocalizations t, ReportsState s, String business) {
     final f = s.figures!;
-    String m(int v) => Money.show(v, exponent: f.exponent, currency: f.currency);
+    String m(int v) =>
+        Money.show(v, exponent: f.exponent, currency: f.currency);
     return [
       '${t.navReports} · ${_periodName(t, s.period)}',
       if (business.isNotEmpty) business,
@@ -56,10 +57,12 @@ class ReportsView extends StatelessWidget {
     final today = DateTime(now.year, now.month, now.day);
     final range = await showDateRangePicker(
       context: context,
-      firstDate: today.subtract(const Duration(days: ReportsCubit.windowDays - 1)),
+      firstDate:
+          today.subtract(const Duration(days: ReportsCubit.windowDays - 1)),
       lastDate: today,
     );
-    if (range != null) cubit.setPeriod(ReportPeriod.custom, from: range.start, to: range.end);
+    if (range != null)
+      cubit.setPeriod(ReportPeriod.custom, from: range.start, to: range.end);
   }
 
   @override
@@ -77,17 +80,26 @@ class ReportsView extends StatelessWidget {
                   slivers: [
                     SliverToBoxAdapter(child: _Top(state: s, info: info)),
                     SliverToBoxAdapter(child: _Counters(state: s)),
-                    if (s.overview!.top.isNotEmpty) SliverToBoxAdapter(child: _TopDebtors(state: s, business: info?.name ?? '')),
+                    if (s.overview!.top.isNotEmpty)
+                      SliverToBoxAdapter(
+                          child: _TopDebtors(
+                              state: s, business: info?.name ?? '')),
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(16, 18, 16, 8),
-                        child: Text(t.reportPeriodTitle, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                        child: Text(t.reportPeriodTitle,
+                            style: const TextStyle(
+                                fontSize: 15, fontWeight: FontWeight.w700)),
                       ),
                     ),
+                    if (s.writtenOff > 0 || s.forgiven > 0)
+                      SliverToBoxAdapter(child: _Closed(state: s)),
                     SliverToBoxAdapter(
                       child: _Periods(
                         selected: s.period,
-                        onPick: (p) => p == ReportPeriod.custom ? _pickRange(context) : cubit.setPeriod(p),
+                        onPick: (p) => p == ReportPeriod.custom
+                            ? _pickRange(context)
+                            : cubit.setPeriod(p),
                       ),
                     ),
                     SliverToBoxAdapter(
@@ -96,14 +108,17 @@ class ReportsView extends StatelessWidget {
                         child: Text(
                           '${t.reportRange(s.from, s.to)} · ${Money.symbol(s.currency ?? '')}',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 11.5, color: AppColors.ink3),
+                          style: const TextStyle(
+                              fontSize: 11.5, color: AppColors.ink3),
                         ),
                       ),
                     ),
                     SliverToBoxAdapter(child: _Tiles(state: s)),
-                    if (s.figures!.collectionRate != null) SliverToBoxAdapter(child: _Collection(state: s)),
+                    if (s.figures!.collectionRate != null)
+                      SliverToBoxAdapter(child: _Collection(state: s)),
                     SliverToBoxAdapter(child: _Chart(state: s)),
-                    if (s.active.isNotEmpty) SliverToBoxAdapter(child: _Active(state: s)),
+                    if (s.active.isNotEmpty)
+                      SliverToBoxAdapter(child: _Active(state: s)),
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
@@ -121,7 +136,9 @@ class ReportsView extends StatelessWidget {
                               children: [
                                 const Icon(Icons.search, color: AppColors.ink3),
                                 const SizedBox(width: 8),
-                                Text(t.reportSearch(s.count), style: const TextStyle(color: AppColors.ink3)),
+                                Text(t.reportSearch(s.count),
+                                    style:
+                                        const TextStyle(color: AppColors.ink3)),
                               ],
                             ),
                           ),
@@ -132,8 +149,10 @@ class ReportsView extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
                         child: FilledButton.icon(
-                          style: FilledButton.styleFrom(backgroundColor: const Color(0xFF25D366)),
-                          onPressed: () => OpenLink.whatsapp(_text(t, s, info?.name ?? '')),
+                          style: FilledButton.styleFrom(
+                              backgroundColor: const Color(0xFF25D366)),
+                          onPressed: () =>
+                              OpenLink.whatsapp(_text(t, s, info?.name ?? '')),
                           icon: const Icon(Icons.send),
                           label: Text(t.reportSendWhatsapp),
                         ),
@@ -158,21 +177,32 @@ class _Top extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
     final o = state.overview!;
-    String m(int v) => Money.show(v, exponent: o.exponent, currency: o.currency, whole: true);
+    String m(int v) =>
+        Money.show(v, exponent: o.exponent, currency: o.currency, whole: true);
     final net = o.customersOwe - o.owedToTraders;
-    Widget box(String label, String value, String sub, Color bg, Color fg) => Expanded(
+    Widget box(String label, String value, String sub, Color bg, Color fg) =>
+        Expanded(
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
-            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(
+                color: bg, borderRadius: BorderRadius.circular(14)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: const TextStyle(fontSize: 12, color: AppColors.ink2)),
+                Text(label,
+                    style:
+                        const TextStyle(fontSize: 12, color: AppColors.ink2)),
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(value, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: fg)),
+                  child: Text(value,
+                      style: TextStyle(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w700,
+                          color: fg)),
                 ),
-                Text(sub, style: const TextStyle(fontSize: 11, color: AppColors.ink3)),
+                Text(sub,
+                    style:
+                        const TextStyle(fontSize: 11, color: AppColors.ink3)),
               ],
             ),
           ),
@@ -183,7 +213,9 @@ class _Top extends StatelessWidget {
           subtitle: info?.name,
           title: t.navReports,
           overlap: 64,
-          trailing: state.currencies.length > 1 ? _CurrencySwitch(state: state) : null,
+          trailing: state.currencies.length > 1
+              ? _CurrencySwitch(state: state)
+              : null,
         ),
         Padding(
           padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 74),
@@ -199,14 +231,18 @@ class _Top extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(t.reportNet, style: const TextStyle(fontSize: 12.5, color: AppColors.ink2)),
+                          Text(t.reportNet,
+                              style: const TextStyle(
+                                  fontSize: 12.5, color: AppColors.ink2)),
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(m(net),
                                 style: TextStyle(
                                     fontSize: 28,
                                     fontWeight: FontWeight.w700,
-                                    color: net >= 0 ? AppColors.brand : AppColors.expense)),
+                                    color: net >= 0
+                                        ? AppColors.brand
+                                        : AppColors.expense)),
                           ),
                         ],
                       ),
@@ -214,25 +250,37 @@ class _Top extends StatelessWidget {
                     const SizedBox(width: 12),
                     Flexible(
                       child: Text(t.reportNetHint,
-                          style: const TextStyle(fontSize: 11.5, color: AppColors.ink3, height: 1.5)),
+                          style: const TextStyle(
+                              fontSize: 11.5,
+                              color: AppColors.ink3,
+                              height: 1.5)),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    box(t.reportCustomersOweYou, m(o.customersOwe), t.reportAtCustomers(o.owedByCount),
-                        AppColors.expenseSoft, AppColors.expense),
+                    box(
+                        t.reportCustomersOweYou,
+                        m(o.customersOwe),
+                        t.reportAtCustomers(o.owedByCount),
+                        AppColors.expenseSoft,
+                        AppColors.expense),
                     const SizedBox(width: 8),
-                    box(t.reportYouOweTraders, m(o.owedToTraders), t.reportToTraders(o.traderCount),
-                        AppColors.payableSoft, AppColors.payable),
+                    box(
+                        t.reportYouOweTraders,
+                        m(o.owedToTraders),
+                        t.reportToTraders(o.traderCount),
+                        AppColors.payableSoft,
+                        AppColors.payable),
                   ],
                 ),
                 if (o.cash != null) ...[
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      box(t.reportCashNow, m(o.cash!), t.reportCashFrom, AppColors.incomeSoft, AppColors.income),
+                      box(t.reportCashNow, m(o.cash!), t.reportCashFrom,
+                          AppColors.incomeSoft, AppColors.income),
                     ],
                   ),
                 ],
@@ -255,7 +303,9 @@ class _CurrencySwitch extends StatelessWidget {
     final cubit = context.read<ReportsCubit>();
     return Container(
       padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(color: const Color(0x29FFFFFF), borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(
+          color: const Color(0x29FFFFFF),
+          borderRadius: BorderRadius.circular(10)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -263,15 +313,21 @@ class _CurrencySwitch extends StatelessWidget {
             GestureDetector(
               onTap: () => cubit.setCurrency(c),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
                 decoration: BoxDecoration(
-                    color: c == state.currency ? Colors.white : Colors.transparent,
+                    color:
+                        c == state.currency ? Colors.white : Colors.transparent,
                     borderRadius: BorderRadius.circular(8)),
                 child: Text(Money.symbol(c),
                     style: TextStyle(
                         fontSize: 13,
-                        fontWeight: c == state.currency ? FontWeight.w700 : FontWeight.w400,
-                        color: c == state.currency ? AppColors.brand : const Color(0xFFE4F1EC))),
+                        fontWeight: c == state.currency
+                            ? FontWeight.w700
+                            : FontWeight.w400,
+                        color: c == state.currency
+                            ? AppColors.brand
+                            : const Color(0xFFE4F1EC))),
               ),
             ),
         ],
@@ -292,16 +348,21 @@ class _Counters extends StatelessWidget {
     Widget st(int v, String label, {bool warn = false}) => Expanded(
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-            decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(
+                color: AppColors.card, borderRadius: BorderRadius.circular(14)),
             child: Column(
               children: [
                 Text('$v',
                     style: TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.w700, color: warn && v > 0 ? AppColors.expense : AppColors.ink)),
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color:
+                            warn && v > 0 ? AppColors.expense : AppColors.ink)),
                 const SizedBox(height: 1),
                 Text(label,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 10.5, color: AppColors.ink2, height: 1.35)),
+                    style: const TextStyle(
+                        fontSize: 10.5, color: AppColors.ink2, height: 1.35)),
               ],
             ),
           ),
@@ -339,14 +400,20 @@ class _TopDebtors extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 18, 16, 8),
-          child: Text(t.reportTopDebtors, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+          child: Text(t.reportTopDebtors,
+              style:
+                  const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
         ),
         SoftCard(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           child: Column(
             children: [
               for (final c in o.top)
-                _DebtorRow(person: c, currency: o.currency, late: CustomersListState.isLate(c, now), business: business),
+                _DebtorRow(
+                    person: c,
+                    currency: o.currency,
+                    late: CustomersListState.isLate(c, now),
+                    business: business),
             ],
           ),
         ),
@@ -356,7 +423,11 @@ class _TopDebtors extends StatelessWidget {
 }
 
 class _DebtorRow extends StatelessWidget {
-  const _DebtorRow({required this.person, required this.currency, required this.late, required this.business});
+  const _DebtorRow(
+      {required this.person,
+      required this.currency,
+      required this.late,
+      required this.business});
 
   final CustomerItem person;
   final String currency;
@@ -370,7 +441,8 @@ class _DebtorRow extends StatelessWidget {
     final last = DateTime.tryParse(person.lastEntryAt ?? '')?.toLocal();
     final days = last == null ? null : DateTime.now().difference(last).inDays;
     final amounts = [
-      for (final b in person.owed) Money.show(b.amount, exponent: b.exponent, currency: b.currency)
+      for (final b in person.owed)
+        Money.show(b.amount, exponent: b.exponent, currency: b.currency)
     ].join(' + ');
     return InkWell(
       onTap: () => context.push('/customers/${person.id}'),
@@ -390,40 +462,94 @@ class _DebtorRow extends StatelessWidget {
                         child: Text(person.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                            style: const TextStyle(
+                                fontSize: 14, fontWeight: FontWeight.w600)),
                       ),
                       if (late && days != null)
                         Container(
                           margin: const EdgeInsetsDirectional.only(start: 6),
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                          decoration: BoxDecoration(color: AppColors.expenseSoft, borderRadius: BorderRadius.circular(6)),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 1),
+                          decoration: BoxDecoration(
+                              color: AppColors.expenseSoft,
+                              borderRadius: BorderRadius.circular(6)),
                           child: Text(t.lateDays(days),
-                              style: const TextStyle(fontSize: 10.5, color: AppColors.expense)),
+                              style: const TextStyle(
+                                  fontSize: 10.5, color: AppColors.expense)),
                         ),
                     ],
                   ),
-                  Text(last == null ? t.reportNoMove : t.reportLastMove('${last.day}/${last.month}'),
-                      style: const TextStyle(fontSize: 11.5, color: AppColors.ink3)),
+                  Text(
+                      last == null
+                          ? t.reportNoMove
+                          : t.reportLastMove('${last.day}/${last.month}'),
+                      style: const TextStyle(
+                          fontSize: 11.5, color: AppColors.ink3)),
                 ],
               ),
             ),
-            Text(Money.show(owed.amount, exponent: owed.exponent, currency: currency, whole: true),
-                style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: AppColors.expense)),
+            Text(
+                Money.show(owed.amount,
+                    exponent: owed.exponent, currency: currency, whole: true),
+                style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.expense)),
             const SizedBox(width: 8),
             InkWell(
               borderRadius: BorderRadius.circular(10),
-              onTap: () => OpenLink.whatsapp(t.reminderMessage(person.name, business, amounts), phone: person.phone),
+              onTap: () => OpenLink.whatsapp(
+                  t.reminderMessage(person.name, business, amounts),
+                  phone: person.phone),
               child: Container(
                 width: 32,
                 height: 32,
-                decoration: BoxDecoration(color: AppColors.whatsappSoft, borderRadius: BorderRadius.circular(10)),
-                child: const Icon(Icons.chat_rounded, size: 17, color: AppColors.whatsapp),
+                decoration: BoxDecoration(
+                    color: AppColors.whatsappSoft,
+                    borderRadius: BorderRadius.circular(10)),
+                child: const Icon(Icons.chat_rounded,
+                    size: 17, color: AppColors.whatsapp),
               ),
             ),
           ],
         ),
       ),
     );
+  }
+}
+
+/// What deleting accounts in the period lost or kept: totals only, no names.
+class _Closed extends StatelessWidget {
+  const _Closed({required this.state});
+
+  final ReportsState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final o = state.overview!;
+    Widget line(String label, int v, Color color) => Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: Row(
+            children: [
+              Expanded(
+                  child: Text(label,
+                      style: const TextStyle(
+                          fontSize: 13, color: AppColors.ink2))),
+              Text(Money.show(v, exponent: o.exponent, currency: o.currency),
+                  style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: color)),
+            ],
+          ),
+        );
+    return Column(children: [
+      if (state.writtenOff > 0)
+        line(t.reportWrittenOff, state.writtenOff, AppColors.expense),
+      if (state.forgiven > 0)
+        line(t.reportForgiven, state.forgiven, AppColors.income),
+    ]);
   }
 }
 
@@ -439,7 +565,8 @@ class _Periods extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 14),
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(
+          color: AppColors.card, borderRadius: BorderRadius.circular(14)),
       child: Row(
         children: [
           for (final p in ReportPeriod.values)
@@ -450,14 +577,18 @@ class _Periods extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                      color: p == selected ? AppColors.brand : Colors.transparent, borderRadius: BorderRadius.circular(10)),
+                      color:
+                          p == selected ? AppColors.brand : Colors.transparent,
+                      borderRadius: BorderRadius.circular(10)),
                   child: Text(ReportsView._periodName(t, p),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                           fontSize: 12.5,
-                          fontWeight: p == selected ? FontWeight.w600 : FontWeight.w400,
-                          color: p == selected ? Colors.white : AppColors.ink2)),
+                          fontWeight:
+                              p == selected ? FontWeight.w600 : FontWeight.w400,
+                          color:
+                              p == selected ? Colors.white : AppColors.ink2)),
                 ),
               ),
             ),
@@ -478,31 +609,53 @@ class _Tiles extends StatelessWidget {
     final f = state.figures!;
     final p = state.previous;
     final vs = ReportsView._vs(t, state.period);
-    String m(int v) => Money.show(v, exponent: f.exponent, currency: f.currency, whole: true);
+    String m(int v) =>
+        Money.show(v, exponent: f.exponent, currency: f.currency, whole: true);
     // «upIsBad»: more new debts or more purchases is the red direction, more repayments the green one
-    Widget tile(String label, int now, int? before, Color color, {required bool upIsBad}) {
+    Widget tile(String label, int now, int? before, Color color,
+        {required bool upIsBad}) {
       Widget? delta;
       if (before != null && before > 0) {
         final pct = ((now - before) * 100 / before).round();
-        final text = pct == 0 ? t.reportSame(vs) : (pct > 0 ? t.reportUp(pct, vs) : t.reportDown(-pct, vs));
-        final c = pct == 0 ? AppColors.ink3 : ((pct > 0) == upIsBad ? AppColors.expense : AppColors.income);
+        final text = pct == 0
+            ? t.reportSame(vs)
+            : (pct > 0 ? t.reportUp(pct, vs) : t.reportDown(-pct, vs));
+        final c = pct == 0
+            ? AppColors.ink3
+            : ((pct > 0) == upIsBad ? AppColors.expense : AppColors.income);
         delta = Text(text, style: TextStyle(fontSize: 11, color: c));
       }
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-        decoration: BoxDecoration(color: AppColors.card, borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(
+            color: AppColors.card, borderRadius: BorderRadius.circular(16)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Container(width: 8, height: 8, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3))),
+                Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                        color: color, borderRadius: BorderRadius.circular(3))),
                 const SizedBox(width: 6),
-                Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.ink2))),
+                Expanded(
+                    child: Text(label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 12, color: AppColors.ink2))),
               ],
             ),
             const SizedBox(height: 3),
-            FittedBox(fit: BoxFit.scaleDown, child: Text(m(now), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: color))),
+            FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(m(now),
+                    style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: color))),
             if (delta != null) ...[const SizedBox(height: 2), delta],
           ],
         ),
@@ -510,18 +663,31 @@ class _Tiles extends StatelessWidget {
     }
 
     final tiles = [
-      tile(t.reportNewDebts, f.newDebts, p?.newDebts, AppColors.expense, upIsBad: true),
-      tile(t.reportRepayments, f.repayments, p?.repayments, AppColors.income, upIsBad: false),
-      tile(t.reportPurchases, f.purchases, p?.purchases, AppColors.payable, upIsBad: true),
-      tile(t.reportTraderPayments, f.traderPayments, p?.traderPayments, AppColors.ink2, upIsBad: false),
+      tile(t.reportNewDebts, f.newDebts, p?.newDebts, AppColors.expense,
+          upIsBad: true),
+      tile(t.reportRepayments, f.repayments, p?.repayments, AppColors.income,
+          upIsBad: false),
+      tile(t.reportPurchases, f.purchases, p?.purchases, AppColors.payable,
+          upIsBad: true),
+      tile(t.reportTraderPayments, f.traderPayments, p?.traderPayments,
+          AppColors.ink2,
+          upIsBad: false),
     ];
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14),
       child: Column(
         children: [
-          Row(children: [Expanded(child: tiles[0]), const SizedBox(width: 8), Expanded(child: tiles[1])]),
+          Row(children: [
+            Expanded(child: tiles[0]),
+            const SizedBox(width: 8),
+            Expanded(child: tiles[1])
+          ]),
           const SizedBox(height: 8),
-          Row(children: [Expanded(child: tiles[2]), const SizedBox(width: 8), Expanded(child: tiles[3])]),
+          Row(children: [
+            Expanded(child: tiles[2]),
+            const SizedBox(width: 8),
+            Expanded(child: tiles[3])
+          ]),
         ],
       ),
     );
@@ -561,7 +727,11 @@ class _Collection extends StatelessWidget {
                     color: AppColors.income,
                   ),
                 ),
-                Text('$rate%', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.income)),
+                Text('$rate%',
+                    style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.income)),
               ],
             ),
           ),
@@ -570,14 +740,19 @@ class _Collection extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(t.reportCollect, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
+                Text(t.reportCollect,
+                    style: const TextStyle(
+                        fontSize: 13.5, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 3),
                 Text(
                   t.reportCollectText(per100),
-                  style: const TextStyle(fontSize: 12.5, color: AppColors.ink2, height: 1.6),
+                  style: const TextStyle(
+                      fontSize: 12.5, color: AppColors.ink2, height: 1.6),
                 ),
                 if (before != null)
-                  Text(t.reportCollectPrev(before), style: const TextStyle(fontSize: 12, color: AppColors.ink3)),
+                  Text(t.reportCollectPrev(before),
+                      style:
+                          const TextStyle(fontSize: 12, color: AppColors.ink3)),
               ],
             ),
           ),
@@ -599,9 +774,24 @@ class _Chart extends StatelessWidget {
     final cubit = context.read<ReportsCubit>();
     final kind = state.chartKind;
     final (c1, c2, l1, l2) = switch (kind) {
-      ChartKind.customers => (AppColors.expense, AppColors.income, t.reportNewDebts, t.reportRepayments),
-      ChartKind.traders => (AppColors.payable, AppColors.ink2, t.reportPurchases, t.reportTraderPayments),
-      ChartKind.cash => (AppColors.income, AppColors.expense, t.reportIncome, t.reportExpenses),
+      ChartKind.customers => (
+          AppColors.expense,
+          AppColors.income,
+          t.reportNewDebts,
+          t.reportRepayments
+        ),
+      ChartKind.traders => (
+          AppColors.payable,
+          AppColors.ink2,
+          t.reportPurchases,
+          t.reportTraderPayments
+        ),
+      ChartKind.cash => (
+          AppColors.income,
+          AppColors.expense,
+          t.reportIncome,
+          t.reportExpenses
+        ),
     };
     var top = 1;
     for (final d in state.chart) {
@@ -613,14 +803,22 @@ class _Chart extends StatelessWidget {
           width: 9,
           height: 3 + 98 * v / top,
           margin: const EdgeInsets.symmetric(horizontal: 1.5),
-          decoration: BoxDecoration(color: c, borderRadius: const BorderRadius.vertical(top: Radius.circular(4))),
+          decoration: BoxDecoration(
+              color: c,
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(4))),
         );
     Widget legend(Color c, String text) => Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(width: 8, height: 8, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(3))),
+            Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                    color: c, borderRadius: BorderRadius.circular(3))),
             const SizedBox(width: 4),
-            Text(text, style: const TextStyle(fontSize: 11, color: AppColors.ink2)),
+            Text(text,
+                style: const TextStyle(fontSize: 11, color: AppColors.ink2)),
           ],
         );
     final names = {
@@ -635,7 +833,10 @@ class _Chart extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(t.reportDebtsAndRepayments, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700))),
+              Expanded(
+                  child: Text(t.reportDebtsAndRepayments,
+                      style: const TextStyle(
+                          fontSize: 14, fontWeight: FontWeight.w700))),
               legend(c1, l1),
               const SizedBox(width: 10),
               legend(c2, l2),
@@ -649,15 +850,20 @@ class _Chart extends StatelessWidget {
                 GestureDetector(
                   onTap: () => cubit.setChartKind(k),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                        color: k == kind ? AppColors.brandSoft : AppColors.background,
+                        color: k == kind
+                            ? AppColors.brandSoft
+                            : AppColors.background,
                         borderRadius: BorderRadius.circular(20)),
                     child: Text(names[k]!,
                         style: TextStyle(
                             fontSize: 11.5,
-                            fontWeight: k == kind ? FontWeight.w600 : FontWeight.w400,
-                            color: k == kind ? AppColors.brand : AppColors.ink2)),
+                            fontWeight:
+                                k == kind ? FontWeight.w600 : FontWeight.w400,
+                            color:
+                                k == kind ? AppColors.brand : AppColors.ink2)),
                   ),
                 ),
             ],
@@ -673,7 +879,10 @@ class _Chart extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [bar(d.of(kind).$1, c1), bar(d.of(kind).$2, c2)],
+                      children: [
+                        bar(d.of(kind).$1, c1),
+                        bar(d.of(kind).$2, c2)
+                      ],
                     ),
                   ),
               ],
@@ -685,12 +894,18 @@ class _Chart extends StatelessWidget {
               for (var i = 0; i < state.chart.length; i++)
                 Expanded(
                   child: Text(
-                    i == state.chart.length - 1 ? t.quickToday : _short(state.chart[i].day),
+                    i == state.chart.length - 1
+                        ? t.quickToday
+                        : _short(state.chart[i].day),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         fontSize: 10.5,
-                        fontWeight: i == state.chart.length - 1 ? FontWeight.w700 : FontWeight.w400,
-                        color: i == state.chart.length - 1 ? AppColors.brand : AppColors.ink3),
+                        fontWeight: i == state.chart.length - 1
+                            ? FontWeight.w700
+                            : FontWeight.w400,
+                        color: i == state.chart.length - 1
+                            ? AppColors.brand
+                            : AppColors.ink3),
                   ),
                 ),
             ],
@@ -715,13 +930,16 @@ class _Active extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
     final f = state.figures!;
-    String m(int v) => Money.show(v, exponent: f.exponent, currency: f.currency, whole: true);
+    String m(int v) =>
+        Money.show(v, exponent: f.exponent, currency: f.currency, whole: true);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 18, 16, 8),
-          child: Text(t.reportMostActive, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+          child: Text(t.reportMostActive,
+              style:
+                  const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
         ),
         SoftCard(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -738,9 +956,16 @@ class _Active extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(a.removed ? AppLocalizations.of(context)!.personRemovedName(a.name) : a.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                            Text(t.reportActiveLine(a.moves, m(a.took), m(a.paid)),
-                                style: const TextStyle(fontSize: 11.5, color: AppColors.ink3)),
+                            Text(a.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontSize: 14, fontWeight: FontWeight.w600)),
+                            Text(
+                                t.reportActiveLine(
+                                    a.moves, m(a.took), m(a.paid)),
+                                style: const TextStyle(
+                                    fontSize: 11.5, color: AppColors.ink3)),
                           ],
                         ),
                       ),

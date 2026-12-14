@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:oktop_app/core/database/local/app_database.dart';
 import 'package:oktop_app/core/errors/failure.dart';
+import 'package:oktop_app/features/sync/data/datasources/unreflected_entries.dart';
 
 /// The subscription is read only (the server said so on the last sync): nothing new is recorded until it is renewed.
 class SubscriptionInactiveException implements Exception {
@@ -44,6 +45,9 @@ class OutboxStore {
   }) async {
     if (await _readOnly()) throw const SubscriptionInactiveException();
     return _db.transaction(() async {
+      final entry = payload['transactionId'] ??
+          (kind == 'transaction' ? payload['id'] : null);
+      if (entry is String) await UnreflectedEntries(_db).remember(entry);
       await applyLocal();
       await _db.into(_db.outbox).insert(OutboxCompanion.insert(
             kind: kind,
@@ -67,6 +71,9 @@ class OutboxStore {
         ..where((t) => t.state.equals('rejected'))
         ..orderBy([(t) => OrderingTerm.asc(t.id)]))
       .get();
+
+  /// The server's figures arrived: see [UnreflectedEntries.settle].
+  Future<void> settle() => UnreflectedEntries(_db).settle();
 
   /// The server has it (`accepted` or `duplicate`): the item is done.
   Future<void> markSent(int id) =>

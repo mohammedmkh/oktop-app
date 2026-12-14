@@ -29,6 +29,9 @@ class SyncStateStore {
   /// The cash balance per currency as of the last answer of the server (`cash` of the bootstrap and of every pull).
   static const cashKey = 'cash';
 
+  /// The deleted people, newest first, and what was written off with each (`deletedParties` of every answer).
+  static const deletedPartiesKey = 'deletedParties';
+
   /// Is photo reading on for this business? (the operator's emergency switch and the plan; `false` hides every reading screen)
   static const captureEnabledKey = 'captureEnabled';
 

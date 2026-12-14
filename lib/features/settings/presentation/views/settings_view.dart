@@ -164,6 +164,12 @@ class SettingsView extends StatelessWidget {
                             ),
                     ),
                     _Item(
+                      icon: Icons.person_off_outlined,
+                      title: t.deletedTitle,
+                      subtitle: t.deletedHint,
+                      onTap: () => context.push('/deleted'),
+                    ),
+                    _Item(
                       icon: Icons.receipt_long_outlined,
                       title: t.settingsRecords,
                       onTap: () => context.push('/records'),

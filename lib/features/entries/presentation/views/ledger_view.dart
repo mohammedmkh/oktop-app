@@ -45,7 +45,6 @@ String ledgerDayTotals(AppLocalizations t, List<EntryItem> day) {
   ].join('   •   ');
 }
 
-
 /// The ledger: entries by day, searchable by name or phone, with a range of days. All from the phone's database.
 class LedgerView extends StatefulWidget {
   const LedgerView({super.key, this.title});
@@ -308,7 +307,7 @@ class _EntryTile extends StatelessWidget {
     final note = entry.note.trim();
     // no name: the note says what it is, on top
     final title = hasName
-        ? (entry.contactRemoved ? t.personRemovedName(entry.name) : entry.name)
+        ? entry.name
         : (note.isNotEmpty ? note : t.unknownName);
     final kindLabel = kind == 'payment' ? t.entryKindIncome : t.entryKind(kind);
     return ListTile(
@@ -328,6 +327,9 @@ class _EntryTile extends StatelessWidget {
           ].join('  •  ')),
           if (hasName && note.isNotEmpty)
             Text(note, maxLines: 1, overflow: TextOverflow.ellipsis),
+          if (entry.refused)
+            Text(t.entryRefused,
+                style: const TextStyle(color: AppColors.expense)),
         ],
       ),
       trailing: Text(amount,

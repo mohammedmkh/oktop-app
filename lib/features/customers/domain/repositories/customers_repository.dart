@@ -1,3 +1,4 @@
+import 'package:oktop_app/features/customers/domain/entities/deleted_person.dart';
 import 'package:dartz/dartz.dart';
 import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/features/customers/domain/entities/customer_item.dart';
@@ -30,6 +31,9 @@ abstract class CustomersRepository {
   /// Removes a customer or trader from the phone's lists. Soft: the server keeps the person and every entry.
   Future<Either<Failure, void>> deleteCustomer(String id);
 
-  /// Brings back a person deleted a moment ago (the undo of [deleteCustomer]).
+  /// Brings back a deleted person: the undo of [deleteCustomer], or one picked from [watchDeleted].
   Future<Either<Failure, void>> restoreCustomer(String id);
+
+  /// Who was deleted, newest first, as of the last sync (without those brought back here since).
+  Stream<List<DeletedPerson>> watchDeleted();
 }

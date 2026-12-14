@@ -18,6 +18,7 @@ import 'package:oktop_app/features/entries/domain/repositories/entries_repositor
 import 'package:oktop_app/features/sync/data/datasources/entries_limit.dart';
 import 'package:oktop_app/features/sync/data/datasources/outbox_store.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_state_store.dart';
+import 'package:oktop_app/features/sync/data/datasources/unreflected_entries.dart';
 import 'package:uuid/uuid.dart';
 
 class EntriesRepositoryImpl extends EntriesRepository {
@@ -77,12 +78,24 @@ class EntriesRepositoryImpl extends EntriesRepository {
     if (search.isEmpty) select.limit(query.limit);
     // read again when a person changes too: deleting one (or undoing it) changes how his entries are named
     return db
-        .customSelect('select 1', readsFrom: {db.transactions, db.contacts})
+        .customSelect('select 1',
+            readsFrom: {db.transactions, db.contacts, db.outbox})
         .watch()
         .asyncMap((_) async {
           var rows = await select.get();
           final exponents = await _exponents();
           final names = await _contactNames();
+          final refused = await UnreflectedEntries(db).refusedIds();
+          // what a deleted person took is closed with him (Z236): only the totals of a report still count it
+          if (!query.includeRemoved) {
+            rows = [
+              for (final r in rows)
+                if (r.entryKind != 'debt' ||
+                    r.contactId == null ||
+                    names.containsKey(r.contactId))
+                  r
+            ];
+          }
           if (search.isNotEmpty) {
             rows = rows
                 .where((r) => matchesSearch(search,
@@ -110,6 +123,7 @@ class EntriesRepositoryImpl extends EntriesRepository {
                 contactId: r.contactId,
                 contactRemoved:
                     r.contactId != null && !names.containsKey(r.contactId),
+                refused: refused.contains(r.id),
               ),
           ];
         });
@@ -191,8 +205,6 @@ class EntriesRepositoryImpl extends EntriesRepository {
         if (r == null) return null;
         final names = await _contactNames();
         return EntryRecord(
-          contactRemoved:
-              r.contactId != null && !names.containsKey(r.contactId),
           id: r.id,
           businessDate: r.businessDate,
           occurredAt: r.occurredAt,

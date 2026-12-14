@@ -16,12 +16,16 @@ class EntryItem {
     this.source = 'manual',
     this.contactId,
     this.contactRemoved = false,
+    this.refused = false,
   });
 
   final String id;
 
-  /// The person the entry is about was deleted: the lists write «(محذوف)» beside the name.
+  /// The person the entry is about was deleted: what they took is hidden, only a report's totals count it.
   final bool contactRemoved;
+
+  /// The server refused it: shown with a mark, counted nowhere.
+  final bool refused;
 
   /// The customer or trader the entry is about (a debt, a repayment); `null` for cash income and expenses.
   final String? contactId;
@@ -64,6 +68,7 @@ class EntryQuery {
       this.contactId,
       this.kinds,
       this.captureId,
+      this.includeRemoved = false,
       this.limit = 50});
 
   /// How many entries one online page holds.
@@ -84,6 +89,9 @@ class EntryQuery {
   /// Only the entries a photographed page made.
   final String? captureId;
 
+  /// Also what deleted people took (a report's totals).
+  final bool includeRemoved;
+
   /// How many entries to read; the list asks for more as it scrolls.
   final int limit;
 
@@ -103,6 +111,7 @@ class EntryQuery {
         contactId: contactId,
         kinds: clearKinds ? null : (kinds ?? this.kinds),
         captureId: captureId ?? this.captureId,
+        includeRemoved: includeRemoved,
         limit: limit ?? this.limit,
       );
 }
@@ -110,7 +119,6 @@ class EntryQuery {
 /// A whole entry, for its details and for editing.
 class EntryRecord {
   const EntryRecord({
-    this.contactRemoved = false,
     required this.id,
     required this.businessDate,
     required this.occurredAt,
@@ -128,9 +136,6 @@ class EntryRecord {
     required this.duplicateState,
     required this.duplicateOf,
   });
-
-  /// The person the entry is about was deleted.
-  final bool contactRemoved;
 
   final String id;
   final String businessDate;

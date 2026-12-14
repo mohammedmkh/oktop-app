@@ -1,3 +1,4 @@
+import 'package:oktop_app/features/customers/domain/entities/deleted_person.dart';
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -29,7 +30,8 @@ class ReportFigures {
   var expenses = 0; // cash out
 
   /// Share of the new debts that came back as repayments (0-100); `null` when there were no new debts.
-  int? get collectionRate => newDebts <= 0 ? null : (repayments * 100 / newDebts).round();
+  int? get collectionRate =>
+      newDebts <= 0 ? null : (repayments * 100 / newDebts).round();
 }
 
 /// One day of the chart: two bars for each of the three views.
@@ -53,10 +55,9 @@ class ChartDay {
 
 /// One customer among the busiest of the period.
 class ActiveCustomer {
-  ActiveCustomer(this.name, {this.removed = false});
+  ActiveCustomer(this.name);
 
   final String name;
-  final bool removed;
   var moves = 0;
   var took = 0;
   var paid = 0;
@@ -94,7 +95,13 @@ class ReportsState {
     this.customerCount = 0,
     this.traderCount = 0,
     this.count = 0,
+    this.writtenOff = 0,
+    this.forgiven = 0,
   });
+
+  /// What deleting accounts in the period lost (they owed) and kept (the business owed them), in [currency].
+  final int writtenOff;
+  final int forgiven;
 
   final ReportPeriod period;
 
@@ -128,6 +135,7 @@ class ReportsCubit extends Cubit<ReportsState> {
     required this.watchEntriesUseCase,
     required this.watchCustomersUseCase,
     required this.watchCashUseCase,
+    WatchDeletedUseCase? watchDeletedUseCase,
     DateTime Function()? clock,
   })  : _clock = clock ?? DateTime.now,
         super(const ReportsState()) {
@@ -139,8 +147,15 @@ class ReportsCubit extends Cubit<ReportsState> {
       _cashList = c;
       _publish();
     });
+    _deleted = watchDeletedUseCase?.call().listen((d) {
+      _deletedList = d;
+      _publish();
+    });
     setPeriod(ReportPeriod.month);
   }
+
+  StreamSubscription<List<DeletedPerson>>? _deleted;
+  List<DeletedPerson> _deletedList = const [];
 
   final WatchEntriesUseCase watchEntriesUseCase;
   final WatchCustomersUseCase watchCustomersUseCase;
@@ -196,7 +211,8 @@ class ReportsCubit extends Cubit<ReportsState> {
         f = DateTime(today.year, today.month);
         pf = DateTime(today.year, today.month - 1);
         final lastOfPrev = DateTime(today.year, today.month, 0).day;
-        pt = DateTime(pf.year, pf.month, today.day < lastOfPrev ? today.day : lastOfPrev);
+        pt = DateTime(
+            pf.year, pf.month, today.day < lastOfPrev ? today.day : lastOfPrev);
       case ReportPeriod.custom:
         f = from ?? today.subtract(const Duration(days: 29));
         t = to ?? today;
@@ -217,13 +233,16 @@ class ReportsCubit extends Cubit<ReportsState> {
     final sixAgo = iso(today.subtract(const Duration(days: 6)));
     var start = _prevFrom ?? _from;
     if (sixAgo.compareTo(start) < 0) start = sixAgo;
-    _entries = watchEntriesUseCase(EntryQuery(from: start, limit: 100000)).listen((rows) {
+    _entries = watchEntriesUseCase(EntryQuery(
+            from: start, limit: 100000, includeRemoved: true))
+        .listen((rows) {
       _rows = rows;
       _publish();
     });
   }
 
-  static bool _in(String day, String from, String to) => day.compareTo(from) >= 0 && day.compareTo(to) <= 0;
+  static bool _in(String day, String from, String to) =>
+      day.compareTo(from) >= 0 && day.compareTo(to) <= 0;
 
   void _add(ReportFigures f, EntryItem e, bool trader) {
     switch (e.entryKind) {
@@ -247,14 +266,18 @@ class ReportsCubit extends Cubit<ReportsState> {
       for (final p in _peopleList)
         if (p.isTrader) p.id
     };
-    final customers = [for (final p in _peopleList) if (!p.isTrader) p];
+    final customers = [
+      for (final p in _peopleList)
+        if (!p.isTrader) p
+    ];
     final names = {for (final p in _peopleList) p.id: p.name};
 
     // every currency the business has, the default (first balance) currency leading
     final exponents = <String, int>{};
     final order = <String>[];
     void see(String c, int x) {
-      if (exponents.putIfAbsent(c, () => x) == x && !order.contains(c)) order.add(c);
+      if (exponents.putIfAbsent(c, () => x) == x && !order.contains(c))
+        order.add(c);
     }
 
     for (final c in _cashList) {
@@ -268,7 +291,9 @@ class ReportsCubit extends Cubit<ReportsState> {
     for (final e in rows) {
       see(e.currency, e.exponent);
     }
-    final cur = (_currency != null && order.contains(_currency)) ? _currency! : (order.isEmpty ? null : order.first);
+    final cur = (_currency != null && order.contains(_currency))
+        ? _currency!
+        : (order.isEmpty ? null : order.first);
     if (cur == null) {
       emit(ReportsState(
           period: _period,
@@ -290,19 +315,24 @@ class ReportsCubit extends Cubit<ReportsState> {
     final activeBy = <String, ActiveCustomer>{};
     var count = 0;
     for (final e in rows) {
-      if (e.currency != cur) continue;
+      if (e.currency != cur || e.refused) continue;
       final trader = traderIds.contains(e.contactId);
       final d = e.businessDate;
       if (_in(d, _from, _to)) {
         _add(figures, e, trader);
         count++;
-        if (!trader && e.contactId != null && (e.entryKind == 'debt' || e.entryKind == 'repayment')) {
-          final a = activeBy.putIfAbsent(e.contactId!, () => ActiveCustomer(names[e.contactId] ?? e.name, removed: e.contactRemoved));
+        if (!trader &&
+            e.contactId != null &&
+            !e.contactRemoved &&
+            (e.entryKind == 'debt' || e.entryKind == 'repayment')) {
+          final a = activeBy.putIfAbsent(e.contactId!,
+              () => ActiveCustomer(names[e.contactId] ?? e.name));
           a.moves++;
           e.entryKind == 'debt' ? a.took += e.amount : a.paid += e.amount;
         }
       }
-      if (previous != null && _in(d, _prevFrom!, _prevTo!)) _add(previous, e, trader);
+      if (previous != null && _in(d, _prevFrom!, _prevTo!))
+        _add(previous, e, trader);
       final day = days[d];
       if (day != null) {
         switch (e.entryKind) {
@@ -338,12 +368,24 @@ class ReportsCubit extends Cubit<ReportsState> {
     for (final c in _cashList) {
       if (c.currency == cur) overview.cash = c.balance;
     }
-    int owedIn(CustomerItem c) => c.owed.firstWhere((x) => x.currency == cur).amount;
+    int owedIn(CustomerItem c) =>
+        c.owed.firstWhere((x) => x.currency == cur).amount;
     owing.sort((a, b) => owedIn(b).compareTo(owedIn(a)));
     overview.top.addAll(owing.take(3));
 
-    final active = activeBy.values.toList()..sort((a, b) => b.moves.compareTo(a.moves));
+    final active = activeBy.values.toList()
+      ..sort((a, b) => b.moves.compareTo(a.moves));
+    var writtenOff = 0;
+    var forgiven = 0;
+    for (final p in _deletedList) {
+      if (!_in(iso(p.deletedAt), _from, _to)) continue;
+      for (final x in p.closed.where((x) => x.currency == cur)) {
+        x.amount > 0 ? writtenOff += x.amount : forgiven -= x.amount;
+      }
+    }
     emit(ReportsState(
+      writtenOff: writtenOff,
+      forgiven: forgiven,
       period: _period,
       from: _from,
       to: _to,
@@ -366,6 +408,7 @@ class ReportsCubit extends Cubit<ReportsState> {
     _entries?.cancel();
     _people?.cancel();
     _cash?.cancel();
+    _deleted?.cancel();
     return super.close();
   }
 }

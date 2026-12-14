@@ -3106,12 +3106,6 @@ abstract class AppLocalizations {
   /// **'حذف'**
   String get personDelete;
 
-  /// No description provided for @personRemovedName.
-  ///
-  /// In ar, this message translates to:
-  /// **'{name} (محذوف)'**
-  String personRemovedName(String name);
-
   /// No description provided for @currenciesChooseHint.
   ///
   /// In ar, this message translates to:
@@ -3130,17 +3124,83 @@ abstract class AppLocalizations {
   /// **'حذف {name}؟'**
   String personDeleteTitle(String name);
 
-  /// No description provided for @personDeleteOwed.
+  /// No description provided for @personDeleteLoss.
   ///
   /// In ar, this message translates to:
-  /// **'رصيده الآن {amount}.'**
-  String personDeleteOwed(String amount);
+  /// **'عليه {amount}. إذا حذفته يُسجَّل المبلغ خسارة.'**
+  String personDeleteLoss(String amount);
+
+  /// No description provided for @personDeleteGain.
+  ///
+  /// In ar, this message translates to:
+  /// **'له {amount} عندك. إذا حذفته يُسجَّل المبلغ ربحاً.'**
+  String personDeleteGain(String amount);
 
   /// No description provided for @personDeleteBody.
   ///
   /// In ar, this message translates to:
-  /// **'يختفي من القائمة على جوالك، وتبقى حركاته محفوظة على السيرفر.'**
+  /// **'يختفي من قوائمك، ويمكنك استرجاعه من «المحذوفين» في صفحة المزيد.'**
   String get personDeleteBody;
+
+  /// No description provided for @deletedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحذوفين'**
+  String get deletedTitle;
+
+  /// No description provided for @deletedHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'من حذفتهم، ويمكن استرجاعهم'**
+  String get deletedHint;
+
+  /// No description provided for @deletedEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد محذوفون'**
+  String get deletedEmpty;
+
+  /// No description provided for @deletedRestore.
+  ///
+  /// In ar, this message translates to:
+  /// **'استرجاع'**
+  String get deletedRestore;
+
+  /// No description provided for @deletedRestored.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجع {name}. يظهر بعد المزامنة.'**
+  String deletedRestored(String name);
+
+  /// No description provided for @deletedLoss.
+  ///
+  /// In ar, this message translates to:
+  /// **'خسارة {amount}'**
+  String deletedLoss(String amount);
+
+  /// No description provided for @deletedGain.
+  ///
+  /// In ar, this message translates to:
+  /// **'ربح {amount}'**
+  String deletedGain(String amount);
+
+  /// No description provided for @reportWrittenOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'ديون مشطوبة (خسارة)'**
+  String get reportWrittenOff;
+
+  /// No description provided for @reportForgiven.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرباح من حسابات محذوفة'**
+  String get reportForgiven;
+
+  /// No description provided for @entryRefused.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُقبل — غير محسوب'**
+  String get entryRefused;
 
   /// No description provided for @backupTitle.
   ///
