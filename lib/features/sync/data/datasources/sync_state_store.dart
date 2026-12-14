@@ -1,3 +1,4 @@
+import 'package:oktop_app/features/entries/domain/logic/local_window.dart';
 import 'dart:convert';
 
 import 'package:oktop_app/core/utils/dial_code.dart';
@@ -31,6 +32,17 @@ class SyncStateStore {
 
   /// The deleted people, newest first, and what was written off with each (`deletedParties` of every answer).
   static const deletedPartiesKey = 'deletedParties';
+
+  /// '1' once the phone holds every transaction since the first day. It removes none of them.
+  static const fullHistoryKey = 'fullHistory';
+
+  /// The older transactions being downloaded once: the snapshot's cursor, the next page, and the day last tried.
+  static const historyCursorKey = 'historyCursor';
+  static const historyOffsetKey = 'historyOffset';
+  static const historyTriedKey = 'historyTried';
+
+  /// What «the days the phone keeps» is once it holds everything.
+  static const allHistoryDays = LocalWindow.everything;
 
   /// Is photo reading on for this business? (the operator's emergency switch and the plan; `false` hides every reading screen)
   static const captureEnabledKey = 'captureEnabled';
@@ -84,9 +96,12 @@ class SyncStateStore {
 
   Future<void> setCursor(int value) => write(cursorKey, '$value');
 
-  Future<int> get localWindowDays async =>
-      int.tryParse(await read(localWindowDaysKey) ?? '') ??
-      defaultLocalWindowDays;
+  Future<int> get localWindowDays async => await hasFullHistory
+      ? allHistoryDays
+      : int.tryParse(await read(localWindowDaysKey) ?? '') ??
+          defaultLocalWindowDays;
+
+  Future<bool> get hasFullHistory async => await read(fullHistoryKey) == '1';
 
   /// On unless the server said otherwise (a phone that has not synced yet shows everything).
   Future<bool> get captureEnabled async =>

@@ -185,9 +185,13 @@ class CustomerState {
     this.olderLoading = false,
     this.olderFailureCode,
     this.olderTotal = 0,
+    this.hasAll = false,
   });
 
   final CustomerItem? customer;
+
+  /// [entries] are all there are: nothing older is asked of the server.
+  final bool hasAll;
 
   /// The customer's entries that are on the phone (the last days).
   final List<EntryItem>? entries;
@@ -211,8 +215,10 @@ class CustomerState {
     String? olderFailureCode,
     bool clearOlderFailure = false,
     int? olderTotal,
+    bool? hasAll,
   }) =>
       CustomerState(
+        hasAll: hasAll ?? this.hasAll,
         customer: clearCustomer ? null : (customer ?? this.customer),
         entries: entries ?? this.entries,
         loaded: loaded ?? this.loaded,
@@ -261,8 +267,20 @@ class CustomerCubit extends Cubit<CustomerState> {
           ? state.copyWith(clearCustomer: true, loaded: true)
           : state.copyWith(customer: c, loaded: true))))
       ..add(watchEntriesUseCase(EntryQuery(contactId: id, limit: 200))
-          .listen((e) => emit(state.copyWith(entries: e))));
+          .listen((e) {
+        // a phone that holds everything shows all of this person's entries, from its own database
+        if (!_all) emit(state.copyWith(entries: e));
+      }));
+    getLocalWindowDaysUseCase().then((days) {
+      if (isClosed || days < LocalWindow.everything) return;
+      _all = true;
+      _subscriptions.add(
+          watchEntriesUseCase(EntryQuery(contactId: id, limit: 100000))
+              .listen((e) => emit(state.copyWith(entries: e, hasAll: true))));
+    });
   }
+
+  var _all = false;
 
   /// The entries from before the phone's window, from the server (the first page, or the next one).
   Future<void> loadOlder() async {

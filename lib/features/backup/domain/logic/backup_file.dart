@@ -27,8 +27,8 @@ class BackupFile {
       };
 
   /// Every entry once: the server's record, and what only the phone has (not sent yet).
-  static List<Map<String, dynamic>> merge(List<Map<String, dynamic>> server,
-      List<Map<String, dynamic>> phone) {
+  static List<Map<String, dynamic>> merge(
+      List<Map<String, dynamic>> server, List<Map<String, dynamic>> phone) {
     final ids = {for (final r in server) r['id']};
     return [
       ...server,
@@ -38,8 +38,8 @@ class BackupFile {
   }
 
   /// `zadah-daftar-2026-12-11.json`
-  static String fileName(DateTime day) {
+  static String fileName(DateTime day, {String extension = 'json'}) {
     String two(int v) => v.toString().padLeft(2, '0');
-    return 'zadah-daftar-${day.year}-${two(day.month)}-${two(day.day)}.json';
+    return 'zadah-daftar-${day.year}-${two(day.month)}-${two(day.day)}.$extension';
   }
 }

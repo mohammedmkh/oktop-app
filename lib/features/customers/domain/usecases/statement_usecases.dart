@@ -33,7 +33,7 @@ class CollectStatementEntriesUseCase {
           .first)
         e.id: e
     };
-    if (from != null && window.isWithin(from)) {
+    if (window.hasEverything || (from != null && window.isWithin(from))) {
       return Right(found.values.toList());
     }
     var read = 0;

@@ -9,12 +9,10 @@ class ExportBackupUseCase {
   final BackupRepository repository;
 
   Future<Either<Failure, BackupResult>> call({
-    bool phoneOnly = false,
+    BackupFormat format = BackupFormat.excel,
     void Function(int done, int total)? onProgress,
     bool Function()? cancelled,
   }) =>
       repository.exportBackup(
-          phoneOnly: phoneOnly,
-          onProgress: onProgress,
-          cancelled: cancelled);
+          format: format, onProgress: onProgress, cancelled: cancelled);
 }

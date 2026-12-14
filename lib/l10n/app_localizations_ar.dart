@@ -741,6 +741,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsLocalDays => 'المحفوظ على هاتفك';
 
   @override
+  String get settingsLocalAll => 'كل الحركات من أول يوم';
+
+  @override
   String settingsLocalDaysValue(int days) {
     return 'آخر $days يوماً';
   }
@@ -2009,23 +2012,20 @@ class AppLocalizationsAr extends AppLocalizations {
       'لإضافة موعد: افتح صفحة الزبون ثم «تذكير بالتحصيل»';
 
   @override
-  String get backupAllSent =>
-      'بياناتك محفوظة على السيرفر، ولا شيء ينتظر الإرسال.';
+  String get backupExcel => 'Excel';
 
   @override
-  String backupPending(int count) {
-    return 'على الجوال $count لم تُرسل للسيرفر بعد. تدخل في النسخة.';
-  }
+  String get backupExcelHint =>
+      'جدول تفتحه وتقرأه وتطبعه: الأشخاص وأرصدتهم، وكل الحركات';
 
   @override
-  String get backupFull => 'نسخة كاملة';
+  String get backupJson => 'JSON';
 
   @override
-  String get backupFullHint =>
-      'ملف فيه كل الزبائن والتجار وكل القيود من أول يوم. يحتاج إنترنت وقد يأخذ بعض الوقت.';
+  String get backupJsonHint => 'الملف الكامل للنظام، للدعم أو للاسترجاع';
 
   @override
-  String get backupPhoneOnly => 'نسخة من الجوال فقط (آخر 3 شهور)';
+  String get backupExport => 'تصدير';
 
   @override
   String get backupPreparing => 'جاري تجهيز النسخة…';
@@ -2044,8 +2044,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get backupPartial =>
-      'هذه نسخة ناقصة: فيها قيود الجوال فقط. خذ نسخة كاملة حين يتوفر الإنترنت.';
+  String backupPartial(String day) {
+    return 'فيها كل الأشخاص وأرصدتهم، والحركات من $day.';
+  }
 
   @override
   String get backupShare => 'حفظ أو إرسال';

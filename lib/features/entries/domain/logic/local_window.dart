@@ -6,7 +6,12 @@ class LocalWindow {
       : firstDay = _iso(DateTime(today.year, today.month, today.day)
             .subtract(Duration(days: days)));
 
+  /// Days that reach back to the first entry: a phone that holds everything asks the server for nothing older.
+  static const everything = 36500;
+
   final int days;
+
+  bool get hasEverything => days >= everything;
 
   /// The oldest day on the phone, `YYYY-MM-DD`.
   final String firstDay;

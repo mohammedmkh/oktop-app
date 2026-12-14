@@ -1,3 +1,4 @@
+import 'package:oktop_app/features/entries/domain/logic/local_window.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -195,7 +196,9 @@ class SettingsView extends StatelessWidget {
                       title: t.settingsLocalDays,
                       subtitle: info == null
                           ? null
-                          : t.settingsLocalDaysValue(info.localWindowDays),
+                          : info.localWindowDays >= LocalWindow.everything
+                              ? t.settingsLocalAll
+                              : t.settingsLocalDaysValue(info.localWindowDays),
                       last: true,
                     ),
                   ],

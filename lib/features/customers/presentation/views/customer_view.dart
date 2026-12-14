@@ -179,7 +179,9 @@ class CustomerView extends StatelessWidget {
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(14, 4, 14, 20),
-                        child: _Older(state: state, person: c),
+                        child: state.hasAll
+                            ? const SizedBox.shrink()
+                            : _Older(state: state, person: c),
                       ),
                     ),
                   ],

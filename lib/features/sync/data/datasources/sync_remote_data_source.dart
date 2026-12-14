@@ -12,7 +12,10 @@ class SyncRemoteDataSource {
   Future<Map<String, dynamic>> bootstrap({bool entriesLater = false}) async =>
       Map<String, dynamic>.from(await _api.get(
         EndPoints.bootstrap,
-        queryParameters: entriesLater ? {'entries': 'later'} : null,
+        queryParameters: {
+          'history': 'all',
+          if (entriesLater) 'entries': 'later',
+        },
       ) as Map);
 
   /// A page of the first snapshot's transactions: `transactions`, `total`, `nextOffset`, `hasMore`.
@@ -20,7 +23,12 @@ class SyncRemoteDataSource {
           {required int cursor, required int offset, int limit = 1000}) async =>
       Map<String, dynamic>.from(await _api.get(
         EndPoints.bootstrapEntries,
-        queryParameters: {'cursor': cursor, 'offset': offset, 'limit': limit},
+        queryParameters: {
+          'history': 'all',
+          'cursor': cursor,
+          'offset': offset,
+          'limit': limit,
+        },
       ) as Map);
 
   /// The changes after [since]: `changes`, `currencies`, `nextCursor`, `hasMore`.

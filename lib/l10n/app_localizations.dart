@@ -1438,6 +1438,12 @@ abstract class AppLocalizations {
   /// **'المحفوظ على هاتفك'**
   String get settingsLocalDays;
 
+  /// No description provided for @settingsLocalAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الحركات من أول يوم'**
+  String get settingsLocalAll;
+
   /// No description provided for @settingsLocalDaysValue.
   ///
   /// In ar, this message translates to:
@@ -3652,35 +3658,35 @@ abstract class AppLocalizations {
   /// **'لإضافة موعد: افتح صفحة الزبون ثم «تذكير بالتحصيل»'**
   String get reminderSettingsListHint;
 
-  /// No description provided for @backupAllSent.
+  /// No description provided for @backupExcel.
   ///
   /// In ar, this message translates to:
-  /// **'بياناتك محفوظة على السيرفر، ولا شيء ينتظر الإرسال.'**
-  String get backupAllSent;
+  /// **'Excel'**
+  String get backupExcel;
 
-  /// No description provided for @backupPending.
+  /// No description provided for @backupExcelHint.
   ///
   /// In ar, this message translates to:
-  /// **'على الجوال {count} لم تُرسل للسيرفر بعد. تدخل في النسخة.'**
-  String backupPending(int count);
+  /// **'جدول تفتحه وتقرأه وتطبعه: الأشخاص وأرصدتهم، وكل الحركات'**
+  String get backupExcelHint;
 
-  /// No description provided for @backupFull.
+  /// No description provided for @backupJson.
   ///
   /// In ar, this message translates to:
-  /// **'نسخة كاملة'**
-  String get backupFull;
+  /// **'JSON'**
+  String get backupJson;
 
-  /// No description provided for @backupFullHint.
+  /// No description provided for @backupJsonHint.
   ///
   /// In ar, this message translates to:
-  /// **'ملف فيه كل الزبائن والتجار وكل القيود من أول يوم. يحتاج إنترنت وقد يأخذ بعض الوقت.'**
-  String get backupFullHint;
+  /// **'الملف الكامل للنظام، للدعم أو للاسترجاع'**
+  String get backupJsonHint;
 
-  /// No description provided for @backupPhoneOnly.
+  /// No description provided for @backupExport.
   ///
   /// In ar, this message translates to:
-  /// **'نسخة من الجوال فقط (آخر 3 شهور)'**
-  String get backupPhoneOnly;
+  /// **'تصدير'**
+  String get backupExport;
 
   /// No description provided for @backupPreparing.
   ///
@@ -3709,8 +3715,8 @@ abstract class AppLocalizations {
   /// No description provided for @backupPartial.
   ///
   /// In ar, this message translates to:
-  /// **'هذه نسخة ناقصة: فيها قيود الجوال فقط. خذ نسخة كاملة حين يتوفر الإنترنت.'**
-  String get backupPartial;
+  /// **'فيها كل الأشخاص وأرصدتهم، والحركات من {day}.'**
+  String backupPartial(String day);
 
   /// No description provided for @backupShare.
   ///

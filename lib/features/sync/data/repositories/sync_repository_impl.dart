@@ -8,7 +8,6 @@ import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/core/services/session_events.dart';
 import 'package:oktop_app/features/sync/data/datasources/changes_applier.dart';
 import 'package:oktop_app/features/sync/data/datasources/outbox_store.dart';
-import 'package:oktop_app/features/sync/data/datasources/pruner.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_remote_data_source.dart';
 import 'package:oktop_app/features/sync/data/datasources/sync_state_store.dart';
 import 'package:oktop_app/features/sync/domain/logic/subscription_access.dart';
@@ -21,7 +20,6 @@ class SyncRepositoryImpl extends SyncRepository {
     required this.applier,
     required this.state,
     required this.outbox,
-    required this.pruner,
     this.session,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
@@ -31,7 +29,6 @@ class SyncRepositoryImpl extends SyncRepository {
   final ChangesApplier applier;
   final SyncStateStore state;
   final OutboxStore outbox;
-  final Pruner pruner;
 
   /// Told when the server demands a password change, so the router sends the person to that screen.
   final SessionEvents? session;
@@ -62,10 +59,12 @@ class SyncRepositoryImpl extends SyncRepository {
       await outbox.settle();
       await state.markSynced(_clock());
       _progress.add(null);
-      // old, settled entries that the server has leave the phone (at most once a day); never worth failing a sync
+      // a phone set up before it kept everything gets the older entries once, quietly; never worth failing a sync
       try {
-        await pruner.pruneIfDue();
-      } catch (_) {}
+        if (!first) await _downloadHistory();
+      } catch (e) {
+        debugPrint('older entries not downloaded: $e');
+      }
       return const Right(null);
     } on ServerException catch (e) {
       debugPrint(
@@ -95,6 +94,9 @@ class SyncRepositoryImpl extends SyncRepository {
     if (started != null) return _bootstrapEntries(started);
     final data = await remote.bootstrap(entriesLater: true);
     await applier.apply(Map<String, dynamic>.from(data['changes'] as Map));
+    if (data['history'] == 'all') {
+      await state.write(SyncStateStore.historyCursorKey, 'bootstrap');
+    }
     await state.writeJson(SyncStateStore.tenantKey, data['tenant']);
     await state.writeJson(SyncStateStore.settingsKey, data['settings']);
     await state.writeJson(SyncStateStore.currenciesKey, data['currencies']);
@@ -114,6 +116,55 @@ class SyncRepositoryImpl extends SyncRepository {
     }
     // last: a bootstrap that stopped halfway has no cursor, so it is simply done again
     await state.setCursor(_whole(data['cursor']));
+    await _markFullHistory();
+  }
+
+  Future<void> _markFullHistory() async {
+    if (await state.read(SyncStateStore.historyCursorKey) != null) {
+      await state.write(SyncStateStore.fullHistoryKey, '1');
+    }
+  }
+
+  /// The transactions older than what the phone already holds, page by page, going on after a break. An older server
+  /// does not know how to send them: asked again another day.
+  Future<void> _downloadHistory() async {
+    if (await state.hasFullHistory) return;
+    var cursor = int.tryParse(
+        await state.read(SyncStateStore.historyCursorKey) ?? '');
+    var offset = int.tryParse(
+            await state.read(SyncStateStore.historyOffsetKey) ?? '') ??
+        0;
+    if (cursor == null) {
+      final today = _clock().toIso8601String().substring(0, 10);
+      if (await state.read(SyncStateStore.historyTriedKey) == today) return;
+      await state.write(SyncStateStore.historyTriedKey, today);
+      final data = await remote.bootstrap(entriesLater: true);
+      if (data['history'] != 'all') return;
+      cursor = _whole(data['cursor']);
+      offset = 0;
+      await state.write(SyncStateStore.historyCursorKey, '$cursor');
+      await state.write(SyncStateStore.historyOffsetKey, '0');
+    }
+    var more = true;
+    while (more) {
+      final page = await remote.bootstrapEntries(
+          cursor: cursor, offset: offset, limit: _entriesPage);
+      // what was changed here meanwhile and not sent yet is not overwritten
+      final waiting = {
+        for (final r in await outbox.pending(limit: 100000))
+          r.payload['transactionId'] ?? r.payload['id']
+      };
+      await applier.apply({
+        'transactions': [
+          for (final t in page['transactions'] as List)
+            if (!waiting.contains((t as Map)['id'])) t
+        ]
+      });
+      offset = _whole(page['nextOffset']);
+      more = page['hasMore'] == true;
+      await state.write(SyncStateStore.historyOffsetKey, '$offset');
+    }
+    await state.write(SyncStateStore.fullHistoryKey, '1');
   }
 
   Future<void> _bootstrapEntries(int cursor) async {
@@ -137,6 +188,7 @@ class SyncRepositoryImpl extends SyncRepository {
     // every page is in: the phone is bootstrapped, and goes on with pulls from the snapshot's cursor
     await state.setCursor(cursor);
     await state.write(SyncStateStore.bootstrapCursorKey, '');
+    await _markFullHistory();
   }
 
   /// Sends the unsent facts, oldest first, a batch at a time. An item the server accepted (or already had) leaves the
