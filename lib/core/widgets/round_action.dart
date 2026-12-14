@@ -22,6 +22,7 @@ class RoundAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final off = onTap == null;
     return InkWell(
       borderRadius: BorderRadius.circular(14),
       onTap: onTap,
@@ -37,9 +38,11 @@ class RoundAction extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                      color: background,
+                      color: off ? AppColors.background : background,
                       borderRadius: BorderRadius.circular(14)),
-                  child: Icon(icon, color: color, size: 22),
+                  child: Icon(icon,
+                      color: off ? AppColors.ink2.withValues(alpha: .4) : color,
+                      size: 22),
                 ),
                 if (badge > 0)
                   PositionedDirectional(

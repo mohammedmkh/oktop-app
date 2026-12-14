@@ -103,17 +103,21 @@ class _List extends StatelessWidget {
                 if (r.owed.isNotEmpty)
                   IconButton(
                     tooltip: t.reminderWhatsapp,
-                    icon: const Icon(Icons.chat_outlined,
-                        color: AppColors.whatsapp),
-                    onPressed: () => OpenLink.whatsapp(
-                        t.reminderMessage(
-                            r.name,
-                            context.read<BusinessInfoCubit>().state?.name ?? '',
-                            r.owed
-                                .map((b) => Money.show(b.amount,
-                                    exponent: b.exponent, currency: b.currency))
-                                .join(' + ')),
-                        phone: r.phone),
+                    icon: const Icon(Icons.chat_outlined),
+                    color: AppColors.whatsapp,
+                    onPressed: r.phone.isEmpty
+                        ? null
+                        : () => OpenLink.whatsapp(
+                            t.reminderMessage(
+                                r.name,
+                                context.read<BusinessInfoCubit>().state?.name ??
+                                    '',
+                                r.owed
+                                    .map((b) => Money.show(b.amount,
+                                        exponent: b.exponent,
+                                        currency: b.currency))
+                                    .join(' + ')),
+                            phone: r.phone),
                   ),
                 // done: the reminder leaves the list and its notification is cancelled
                 TextButton(

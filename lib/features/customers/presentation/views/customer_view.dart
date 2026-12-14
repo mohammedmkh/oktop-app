@@ -120,7 +120,7 @@ class CustomerView extends StatelessWidget {
                             child: _BalanceCard(
                               person: c,
                               entriesCount: entries.length,
-                              onRemind: c.owed.isEmpty
+                              onRemind: c.owed.isEmpty || c.phone.isEmpty
                                   ? null
                                   : () => OpenLink.whatsapp(
                                       _reminder(t, c, business),
