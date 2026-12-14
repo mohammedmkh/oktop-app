@@ -6,4 +6,7 @@ abstract class NotificationsRepository {
 
   /// Marks one as read, or all of them when [id] is null.
   Future<void> markRead([String? id]);
+
+  /// Empties the screen.
+  Future<void> clear();
 }

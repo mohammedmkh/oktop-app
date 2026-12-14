@@ -17,6 +17,9 @@ void initNotificationsDependencies() {
   getIt.registerLazySingleton(() => WatchNoticesUseCase(repository: getIt()));
   getIt
       .registerLazySingleton(() => MarkNoticesReadUseCase(repository: getIt()));
+  getIt.registerLazySingleton(() => ClearNoticesUseCase(repository: getIt()));
   getIt.registerFactory(() => NotificationsCubit(
-      watchNoticesUseCase: getIt(), markNoticesReadUseCase: getIt()));
+      watchNoticesUseCase: getIt(),
+      markNoticesReadUseCase: getIt(),
+      clearNoticesUseCase: getIt()));
 }

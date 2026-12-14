@@ -779,6 +779,7 @@
   "backupSavedPicked": "حُفظت النسخة في المكان الذي اخترته",
   "noticesTitle": "الإشعارات",
   "noticesReadAll": "تعليم الكل كمقروء",
+  "noticesClearAll": "مسح الكل",
   "noticesToday": "اليوم",
   "noticesOlder": "أقدم",
   "noticesEmpty": "لا إشعارات",

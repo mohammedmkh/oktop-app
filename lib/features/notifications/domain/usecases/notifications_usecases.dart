@@ -16,3 +16,11 @@ class MarkNoticesReadUseCase {
 
   Future<void> call([String? id]) => repository.markRead(id);
 }
+
+class ClearNoticesUseCase {
+  ClearNoticesUseCase({required this.repository});
+
+  final NotificationsRepository repository;
+
+  Future<void> call() => repository.clear();
+}

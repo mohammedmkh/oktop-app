@@ -66,10 +66,17 @@ class NotificationsRepositoryImpl extends NotificationsRepository {
       .customSelect('select 1',
           readsFrom: {db.syncState, db.contacts, db.outbox})
       .watch()
-      .asyncMap((_) => _gather());
+      .asyncMap((_) async => [
+            for (final n in await _gather())
+              if (!n.cleared) n
+          ]);
 
   @override
   Future<void> markRead([String? id]) => _alone(() async => _write([
         for (final n in await _read()) id == null || n.id == id ? n.asRead() : n
       ]));
+
+  @override
+  Future<void> clear() => _alone(
+      () async => _write([for (final n in await _read()) n.asCleared()]));
 }

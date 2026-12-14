@@ -16,6 +16,7 @@ class AppNotice {
     required this.at,
     this.data = const {},
     this.read = false,
+    this.cleared = false,
   });
 
   /// The same happening has the same id: it is listed once.
@@ -25,11 +26,17 @@ class AppNotice {
   final Map<String, String> data;
   final bool read;
 
+  /// Cleared from the screen. It stays stored, or what it is about would raise it again.
+  final bool cleared;
+
   bool get isSubscription =>
       kind != NoticeKind.collect && kind != NoticeKind.rejected;
 
-  AppNotice asRead() =>
-      AppNotice(id: id, kind: kind, at: at, data: data, read: true);
+  AppNotice asRead() => AppNotice(
+      id: id, kind: kind, at: at, data: data, read: true, cleared: cleared);
+
+  AppNotice asCleared() => AppNotice(
+      id: id, kind: kind, at: at, data: data, read: true, cleared: true);
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -37,6 +44,7 @@ class AppNotice {
         'at': at.toIso8601String(),
         'data': data,
         'read': read,
+        'cleared': cleared,
       };
 
   factory AppNotice.fromJson(Map<String, dynamic> json) => AppNotice(
@@ -45,5 +53,6 @@ class AppNotice {
         at: DateTime.parse(json['at'] as String),
         data: (json['data'] as Map).cast<String, String>(),
         read: json['read'] == true,
+        cleared: json['cleared'] == true,
       );
 }

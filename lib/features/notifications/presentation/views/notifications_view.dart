@@ -43,6 +43,12 @@ class NotificationsView extends StatelessWidget {
                   style: TextButton.styleFrom(foregroundColor: Colors.white),
                   child: Text(t.noticesReadAll),
                 ),
+              if ((notices ?? const []).isNotEmpty)
+                IconButton(
+                  tooltip: t.noticesClearAll,
+                  icon: const Icon(Icons.delete_sweep_outlined),
+                  onPressed: () => context.read<NotificationsCubit>().clear(),
+                ),
             ],
           ),
           body: notices == null

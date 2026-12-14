@@ -107,6 +107,8 @@ class FakeNotices extends NotificationsRepository {
   Stream<List<AppNotice>> watch() => Stream.value(const []);
   @override
   Future<void> markRead([String? id]) async {}
+  @override
+  Future<void> clear() async {}
 }
 
 class FakeConnectivity extends Fake implements Connectivity {
@@ -162,7 +164,8 @@ void main() {
   setUpAll(() => getIt.registerFactory(() => NotificationsCubit(
       watchNoticesUseCase: WatchNoticesUseCase(repository: FakeNotices()),
       markNoticesReadUseCase:
-          MarkNoticesReadUseCase(repository: FakeNotices()))));
+          MarkNoticesReadUseCase(repository: FakeNotices()),
+      clearNoticesUseCase: ClearNoticesUseCase(repository: FakeNotices()))));
 
   testWidgets('home speaks Arabic, right to left, and shows the sync status',
       (tester) async {

@@ -2032,6 +2032,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noticesReadAll => 'تعليم الكل كمقروء';
 
   @override
+  String get noticesClearAll => 'مسح الكل';
+
+  @override
   String get noticesToday => 'اليوم';
 
   @override

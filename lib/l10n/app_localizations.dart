@@ -3688,6 +3688,12 @@ abstract class AppLocalizations {
   /// **'تعليم الكل كمقروء'**
   String get noticesReadAll;
 
+  /// No description provided for @noticesClearAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح الكل'**
+  String get noticesClearAll;
+
   /// No description provided for @noticesToday.
   ///
   /// In ar, this message translates to:
