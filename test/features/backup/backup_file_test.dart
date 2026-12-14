@@ -74,7 +74,7 @@ void main() {
         f.name: utf8.decode(f.content as List<int>)
     };
     expect(parts['xl/worksheets/sheet1.xml'],
-        allOf(contains('<v>150.50</v>'), contains('أبو &lt;أحمد&gt;')));
+        allOf(contains('<c r="D2"><v>150.50</v></c>'), contains('أبو &lt;أحمد&gt;')));
     expect(parts['xl/worksheets/sheet2.xml'],
         allOf(contains('kept'), isNot(contains('hidden'))));
   });

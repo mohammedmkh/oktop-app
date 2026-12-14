@@ -76,18 +76,23 @@ abstract class XlsxFile {
         ].join()}'
             '</Relationships>');
     for (var i = 0; i < sheets.length; i++) {
+      final rows = sheets[i].rows;
+      final columns = rows.fold(1, (n, row) => row.length > n ? row.length : n);
+      // the size of the sheet and the address of every row and cell are optional for Excel, but phone viewers leave a
+      // long sheet without them empty
       final out = StringBuffer(
-          '<worksheet xmlns="$main"><sheetViews><sheetView workbookViewId="0" rightToLeft="1"/></sheetViews>'
+          '<worksheet xmlns="$main"><dimension ref="A1:${_column(columns - 1)}${rows.isEmpty ? 1 : rows.length}"/><sheetViews><sheetView workbookViewId="0" rightToLeft="1"/></sheetViews>'
           '<sheetFormatPr defaultRowHeight="15" defaultColWidth="18"/><sheetData>');
-      for (final row in sheets[i].rows) {
-        out.write('<row>');
-        for (final cell in row) {
-          switch (cell) {
+      for (var y = 0; y < rows.length; y++) {
+        out.write('<row r="${y + 1}">');
+        for (var x = 0; x < rows[y].length; x++) {
+          final at = '${_column(x)}${y + 1}';
+          switch (rows[y][x]) {
             case XlsxNumber n:
-              out.write('<c><v>${n.text}</v></c>');
-            default:
+              out.write('<c r="$at"><v>${n.text}</v></c>');
+            case final cell:
               out.write(
-                  '<c t="inlineStr"><is><t xml:space="preserve">${_escape('${cell ?? ''}')}</t></is></c>');
+                  '<c r="$at" t="inlineStr"><is><t xml:space="preserve">${_escape('${cell ?? ''}')}</t></is></c>');
           }
         }
         out.write('</row>');
@@ -97,6 +102,9 @@ abstract class XlsxFile {
     }
     return ZipEncoder().encode(archive);
   }
+
+  /// The letter of a column (the copy has a handful, far from `Z`).
+  static String _column(int index) => String.fromCharCode(65 + index);
 
   /// XML text: the reserved characters, and no control characters (Excel refuses the file).
   static String _escape(String s) => s
