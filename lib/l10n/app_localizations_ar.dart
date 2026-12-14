@@ -887,6 +887,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reviewNotCustomer => 'ليس من زبائنك';
 
   @override
+  String get reviewRowDelete => 'حذف السطر';
+
+  @override
+  String get reviewRowDeleted => 'محذوف، لن يُحفظ';
+
+  @override
+  String get reviewRowUndo => 'تراجع';
+
+  @override
   String get reviewKindLabel => 'نوع السطر';
 
   @override

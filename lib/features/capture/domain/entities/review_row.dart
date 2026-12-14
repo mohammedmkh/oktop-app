@@ -152,7 +152,7 @@ class ReviewRow {
 
   /// On, ready to save and waiting only for the vendor's confirmation.
   bool awaitsConfirmation({required bool debts}) =>
-      selected && !isFaded && canSave(debts: debts) && !confirmed;
+      selected && canSave(debts: debts) && !confirmed;
 
   /// A change made by the vendor: that cell is no longer in doubt.
   ReviewRow edit({

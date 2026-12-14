@@ -1702,6 +1702,24 @@ abstract class AppLocalizations {
   /// **'ليس من زبائنك'**
   String get reviewNotCustomer;
 
+  /// No description provided for @reviewRowDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف السطر'**
+  String get reviewRowDelete;
+
+  /// No description provided for @reviewRowDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'محذوف، لن يُحفظ'**
+  String get reviewRowDeleted;
+
+  /// No description provided for @reviewRowUndo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get reviewRowUndo;
+
   /// No description provided for @reviewKindLabel.
   ///
   /// In ar, this message translates to:

@@ -34,6 +34,8 @@ void main() {
     );
     expect(row.confirmed, isFalse);
     expect(row.awaitsConfirmation(debts: false), isTrue);
+    // deleted: out of the save, and nothing waits for it
+    expect(row.edit(selected: false).awaitsConfirmation(debts: false), isFalse);
   });
 
   test('a customer the server linked under another name is only offered', () {

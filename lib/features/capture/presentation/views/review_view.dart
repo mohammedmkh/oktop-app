@@ -251,6 +251,31 @@ class _RowCard extends StatelessWidget {
       );
     }
 
+    // deleted here only: nothing is saved until the page is, and leaving the review brings the line back
+    if (!row.selected) {
+      return Card(
+        elevation: 0,
+        color: AppColors.expenseSoft,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppTheme.radius),
+          side: const BorderSide(color: AppColors.expense),
+        ),
+        child: ListTile(
+          leading: const Icon(Icons.delete_outline, color: AppColors.expense),
+          title: Text(
+              '${t.reviewRowNumber(row.rowIndex + 1)} · ${row.name.isEmpty ? t.unknownName : row.name}',
+              style: const TextStyle(decoration: TextDecoration.lineThrough)),
+          subtitle: Text(t.reviewRowDeleted,
+              style: const TextStyle(color: AppColors.expense)),
+          trailing: TextButton(
+            onPressed:
+                enabled ? () => cubit.setSelected(row.rowIndex, true) : null,
+            child: Text(t.reviewRowUndo),
+          ),
+        ),
+      );
+    }
+
     return Card(
       elevation: 0,
       shape: RoundedRectangleBorder(
@@ -268,14 +293,18 @@ class _RowCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Checkbox(
-                  value: row.selected,
-                  onChanged: enabled
-                      ? (v) => cubit.setSelected(row.rowIndex, v ?? false)
+                Expanded(
+                  child: Text(t.reviewRowNumber(row.rowIndex + 1),
+                      style: Theme.of(buildContext).textTheme.titleSmall),
+                ),
+                IconButton(
+                  tooltip: t.reviewRowDelete,
+                  icon: const Icon(Icons.delete_outline),
+                  color: AppColors.expense,
+                  onPressed: enabled
+                      ? () => cubit.setSelected(row.rowIndex, false)
                       : null,
                 ),
-                Text(t.reviewRowNumber(row.rowIndex + 1),
-                    style: Theme.of(buildContext).textTheme.titleSmall),
               ],
             ),
             // what the line is: it decides where the line goes
@@ -404,7 +433,7 @@ class _RowCard extends StatelessWidget {
               label: Text('${t.reviewFieldDate}: ${row.businessDate}'),
             ),
             // the vendor confirms each line: it is his notebook, and what is saved is what he sees
-            if (row.selected && !row.isFaded) ...[
+            if (row.selected) ...[
               const SizedBox(height: 10),
               if (row.confirmed)
                 Row(
