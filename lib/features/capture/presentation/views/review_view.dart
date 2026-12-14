@@ -308,7 +308,7 @@ class _RowCard extends StatelessWidget {
               ],
             ),
             // what the line is: it decides where the line goes
-            _KindBar(row: row, enabled: enabled, debts: context.debts),
+            _KindBar(row: row, enabled: enabled),
             const SizedBox(height: 10),
             if (!expense && (context.showName || debtLike)) ...[
               TextFormField(
@@ -480,28 +480,15 @@ class _RowCard extends StatelessWidget {
   }
 }
 
-/// The destination of a line: cash income, expense, a customer's debt or a repayment. Chips, one tap to change.
+/// The destination of a line: a customer's debt or a repayment. Chips, one tap to change.
 class _KindBar extends StatelessWidget {
-  const _KindBar(
-      {required this.row, required this.enabled, required this.debts});
+  const _KindBar({required this.row, required this.enabled});
 
   final ReviewRow row;
   final bool enabled;
 
-  /// A debts ledger has no cash income or expense: a line is a debt or a repayment.
-  final bool debts;
-
-  static const _kinds = ['payment', 'expense', 'debt', 'repayment'];
-
-  bool _isKind(String k) =>
-      row.kind == k || (debts && k == 'debt' && row.kind == 'payment');
-
-  static Color _color(String kind) => switch (kind) {
-        'expense' => AppColors.expense,
-        'debt' => AppColors.accent,
-        'repayment' => AppColors.brand,
-        _ => AppColors.income,
-      };
+  static Color _color(String kind) =>
+      kind == 'repayment' ? AppColors.brand : AppColors.accent;
 
   @override
   Widget build(BuildContext context) {
@@ -511,15 +498,16 @@ class _KindBar extends StatelessWidget {
       spacing: 6,
       runSpacing: 4,
       children: [
-        for (final k in debts ? const ['debt', 'repayment'] : _kinds)
+        for (final k in const ['debt', 'repayment'])
           ChoiceChip(
-            label: Text(k == 'payment' ? t.entryKindIncome : t.entryKind(k)),
-            selected: _isKind(k),
+            label: Text(t.entryKind(k)),
+            selected: row.kind == k,
             selectedColor: _color(k).withValues(alpha: 0.18),
-            side: BorderSide(color: _isKind(k) ? _color(k) : AppColors.voided),
+            side:
+                BorderSide(color: row.kind == k ? _color(k) : AppColors.voided),
             labelStyle: TextStyle(
-                color: _isKind(k) ? _color(k) : null,
-                fontWeight: _isKind(k) ? FontWeight.w700 : null),
+                color: row.kind == k ? _color(k) : null,
+                fontWeight: row.kind == k ? FontWeight.w700 : null),
             visualDensity: VisualDensity.compact,
             onSelected: enabled ? (_) => cubit.setKind(row.rowIndex, k) : null,
           ),

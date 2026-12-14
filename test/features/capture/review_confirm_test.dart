@@ -18,7 +18,7 @@ void main() {
         state: ResultRowState.fresh,
         matchedTransactionId: null,
         selected: true,
-        name: sure<String>(null),
+        name: sure<String>('أبو أحمد'),
         contactId: null,
         phone: sure<String>(null),
         amount: sure<int>(500),

@@ -59,7 +59,8 @@ class ReviewRow {
       note: _noteWithPhone(
           r.note.value ?? r.note.raw ?? '', r.phone.value ?? r.phone.raw ?? ''),
       businessDate: pageDate,
-      kind: r.kind.value ?? 'payment',
+      // a page is read as a debts page for now: each line is a debt unless it says it was paid back
+      kind: r.kind.value == 'repayment' ? 'repayment' : 'debt',
       // nothing is confirmed by itself (Z231): every line waits for the vendor's tap
       doubtful: {
         if (r.kind.isUncertain) ReviewField.kind,
