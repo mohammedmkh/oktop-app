@@ -1695,6 +1695,43 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String voiceHeardQuote(String text) {
+    return 'قلت: «$text»';
+  }
+
+  @override
+  String voiceInBook(String kind) {
+    return '$kind · في دفترك';
+  }
+
+  @override
+  String get voiceNewPerson => 'جديد · سيُضاف إلى دفترك';
+
+  @override
+  String get voiceNewName => 'الاسم';
+
+  @override
+  String get voiceFieldDate => 'التاريخ';
+
+  @override
+  String get voiceFieldNote => 'ملاحظة';
+
+  @override
+  String get voiceChange => 'تغيير';
+
+  @override
+  String get voiceAddNote => 'إضافة';
+
+  @override
+  String get voiceToday => 'اليوم';
+
+  @override
+  String get voiceNoNote => 'بدون';
+
+  @override
+  String get voiceDone => 'تم';
+
+  @override
   String voiceUnknownPerson(String name) {
     return 'ما لقيت «$name» في دفترك. أضفه أولًا ثم أعد الجملة.';
   }

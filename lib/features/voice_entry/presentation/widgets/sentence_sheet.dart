@@ -161,6 +161,12 @@ class _SentenceSheetState extends State<SentenceSheet> {
                       child: Text(t.voiceNothing,
                           style: const TextStyle(color: AppColors.ink2)),
                     ),
+                  if (s.heard.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Text(t.voiceHeardQuote(s.heard),
+                          style: const TextStyle(color: AppColors.ink2)),
+                    ),
                   for (var i = 0; i < s.lines.length; i++)
                     _LineCard(index: i, line: s.lines[i]),
                   if (s.failure != null)
@@ -213,7 +219,7 @@ class _LineCard extends StatelessWidget {
     final t = AppLocalizations.of(context)!;
     final cubit = context.read<SentenceCubit>();
     final e = line.entry;
-    final kind = e.kind;
+    final kind = line.kind;
     final (bg, edge) = switch (kind) {
       SpokenKind.customerDebt => (AppColors.tintRed, AppColors.tintRedEdge),
       SpokenKind.traderPurchase => (
@@ -234,6 +240,11 @@ class _LineCard extends StatelessWidget {
     };
     final person = line.person;
     final bal = cubit.balances(line);
+    final needsPerson =
+        kind != null && kind != SpokenKind.expense && kind != SpokenKind.income;
+    final shownName = person?.name ?? (line.isNew ? line.name : '');
+    final note = line.note ?? e.note;
+    final date = line.date ?? cubit.today;
     return TintCard(
       color: bg,
       edge: edge,
@@ -244,14 +255,38 @@ class _LineCard extends StatelessWidget {
         children: [
           Row(
             children: [
+              if (shownName.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 10),
+                  child: CircleAvatar(
+                      radius: 17,
+                      backgroundColor: Colors.white,
+                      child: Text(shownName.characters.first,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.brand))),
+                ),
               Expanded(
-                child: Text(
-                    [
-                      label,
-                      if (person != null) person.name,
-                    ].where((x) => x.isNotEmpty).join(' · '),
-                    style: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w600)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(shownName.isEmpty ? label : shownName,
+                        style: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w700)),
+                    if (person != null)
+                      Text(
+                          t.voiceInBook(
+                              person.isTrader ? t.kindTrader : t.kindCustomer),
+                          style: const TextStyle(
+                              fontSize: 12.5, color: AppColors.ink2))
+                    else if (line.isNew)
+                      Text(t.voiceNewPerson,
+                          style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.payable)),
+                  ],
+                ),
               ),
               IconButton(
                   visualDensity: VisualDensity.compact,
@@ -260,6 +295,12 @@ class _LineCard extends StatelessWidget {
                       const Icon(Icons.close, size: 18, color: AppColors.ink3)),
             ],
           ),
+          if (label.isNotEmpty && shownName.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(label,
+                  style: const TextStyle(fontSize: 13, color: AppColors.ink2)),
+            ),
           if (e.hundredths != null)
             Text(
                 Money.show(cubit.minorOf(line),
@@ -270,11 +311,6 @@ class _LineCard extends StatelessWidget {
           else
             Text(t.voiceNoAmount,
                 style: const TextStyle(color: AppColors.expense)),
-          if (e.note.isNotEmpty &&
-              person == null &&
-              e.candidates.isEmpty &&
-              (kind == SpokenKind.expense || kind == SpokenKind.income))
-            Text(e.note, style: const TextStyle(color: AppColors.ink2)),
           if (bal != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
@@ -283,38 +319,151 @@ class _LineCard extends StatelessWidget {
                   style:
                       const TextStyle(fontSize: 12.5, color: AppColors.ink2)),
             ),
-          if (kind != null &&
-              kind != SpokenKind.expense &&
-              kind != SpokenKind.income &&
-              person == null)
+          if (line.isNew) ...[
+            const SizedBox(height: 10),
+            TextFormField(
+              key: ValueKey('new-name-$index'),
+              initialValue: line.name,
+              onChanged: (v) => cubit.setNewName(index, v),
+              decoration: InputDecoration(
+                  isDense: true,
+                  labelText: t.voiceNewName,
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: AppColors.line))),
+            ),
+            const SizedBox(height: 8),
+            SegmentedButton<bool>(
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(value: false, label: Text(t.kindCustomer)),
+                ButtonSegment(value: true, label: Text(t.kindTrader)),
+              ],
+              selected: {line.newIsTrader},
+              onSelectionChanged: (v) => cubit.setAsTrader(index, v.first),
+            ),
+          ],
+          if (needsPerson && person == null && e.candidates.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: e.candidates.isNotEmpty
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(t.voiceWhich(e.nameWords),
-                            style: const TextStyle(color: AppColors.ink2)),
-                        const SizedBox(height: 6),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 6,
-                          children: [
-                            for (final p in e.candidates)
-                              ActionChip(
-                                  label: Text(p.name),
-                                  onPressed: () => cubit.pick(index, p)),
-                          ],
-                        ),
-                      ],
-                    )
-                  : Text(
-                      e.nameWords.isEmpty
-                          ? t.voiceNoPerson
-                          : t.voiceUnknownPerson(e.nameWords),
-                      style: const TextStyle(color: AppColors.expense)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(t.voiceWhich(e.nameWords),
+                      style: const TextStyle(color: AppColors.ink2)),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      for (final p in e.candidates)
+                        ActionChip(
+                            label: Text(p.name),
+                            onPressed: () => cubit.pick(index, p)),
+                    ],
+                  ),
+                ],
+              ),
             ),
+          if (needsPerson &&
+              person == null &&
+              !line.isNew &&
+              e.candidates.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(t.voiceNoPerson,
+                  style: const TextStyle(color: AppColors.expense)),
+            ),
+          const SizedBox(height: 6),
+          _FieldRow(
+            label: t.voiceFieldDate,
+            value: date == cubit.today ? t.voiceToday : date,
+            action: t.voiceChange,
+            onTap: () async {
+              final picked = await showDatePicker(
+                context: context,
+                initialDate: DateTime.tryParse(date) ?? DateTime.now(),
+                firstDate: DateTime(2020),
+                lastDate: DateTime.now(),
+              );
+              if (picked != null) {
+                cubit.setDate(index,
+                    '${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}');
+              }
+            },
+          ),
+          _FieldRow(
+            label: t.voiceFieldNote,
+            value: note.isEmpty ? t.voiceNoNote : note,
+            muted: note.isEmpty,
+            action: note.isEmpty ? t.voiceAddNote : t.voiceChange,
+            onTap: () async {
+              final c = TextEditingController(text: note);
+              final ok = await showDialog<bool>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  title: Text(t.voiceFieldNote),
+                  content: TextField(controller: c, autofocus: true),
+                  actions: [
+                    TextButton(
+                        onPressed: () => Navigator.of(ctx).pop(true),
+                        child: Text(t.voiceDone)),
+                  ],
+                ),
+              );
+              if (ok == true) cubit.setNote(index, c.text.trim());
+              c.dispose();
+            },
+          ),
         ],
+      ),
+    );
+  }
+}
+
+/// A label, its value and a small action («التاريخ · اليوم · تغيير»), the way the confirmation card of the mockup lists them.
+class _FieldRow extends StatelessWidget {
+  const _FieldRow({
+    required this.label,
+    required this.value,
+    required this.action,
+    required this.onTap,
+    this.muted = false,
+  });
+
+  final String label;
+  final String value;
+  final String action;
+  final VoidCallback onTap;
+  final bool muted;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          children: [
+            SizedBox(
+                width: 64,
+                child: Text(label,
+                    style:
+                        const TextStyle(fontSize: 13, color: AppColors.ink2))),
+            Expanded(
+                child: Text(value,
+                    style: TextStyle(
+                        fontSize: 14,
+                        color: muted ? AppColors.ink3 : AppColors.ink))),
+            Text(action,
+                style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.brand)),
+          ],
+        ),
       ),
     );
   }

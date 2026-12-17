@@ -91,6 +91,7 @@ abstract class SentenceParser {
   static const _spent = {'صرفت', 'مصروف', 'خسرت'};
   static const _earned = {'قبضت', 'بعت', 'دخل'};
   static const _tooTook = {'اخذت'};
+  static const _debtMarks = {'عليه', 'عليها', 'دين'};
 
   static const _skip = {
     'مني',
@@ -106,6 +107,8 @@ abstract class SentenceParser {
     'بالدين',
     'اللي',
     'عليه',
+    'عليها',
+    'دين',
     'له',
     'مبلغ',
     'بمبلغ',
@@ -196,6 +199,8 @@ abstract class SentenceParser {
 
     final others = <String>[];
     String? verb;
+    // «محمود زقوت دين عليه خمسة»: no verb, the debt is said by «عليه» or «دين»
+    final saysDebt = rest.any(_debtMarks.contains);
     for (var i = 0; i < rest.length; i++) {
       if (from >= 0 && i >= from && i <= to) continue;
       final w = rest[i];
@@ -207,7 +212,8 @@ abstract class SentenceParser {
     }
     if (verb == null && amount == null) return null;
 
-    var kind = _kindOf(verb);
+    var kind = _kindOf(verb) ??
+        (saysDebt && amount != null ? SpokenKind.customerDebt : null);
     // who: the words left over, matched against the book
     final pool = switch (kind) {
       SpokenKind.customerDebt || SpokenKind.customerRepayment => [
@@ -232,6 +238,10 @@ abstract class SentenceParser {
           : others.first.substring(1);
       found = _match(pool, [first, ...others.skip(1)].join(' '));
     }
+    // not among the people of that kind: he may be in the other list («أخذ» said of a trader), so look in the whole book
+    if (found.isEmpty && phrase.isNotEmpty && pool.length != people.length) {
+      found = _match(people, phrase);
+    }
     SpokenPerson? person;
     var candidates = const <SpokenPerson>[];
     if (found.length == 1) {
@@ -247,6 +257,12 @@ abstract class SentenceParser {
             : SpokenKind.customerRepayment;
       } else if (kind == SpokenKind.traderPayment && !person.isTrader) {
         kind = SpokenKind.customerRepayment;
+      } else if (kind == SpokenKind.customerRepayment && person.isTrader) {
+        kind = SpokenKind.traderPayment;
+      } else if (kind == SpokenKind.customerDebt && person.isTrader) {
+        kind = SpokenKind.traderPurchase;
+      } else if (kind == SpokenKind.traderPurchase && !person.isTrader) {
+        kind = SpokenKind.customerDebt;
       }
     }
     final isExpenseLike =

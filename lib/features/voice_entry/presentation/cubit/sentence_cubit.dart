@@ -6,25 +6,90 @@ import 'package:oktop_app/features/entries/domain/entities/entry_form.dart';
 import 'package:oktop_app/features/entries/domain/usecases/entries_usecases.dart';
 import 'package:oktop_app/features/voice_entry/domain/logic/sentence_parser.dart';
 
-/// One line of the confirmation: what was read, with the person the vendor picked when the words fit several.
+/// One line of the confirmation: what was read, with the person the vendor picked when the words fit several, or the
+/// name of someone not in the book yet (added on save), and the date and note he may change.
 class SentenceLine {
-  const SentenceLine({required this.entry, this.picked});
+  const SentenceLine({
+    required this.entry,
+    this.picked,
+    this.newName,
+    this.asTrader,
+    this.date,
+    this.note,
+  });
 
   final SpokenEntry entry;
   final SpokenPerson? picked;
 
+  /// The name of a person that is not in the book: he is created when the vendor confirms.
+  final String? newName;
+
+  /// Whether the new person is a trader (`null`: what the verb says).
+  final bool? asTrader;
+
+  /// `YYYY-MM-DD`, or `null` for today.
+  final String? date;
+  final String? note;
+
   SpokenPerson? get person => picked ?? entry.person;
+
+  /// Someone to be created: a name was said, and nobody in the book fits it.
+  bool get isNew =>
+      person == null &&
+      entry.candidates.isEmpty &&
+      (newName ?? entry.nameWords).trim().isNotEmpty &&
+      _needsPerson(entry.kind);
+
+  String get name => (newName ?? entry.nameWords).trim();
+
+  bool get newIsTrader =>
+      asTrader ??
+      (entry.kind == SpokenKind.traderPurchase ||
+          entry.kind == SpokenKind.traderPayment);
+
+  /// The kind after the vendor's choice of customer or trader for a new person.
+  SpokenKind? get kind {
+    final k = entry.kind;
+    if (!isNew || k == null) return k;
+    return switch (k) {
+      SpokenKind.customerDebt ||
+      SpokenKind.traderPurchase =>
+        newIsTrader ? SpokenKind.traderPurchase : SpokenKind.customerDebt,
+      SpokenKind.customerRepayment ||
+      SpokenKind.traderPayment =>
+        newIsTrader ? SpokenKind.traderPayment : SpokenKind.customerRepayment,
+      _ => k,
+    };
+  }
+
+  static bool _needsPerson(SpokenKind? k) =>
+      k != null && k != SpokenKind.expense && k != SpokenKind.income;
+
+  SentenceLine copyWith(
+          {SpokenPerson? picked,
+          String? newName,
+          bool? asTrader,
+          String? date,
+          String? note}) =>
+      SentenceLine(
+        entry: entry,
+        picked: picked ?? this.picked,
+        newName: newName ?? this.newName,
+        asTrader: asTrader ?? this.asTrader,
+        date: date ?? this.date,
+        note: note ?? this.note,
+      );
+
   bool get ready =>
       entry.kind != null &&
       entry.hundredths != null &&
-      (entry.kind == SpokenKind.expense ||
-          entry.kind == SpokenKind.income ||
-          person != null);
+      (!_needsPerson(entry.kind) || person != null || isNew);
 }
 
 class SentenceState {
   const SentenceState({
     this.read = false,
+    this.heard = '',
     this.lines = const [],
     this.saving = false,
     this.saved = false,
@@ -33,6 +98,9 @@ class SentenceState {
 
   /// A sentence was read (even if it held nothing).
   final bool read;
+
+  /// What was said or typed, shown back to the vendor.
+  final String heard;
   final List<SentenceLine> lines;
   final bool saving;
   final bool saved;
@@ -50,6 +118,7 @@ class SentenceState {
           bool clearFailure = false}) =>
       SentenceState(
         read: read ?? this.read,
+        heard: heard,
         lines: lines ?? this.lines,
         saving: saving ?? this.saving,
         saved: saved ?? this.saved,
@@ -63,11 +132,13 @@ class SentenceCubit extends Cubit<SentenceState> {
     required this.watchCustomersUseCase,
     required this.getEntryFormContextUseCase,
     required this.addEntryUseCase,
+    required this.addCustomerUseCase,
   }) : super(const SentenceState());
 
   final WatchCustomersUseCase watchCustomersUseCase;
   final GetEntryFormContextUseCase getEntryFormContextUseCase;
   final AddEntryUseCase addEntryUseCase;
+  final AddCustomerUseCase addCustomerUseCase;
 
   var _items = <String, CustomerItem>{};
   var _currency = '';
@@ -93,14 +164,36 @@ class SentenceCubit extends Cubit<SentenceState> {
   void readText(String text) {
     final entries = SentenceParser.parse(text, _people);
     emit(SentenceState(
-        read: true, lines: [for (final e in entries) SentenceLine(entry: e)]));
+        read: true,
+        heard: text.trim(),
+        lines: [for (final e in entries) SentenceLine(entry: e)]));
   }
 
-  void pick(int index, SpokenPerson person) {
+  void _set(int index, SentenceLine Function(SentenceLine) f) {
     final lines = [...state.lines];
-    lines[index] = SentenceLine(entry: lines[index].entry, picked: person);
+    lines[index] = f(lines[index]);
     emit(state.copyWith(lines: lines, clearFailure: true));
   }
+
+  void pick(int index, SpokenPerson person) =>
+      _set(index, (l) => l.copyWith(picked: person));
+
+  void setNewName(int index, String name) =>
+      _set(index, (l) => l.copyWith(newName: name));
+
+  void setAsTrader(int index, bool trader) =>
+      _set(index, (l) => l.copyWith(asTrader: trader));
+
+  void setDate(int index, String date) =>
+      _set(index, (l) => l.copyWith(date: date));
+
+  void setNote(int index, String note) =>
+      _set(index, (l) => l.copyWith(note: note));
+
+  static String _day(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  String get today => _day(DateTime.now());
 
   void remove(int index) {
     final lines = [...state.lines]..removeAt(index);
@@ -129,15 +222,17 @@ class SentenceCubit extends Cubit<SentenceState> {
   ({int now, int after, int exponent, String currency})? balances(
       SentenceLine l) {
     final p = l.person;
-    if (p == null) return null;
-    final item = _items[p.id];
-    if (item == null) return null;
+    final item = p == null ? null : _items[p.id];
+    if (item == null && !l.isNew) return null;
     final currency = currencyOf(l);
-    final now = item.balances
-        .where((b) => b.currency == currency)
-        .fold<int>(0, (s, b) => s + b.amount);
-    final up = l.entry.kind == SpokenKind.customerDebt ||
-        l.entry.kind == SpokenKind.traderPurchase;
+    // a person not in the book yet starts from nothing
+    final now = item == null
+        ? 0
+        : item.balances
+            .where((b) => b.currency == currency)
+            .fold<int>(0, (s, b) => s + b.amount);
+    final up = l.kind == SpokenKind.customerDebt ||
+        l.kind == SpokenKind.traderPurchase;
     final moved = minorOf(l);
     return (
       now: now,
@@ -150,24 +245,43 @@ class SentenceCubit extends Cubit<SentenceState> {
   Future<void> save() async {
     if (!state.canSave) return;
     emit(state.copyWith(saving: true, clearFailure: true));
-    final today = DateTime.now();
-    final date =
-        '${today.year.toString().padLeft(4, '0')}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
     final left = <SentenceLine>[];
     Failure? failed;
+    // the same new person named in two lines is created once
+    final created = <String, String>{};
     for (final l in state.lines) {
       if (failed != null) {
         left.add(l);
         continue;
       }
-      final kind = l.entry.kind!;
+      final kind = l.kind!;
+      var contactId = l.person?.id;
+      var name = l.person?.name ?? '';
+      if (l.isNew) {
+        name = l.name;
+        final key = '${l.newIsTrader}|$name';
+        if (created.containsKey(key)) {
+          contactId = created[key];
+        } else {
+          final made = await addCustomerUseCase(
+              name: name, kind: l.newIsTrader ? 'trader' : 'customer');
+          Failure? bad;
+          made.fold((f) => bad = f, (id) => contactId = id);
+          if (bad != null) {
+            failed = bad;
+            left.add(l);
+            continue;
+          }
+          created[key] = contactId!;
+        }
+      }
       final result = await addEntryUseCase(NewEntry(
-        businessDate: date,
+        businessDate: l.date ?? today,
         amount: minorOf(l),
         currency: currencyOf(l),
-        name: l.person?.name ?? '',
-        contactId: l.person?.id,
-        note: l.entry.note,
+        name: name,
+        contactId: contactId,
+        note: l.note ?? l.entry.note,
         entryKind: switch (kind) {
           SpokenKind.customerDebt || SpokenKind.traderPurchase => 'debt',
           SpokenKind.customerRepayment ||

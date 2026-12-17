@@ -6,5 +6,6 @@ void initVoiceEntryDependencies() {
         watchCustomersUseCase: getIt(),
         getEntryFormContextUseCase: getIt(),
         addEntryUseCase: getIt(),
+        addCustomerUseCase: getIt(),
       ));
 }

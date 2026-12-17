@@ -3154,6 +3154,72 @@ abstract class AppLocalizations {
   /// **'لقيت أكثر من «{name}». أيهما؟'**
   String voiceWhich(String name);
 
+  /// No description provided for @voiceHeardQuote.
+  ///
+  /// In ar, this message translates to:
+  /// **'قلت: «{text}»'**
+  String voiceHeardQuote(String text);
+
+  /// No description provided for @voiceInBook.
+  ///
+  /// In ar, this message translates to:
+  /// **'{kind} · في دفترك'**
+  String voiceInBook(String kind);
+
+  /// No description provided for @voiceNewPerson.
+  ///
+  /// In ar, this message translates to:
+  /// **'جديد · سيُضاف إلى دفترك'**
+  String get voiceNewPerson;
+
+  /// No description provided for @voiceNewName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get voiceNewName;
+
+  /// No description provided for @voiceFieldDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get voiceFieldDate;
+
+  /// No description provided for @voiceFieldNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get voiceFieldNote;
+
+  /// No description provided for @voiceChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير'**
+  String get voiceChange;
+
+  /// No description provided for @voiceAddNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get voiceAddNote;
+
+  /// No description provided for @voiceToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get voiceToday;
+
+  /// No description provided for @voiceNoNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون'**
+  String get voiceNoNote;
+
+  /// No description provided for @voiceDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم'**
+  String get voiceDone;
+
   /// No description provided for @voiceUnknownPerson.
   ///
   /// In ar, this message translates to:

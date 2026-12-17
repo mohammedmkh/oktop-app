@@ -17,6 +17,21 @@ void main() {
     expect(e.hundredths, 10000);
   });
 
+  test('a trader named with a customer\'s verb is found and the kind follows',
+      () {
+    final e = one('أخذ الجنيدي بمية');
+    expect(e.person?.id, 't1');
+    expect(e.kind, SpokenKind.traderPurchase);
+  });
+
+  test('a debt said with no verb: «دين عليه»', () {
+    final e = one('سامي زقوت دين عليه خمسه شيكل');
+    expect(e.kind, SpokenKind.customerDebt);
+    expect(e.person?.id, 'c2');
+    expect(e.hundredths, 500);
+    expect(e.currency, 'ILS');
+  });
+
   test('a repayment, an expense, digits and a decimal', () {
     expect(one('سامي زقوت سدد خمسين').kind, SpokenKind.customerRepayment);
     final x = one('صرفت ٨.٥ ع غدا');
@@ -33,7 +48,8 @@ void main() {
 
   test('two entries in one sentence; two people with one name are not guessed',
       () {
-    final all = SentenceParser.parse('جبت من الجنيدي بثلاثمية وسامي سدد خمسين', people);
+    final all =
+        SentenceParser.parse('جبت من الجنيدي بثلاثمية وسامي سدد خمسين', people);
     expect(all.length, 2);
     expect(all.last.person, isNull);
     expect(all.last.candidates.map((p) => p.id), containsAll(['c2', 'c3']));
