@@ -1654,6 +1654,83 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get voiceBarHint => 'اكتب قيدًا: «أبو أحمد أخذ بمية»';
+
+  @override
+  String get voiceTitle => 'تسجيل بالجملة';
+
+  @override
+  String get voiceInputHint => 'مثلًا: سامي سدد خمسين';
+
+  @override
+  String get voiceRead => 'افهم';
+
+  @override
+  String get voiceHeard => 'فهمت التالي';
+
+  @override
+  String get voiceNothing => 'ما فهمت الجملة. جرّب مثل: «أبو أحمد أخذ بمية»';
+
+  @override
+  String get voiceKindCustomerDebt => 'أخذ بالدين';
+
+  @override
+  String get voiceKindCustomerRepaid => 'سدّد';
+
+  @override
+  String get voiceKindTraderBought => 'مشتريات من تاجر';
+
+  @override
+  String get voiceKindTraderPaid => 'دفعة لتاجر';
+
+  @override
+  String get voiceKindExpense => 'مصروف';
+
+  @override
+  String get voiceKindIncome => 'دخل';
+
+  @override
+  String voiceWhich(String name) {
+    return 'لقيت أكثر من «$name». أيهما؟';
+  }
+
+  @override
+  String voiceUnknownPerson(String name) {
+    return 'ما لقيت «$name» في دفترك. أضفه أولًا ثم أعد الجملة.';
+  }
+
+  @override
+  String get voiceNoPerson => 'من هو؟ اذكر الاسم في الجملة.';
+
+  @override
+  String get voiceNoAmount => 'ما سمعت المبلغ. أعد الجملة مع المبلغ.';
+
+  @override
+  String get voiceBalanceNow => 'رصيده الآن';
+
+  @override
+  String get voiceBalanceAfter => 'بعد القيد';
+
+  @override
+  String get voiceSave => 'تأكيد وحفظ';
+
+  @override
+  String get voiceEditText => 'تعديل الجملة';
+
+  @override
+  String get voiceSaved => 'تم الحفظ';
+
+  @override
+  String get voiceListening => 'أسمعك… قل القيد';
+
+  @override
+  String get voiceMicOff =>
+      'الميكروفون غير متاح أو لم تسمح بالتسجيل. اكتب الجملة.';
+
+  @override
+  String get voiceMicTap => 'اضغط وتكلّم';
+
+  @override
   String get searchTraders => 'ابحث عن تاجر';
 
   @override

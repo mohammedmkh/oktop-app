@@ -24,6 +24,9 @@ abstract class SyncRepository {
   /// every sync carries it. `true` until the server says otherwise.
   Stream<bool> watchCaptureEnabled();
 
+  /// Is writing by sentence on for this business? Kept current; `false` until the operator turns it on.
+  Stream<bool> watchVoiceEnabled() => Stream.value(false);
+
   /// Where the subscription stands, kept current by every sync.
   Stream<SubscriptionAccess> watchAccess();
 

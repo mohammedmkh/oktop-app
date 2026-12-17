@@ -129,11 +129,11 @@ class SyncRepositoryImpl extends SyncRepository {
   /// does not know how to send them: asked again another day.
   Future<void> _downloadHistory() async {
     if (await state.hasFullHistory) return;
-    var cursor = int.tryParse(
-        await state.read(SyncStateStore.historyCursorKey) ?? '');
-    var offset = int.tryParse(
-            await state.read(SyncStateStore.historyOffsetKey) ?? '') ??
-        0;
+    var cursor =
+        int.tryParse(await state.read(SyncStateStore.historyCursorKey) ?? '');
+    var offset =
+        int.tryParse(await state.read(SyncStateStore.historyOffsetKey) ?? '') ??
+            0;
     if (cursor == null) {
       final today = _clock().toIso8601String().substring(0, 10);
       if (await state.read(SyncStateStore.historyTriedKey) == today) return;
@@ -268,6 +268,10 @@ class SyncRepositoryImpl extends SyncRepository {
       await state.write(
           SyncStateStore.captureEnabledKey, '${data['captureEnabled']}');
     }
+    if (data['voiceEnabled'] is bool) {
+      await state.write(
+          SyncStateStore.voiceEnabledKey, '${data['voiceEnabled']}');
+    }
     if (data['pacing'] is Map) {
       await state.writeJson(SyncStateStore.pacingKey, data['pacing']);
     }
@@ -283,6 +287,9 @@ class SyncRepositoryImpl extends SyncRepository {
 
   @override
   Stream<bool> watchCaptureEnabled() => state.watchCaptureEnabled();
+
+  @override
+  Stream<bool> watchVoiceEnabled() => state.watchVoiceEnabled();
 
   @override
   Stream<SubscriptionAccess> watchAccess() => state

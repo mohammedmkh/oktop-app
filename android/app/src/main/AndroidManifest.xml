@@ -7,6 +7,13 @@
     <!-- debt collection reminders: shown at the chosen day (approximate time, so no exact-alarm permission) and kept after a reboot -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- writing an entry by voice (Z239): the phone's own speech recognition, asked only when the vendor taps the microphone -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
+        </intent>
+    </queries>
     <application
         android:label="زاده-دفتر"
         android:name="${applicationName}"

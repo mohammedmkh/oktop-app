@@ -47,6 +47,9 @@ class SyncStateStore {
   /// Is photo reading on for this business? (the operator's emergency switch and the plan; `false` hides every reading screen)
   static const captureEnabledKey = 'captureEnabled';
 
+  /// Is writing an entry as a sentence on for this business? (the operator's switch, Z239; off until it is turned on)
+  static const voiceEnabledKey = 'voiceEnabled';
+
   /// How calmly to sync: `{delaySeconds, jitterSeconds}` set by the operator.
   static const pacingKey = 'pacing';
   static const lastSyncAtKey = 'lastSyncAt';
@@ -106,6 +109,14 @@ class SyncStateStore {
   /// On unless the server said otherwise (a phone that has not synced yet shows everything).
   Future<bool> get captureEnabled async =>
       (await read(captureEnabledKey)) == 'true';
+
+  Future<bool> get voiceEnabled async =>
+      (await read(voiceEnabledKey)) == 'true';
+
+  Stream<bool> watchVoiceEnabled() => _db
+      .customSelect('select 1', readsFrom: {_db.syncState})
+      .watch()
+      .asyncMap((_) => voiceEnabled);
 
   /// Kept current: the flag changes when a sync brings a different answer.
   Stream<bool> watchCaptureEnabled() => _db

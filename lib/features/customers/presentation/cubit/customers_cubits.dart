@@ -8,6 +8,7 @@ import 'package:oktop_app/features/customers/domain/usecases/customers_usecases.
 import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
 import 'package:oktop_app/features/entries/domain/logic/local_window.dart';
 import 'package:oktop_app/features/entries/domain/usecases/entries_usecases.dart';
+import 'package:oktop_app/features/sync/domain/usecases/sync_info_usecase.dart';
 
 /// Which people the debts book lists.
 enum PeopleFilter { all, owing, late, settled }
@@ -23,6 +24,7 @@ class CustomersListState {
     this.filter = PeopleFilter.all,
     this.sort = PeopleSort.largest,
     this.movedThisMonth = const {},
+    this.voiceEnabled = false,
   });
 
   /// Every customer (or every trader) of the chosen [kind], the latest entry first; `null` until the first read.
@@ -34,6 +36,9 @@ class CustomersListState {
 
   /// Repayments received from the customers (or paid to the traders) since the first of the month, per currency.
   final Map<String, int> movedThisMonth;
+
+  /// Writing an entry as a sentence is on for this business (the operator's switch, Z239).
+  final bool voiceEnabled;
 
   bool get traders => kind == 'trader';
 
@@ -147,6 +152,7 @@ class CustomersListState {
     PeopleFilter? filter,
     PeopleSort? sort,
     Map<String, int>? movedThisMonth,
+    bool? voiceEnabled,
   }) =>
       CustomersListState(
         people: people ?? this.people,
@@ -155,6 +161,7 @@ class CustomersListState {
         filter: filter ?? this.filter,
         sort: sort ?? this.sort,
         movedThisMonth: movedThisMonth ?? this.movedThisMonth,
+        voiceEnabled: voiceEnabled ?? this.voiceEnabled,
       );
 }
 
@@ -162,16 +169,23 @@ class CustomersListState {
 class CustomersListCubit extends Cubit<CustomersListState> {
   final WatchCustomersUseCase watchCustomersUseCase;
   final WatchEntriesUseCase watchEntriesUseCase;
+  final WatchVoiceEnabledUseCase? watchVoiceEnabledUseCase;
   final DateTime Function() _clock;
 
   CustomersListCubit({
     required this.watchCustomersUseCase,
     required this.watchEntriesUseCase,
+    this.watchVoiceEnabledUseCase,
     DateTime Function()? clock,
   })  : _clock = clock ?? DateTime.now,
         super(const CustomersListState()) {
     _watch('customer');
+    _voice = watchVoiceEnabledUseCase
+        ?.call()
+        .listen((on) => emit(state.copyWith(voiceEnabled: on)));
   }
+
+  StreamSubscription<bool>? _voice;
 
   StreamSubscription<List<CustomerItem>>? _people;
   StreamSubscription<List<EntryItem>>? _month;
@@ -183,7 +197,8 @@ class CustomersListCubit extends Cubit<CustomersListState> {
         kind: kind,
         search: state.search,
         filter: state.filter,
-        sort: state.sort));
+        sort: state.sort,
+        voiceEnabled: state.voiceEnabled));
     _people = watchCustomersUseCase(kind: kind)
         .listen((p) => emit(state.copyWith(people: p)));
     final now = _clock();
@@ -218,6 +233,7 @@ class CustomersListCubit extends Cubit<CustomersListState> {
   Future<void> close() {
     _people?.cancel();
     _month?.cancel();
+    _voice?.cancel();
     return super.close();
   }
 }

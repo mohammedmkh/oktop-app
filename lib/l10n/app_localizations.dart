@@ -3076,6 +3076,150 @@ abstract class AppLocalizations {
   /// **'مرتّب: {sort}'**
   String sortedBy(String sort);
 
+  /// No description provided for @voiceBarHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب قيدًا: «أبو أحمد أخذ بمية»'**
+  String get voiceBarHint;
+
+  /// No description provided for @voiceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل بالجملة'**
+  String get voiceTitle;
+
+  /// No description provided for @voiceInputHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلًا: سامي سدد خمسين'**
+  String get voiceInputHint;
+
+  /// No description provided for @voiceRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'افهم'**
+  String get voiceRead;
+
+  /// No description provided for @voiceHeard.
+  ///
+  /// In ar, this message translates to:
+  /// **'فهمت التالي'**
+  String get voiceHeard;
+
+  /// No description provided for @voiceNothing.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما فهمت الجملة. جرّب مثل: «أبو أحمد أخذ بمية»'**
+  String get voiceNothing;
+
+  /// No description provided for @voiceKindCustomerDebt.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخذ بالدين'**
+  String get voiceKindCustomerDebt;
+
+  /// No description provided for @voiceKindCustomerRepaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'سدّد'**
+  String get voiceKindCustomerRepaid;
+
+  /// No description provided for @voiceKindTraderBought.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشتريات من تاجر'**
+  String get voiceKindTraderBought;
+
+  /// No description provided for @voiceKindTraderPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة لتاجر'**
+  String get voiceKindTraderPaid;
+
+  /// No description provided for @voiceKindExpense.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف'**
+  String get voiceKindExpense;
+
+  /// No description provided for @voiceKindIncome.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخل'**
+  String get voiceKindIncome;
+
+  /// No description provided for @voiceWhich.
+  ///
+  /// In ar, this message translates to:
+  /// **'لقيت أكثر من «{name}». أيهما؟'**
+  String voiceWhich(String name);
+
+  /// No description provided for @voiceUnknownPerson.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما لقيت «{name}» في دفترك. أضفه أولًا ثم أعد الجملة.'**
+  String voiceUnknownPerson(String name);
+
+  /// No description provided for @voiceNoPerson.
+  ///
+  /// In ar, this message translates to:
+  /// **'من هو؟ اذكر الاسم في الجملة.'**
+  String get voiceNoPerson;
+
+  /// No description provided for @voiceNoAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما سمعت المبلغ. أعد الجملة مع المبلغ.'**
+  String get voiceNoAmount;
+
+  /// No description provided for @voiceBalanceNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيده الآن'**
+  String get voiceBalanceNow;
+
+  /// No description provided for @voiceBalanceAfter.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد القيد'**
+  String get voiceBalanceAfter;
+
+  /// No description provided for @voiceSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد وحفظ'**
+  String get voiceSave;
+
+  /// No description provided for @voiceEditText.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الجملة'**
+  String get voiceEditText;
+
+  /// No description provided for @voiceSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحفظ'**
+  String get voiceSaved;
+
+  /// No description provided for @voiceListening.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسمعك… قل القيد'**
+  String get voiceListening;
+
+  /// No description provided for @voiceMicOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميكروفون غير متاح أو لم تسمح بالتسجيل. اكتب الجملة.'**
+  String get voiceMicOff;
+
+  /// No description provided for @voiceMicTap.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط وتكلّم'**
+  String get voiceMicTap;
+
   /// No description provided for @searchTraders.
   ///
   /// In ar, this message translates to:

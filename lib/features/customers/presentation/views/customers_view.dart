@@ -13,6 +13,7 @@ import 'package:oktop_app/features/customers/presentation/widgets/debt_limit_str
 import 'package:oktop_app/features/settings/domain/entities/business_info.dart';
 import 'package:oktop_app/features/settings/presentation/cubit/business_info_cubit.dart';
 import 'package:oktop_app/features/sync/presentation/widgets/sync_status_chip.dart';
+import 'package:oktop_app/features/voice_entry/presentation/widgets/sentence_sheet.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
 
 /// The debts book: the customers (what they owe the vendor) or the traders (what the vendor owes them): a light title,
@@ -32,14 +33,22 @@ class CustomersView extends StatelessWidget {
         final cubit = context.read<CustomersListCubit>();
         final visible = state.visible;
         return Scaffold(
-          floatingActionButton: FloatingActionButton.extended(
-            backgroundColor: AppColors.brand,
-            foregroundColor: Colors.white,
-            onPressed: () => context.push('/customers/new?kind=${state.kind}'),
-            icon: const Icon(Icons.person_add_alt_1),
-            label: Text(state.traders ? t.addTrader : t.addCustomerShort,
-                style: const TextStyle(fontWeight: FontWeight.w700)),
-          ),
+          floatingActionButtonLocation: state.voiceEnabled
+              ? FloatingActionButtonLocation.centerFloat
+              : null,
+          floatingActionButton: state.voiceEnabled
+              ? _SentenceBar(
+                  onAdd: () =>
+                      context.push('/customers/new?kind=${state.kind}'))
+              : FloatingActionButton.extended(
+                  backgroundColor: AppColors.brand,
+                  foregroundColor: Colors.white,
+                  onPressed: () =>
+                      context.push('/customers/new?kind=${state.kind}'),
+                  icon: const Icon(Icons.person_add_alt_1),
+                  label: Text(state.traders ? t.addTrader : t.addCustomerShort,
+                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                ),
           body: CustomScrollView(
             physics: const BouncingScrollPhysics(),
             slivers: [
@@ -160,6 +169,66 @@ class CustomersView extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// The bar at the bottom when the operator turned writing by sentence on: tap it, type «أبو أحمد أخذ بمية», confirm. A
+/// round + beside it still adds a person.
+class _SentenceBar extends StatelessWidget {
+  const _SentenceBar({required this.onAdd});
+
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      child: Row(
+        children: [
+          Expanded(
+            child: Material(
+              color: Colors.white,
+              elevation: 3,
+              shadowColor: const Color(0x330B3C2D),
+              shape:
+                  const StadiumBorder(side: BorderSide(color: AppColors.line)),
+              child: InkWell(
+                customBorder: const StadiumBorder(),
+                onTap: () => SentenceSheet.show(context),
+                child: Container(
+                  height: 52,
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Row(
+                    children: [
+                      const Icon(Icons.edit_note_rounded,
+                          color: AppColors.brand),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(t.voiceBarHint,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                color: AppColors.ink3, fontSize: 14)),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          FloatingActionButton(
+            heroTag: 'add-person',
+            backgroundColor: AppColors.brand,
+            foregroundColor: Colors.white,
+            onPressed: onAdd,
+            child: const Icon(Icons.person_add_alt_1),
+          ),
+        ],
+      ),
     );
   }
 }

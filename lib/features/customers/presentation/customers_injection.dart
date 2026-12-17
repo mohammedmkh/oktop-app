@@ -48,7 +48,9 @@ void initCustomersDependencies() {
         getLocalWindowDaysUseCase: getIt(),
       ));
   getIt.registerFactory(() => CustomersListCubit(
-      watchCustomersUseCase: getIt(), watchEntriesUseCase: getIt()));
+      watchCustomersUseCase: getIt(),
+      watchEntriesUseCase: getIt(),
+      watchVoiceEnabledUseCase: getIt()));
   getIt.registerFactory(() => AddCustomerCubit(
         addCustomerUseCase: getIt(),
         contacts: getIt(),

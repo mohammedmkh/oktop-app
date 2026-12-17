@@ -1,0 +1,47 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:oktop_app/features/voice_entry/domain/logic/sentence_parser.dart';
+
+void main() {
+  const people = [
+    SpokenPerson(id: 'c1', name: 'أبو أحمد الحويطي', isTrader: false),
+    SpokenPerson(id: 'c2', name: 'سامي زقوت', isTrader: false),
+    SpokenPerson(id: 'c3', name: 'سامي أبو علي', isTrader: false),
+    SpokenPerson(id: 't1', name: 'شركة الجنيدي للألبان', isTrader: true),
+  ];
+  SpokenEntry one(String s) => SentenceParser.parse(s, people).single;
+
+  test('a customer takes on credit; the amount is said in words', () {
+    final e = one('أبو أحمد أخذ بمية');
+    expect(e.kind, SpokenKind.customerDebt);
+    expect(e.person?.id, 'c1');
+    expect(e.hundredths, 10000);
+  });
+
+  test('a repayment, an expense, digits and a decimal', () {
+    expect(one('سامي زقوت سدد خمسين').kind, SpokenKind.customerRepayment);
+    final x = one('صرفت ٨.٥ ع غدا');
+    expect((x.kind, x.hundredths, x.note), (SpokenKind.expense, 850, 'غدا'));
+  });
+
+  test('a purchase from a trader named with a glued «ل» and a joined number',
+      () {
+    final e = one('جبت من الجنيدي بثلاثمية وخمسين');
+    expect((e.kind, e.person?.id, e.hundredths),
+        (SpokenKind.traderPurchase, 't1', 35000));
+    expect(one('دفعت للجنيدي مية').kind, SpokenKind.traderPayment);
+  });
+
+  test('two entries in one sentence; two people with one name are not guessed',
+      () {
+    final all = SentenceParser.parse('جبت من الجنيدي بثلاثمية وسامي سدد خمسين', people);
+    expect(all.length, 2);
+    expect(all.last.person, isNull);
+    expect(all.last.candidates.map((p) => p.id), containsAll(['c2', 'c3']));
+    expect(all.last.ready, isFalse);
+  });
+
+  test('thousands, and a sentence that says nothing', () {
+    expect(one('قبضت ثلاث الاف').hundredths, 300000);
+    expect(SentenceParser.parse('مرحبا كيف الحال', people), isEmpty);
+  });
+}
