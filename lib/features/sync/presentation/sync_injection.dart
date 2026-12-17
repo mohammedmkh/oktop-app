@@ -72,6 +72,7 @@ void initSyncDependencies() {
       () => WatchCaptureEnabledUseCase(repository: getIt()));
   getIt.registerLazySingleton(
       () => WatchVoiceEnabledUseCase(repository: getIt()));
+  getIt.registerLazySingleton(() => WatchPersonalUseCase(repository: getIt()));
   getIt.registerLazySingleton(() => WatchAccessUseCase(repository: getIt()));
   getIt.registerLazySingleton(() =>
       ScheduleSubscriptionNoticesUseCase(scheduler: getIt(), cache: getIt()));

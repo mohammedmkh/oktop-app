@@ -7,13 +7,15 @@ import 'package:oktop_app/features/entries/domain/usecases/entries_usecases.dart
 import 'package:oktop_app/features/voice_entry/domain/logic/sentence_parser.dart';
 
 /// One line of the confirmation: what was read, with the person the vendor picked when the words fit several, or the
-/// name of someone not in the book yet (added on save), and the date and note he may change.
+/// name of someone not in the book yet (added on save), and what the vendor may still change: the kind of entry when
+/// the sentence did not say it, the date and the note.
 class SentenceLine {
   const SentenceLine({
     required this.entry,
     this.picked,
     this.newName,
     this.asTrader,
+    this.pickedKind,
     this.date,
     this.note,
   });
@@ -27,37 +29,53 @@ class SentenceLine {
   /// Whether the new person is a trader (`null`: what the verb says).
   final bool? asTrader;
 
+  /// What happened, chosen by the vendor when the sentence had no verb.
+  final SpokenKind? pickedKind;
+
   /// `YYYY-MM-DD`, or `null` for today.
   final String? date;
   final String? note;
 
   SpokenPerson? get person => picked ?? entry.person;
 
+  /// A sentence of a name and an amount with no verb is most likely goods taken on credit («محمد 40 شكولاتة»): offered
+  /// as a debt, and the vendor can change it.
+  SpokenKind? get _base =>
+      pickedKind ??
+      entry.kind ??
+      (entry.hundredths != null &&
+              (picked != null ||
+                  entry.person != null ||
+                  entry.nameWords.trim().isNotEmpty)
+          ? SpokenKind.customerDebt
+          : null);
+
   /// Someone to be created: a name was said, and nobody in the book fits it.
   bool get isNew =>
       person == null &&
       entry.candidates.isEmpty &&
       (newName ?? entry.nameWords).trim().isNotEmpty &&
-      _needsPerson(entry.kind);
+      (_base == null || _needsPerson(_base));
 
   String get name => (newName ?? entry.nameWords).trim();
 
   bool get newIsTrader =>
       asTrader ??
-      (entry.kind == SpokenKind.traderPurchase ||
-          entry.kind == SpokenKind.traderPayment);
+      (_base == SpokenKind.traderPurchase || _base == SpokenKind.traderPayment);
 
-  /// The kind after the vendor's choice of customer or trader for a new person.
+  /// The kind after what the vendor chose and the type of the person (a customer or a trader, in the book or new).
   SpokenKind? get kind {
-    final k = entry.kind;
-    if (!isNew || k == null) return k;
+    final k = _base;
+    if (k == null) return null;
+    final trader = person?.isTrader ?? (isNew ? newIsTrader : null);
+    if (trader == null) return k;
     return switch (k) {
       SpokenKind.customerDebt ||
       SpokenKind.traderPurchase =>
-        newIsTrader ? SpokenKind.traderPurchase : SpokenKind.customerDebt,
+        trader ? SpokenKind.traderPurchase : SpokenKind.customerDebt,
       SpokenKind.customerRepayment ||
       SpokenKind.traderPayment =>
-        newIsTrader ? SpokenKind.traderPayment : SpokenKind.customerRepayment,
+        trader ? SpokenKind.traderPayment : SpokenKind.customerRepayment,
       _ => k,
     };
   }
@@ -69,6 +87,7 @@ class SentenceLine {
           {SpokenPerson? picked,
           String? newName,
           bool? asTrader,
+          SpokenKind? pickedKind,
           String? date,
           String? note}) =>
       SentenceLine(
@@ -76,14 +95,15 @@ class SentenceLine {
         picked: picked ?? this.picked,
         newName: newName ?? this.newName,
         asTrader: asTrader ?? this.asTrader,
+        pickedKind: pickedKind ?? this.pickedKind,
         date: date ?? this.date,
         note: note ?? this.note,
       );
 
   bool get ready =>
-      entry.kind != null &&
+      kind != null &&
       entry.hundredths != null &&
-      (!_needsPerson(entry.kind) || person != null || isNew);
+      (!_needsPerson(kind) || person != null || isNew);
 }
 
 class SentenceState {
@@ -133,12 +153,14 @@ class SentenceCubit extends Cubit<SentenceState> {
     required this.getEntryFormContextUseCase,
     required this.addEntryUseCase,
     required this.addCustomerUseCase,
+    required this.getNoteHistoryUseCase,
   }) : super(const SentenceState());
 
   final WatchCustomersUseCase watchCustomersUseCase;
   final GetEntryFormContextUseCase getEntryFormContextUseCase;
   final AddEntryUseCase addEntryUseCase;
   final AddCustomerUseCase addCustomerUseCase;
+  final GetNoteHistoryUseCase getNoteHistoryUseCase;
 
   var _items = <String, CustomerItem>{};
   var _currency = '';
@@ -177,6 +199,17 @@ class SentenceCubit extends Cubit<SentenceState> {
 
   void pick(int index, SpokenPerson person) =>
       _set(index, (l) => l.copyWith(picked: person));
+
+  /// The vendor's past notes for this line, to offer while he writes a note (the same ones the entry form offers).
+  Future<List<String>> noteHistory(SentenceLine l) {
+    final k = l.kind;
+    final person =
+        k != null && k != SpokenKind.expense && k != SpokenKind.income;
+    return getNoteHistoryUseCase(person: person, contactId: l.person?.id);
+  }
+
+  void setKind(int index, SpokenKind kind) =>
+      _set(index, (l) => l.copyWith(pickedKind: kind));
 
   void setNewName(int index, String name) =>
       _set(index, (l) => l.copyWith(newName: name));

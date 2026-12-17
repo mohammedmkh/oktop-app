@@ -3151,7 +3151,7 @@ abstract class AppLocalizations {
   /// No description provided for @voiceWhich.
   ///
   /// In ar, this message translates to:
-  /// **'لقيت أكثر من «{name}». أيهما؟'**
+  /// **'أقرب النتائج إلى «{name}». أيهم تقصد؟'**
   String voiceWhich(String name);
 
   /// No description provided for @voiceHeardQuote.
@@ -3219,6 +3219,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم'**
   String get voiceDone;
+
+  /// No description provided for @addPerson.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة شخص'**
+  String get addPerson;
+
+  /// No description provided for @peopleOwedToMe.
+  ///
+  /// In ar, this message translates to:
+  /// **'لي عند الناس'**
+  String get peopleOwedToMe;
+
+  /// No description provided for @peopleIOwe.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليّ لهم'**
+  String get peopleIOwe;
+
+  /// No description provided for @peopleEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا أحد في دفترك بعد. أضف أول شخص.'**
+  String get peopleEmpty;
+
+  /// No description provided for @voiceMicNoSpeech.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما سمعت شيئًا. جرّب مرة أخرى وتكلّم قريبًا من الجوال.'**
+  String get voiceMicNoSpeech;
+
+  /// No description provided for @voiceMicNeedsNet.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميكروفون يحتاج إنترنتًا الآن. ليعمل بلا إنترنت نزّل اللغة العربية للتعرّف على الكلام من إعدادات الجوال، أو اكتب الجملة.'**
+  String get voiceMicNeedsNet;
+
+  /// No description provided for @voiceWhatHappened.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماذا حصل؟'**
+  String get voiceWhatHappened;
 
   /// No description provided for @voiceUnknownPerson.
   ///

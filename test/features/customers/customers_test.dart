@@ -6,6 +6,7 @@ import 'package:oktop_app/core/database/api/api_consumer.dart';
 import 'package:oktop_app/core/database/local/app_database.dart';
 import 'package:oktop_app/features/customers/data/repositories/customers_repository_impl.dart';
 import 'package:oktop_app/features/customers/domain/entities/customer_item.dart';
+import 'package:oktop_app/features/customers/presentation/cubit/customers_cubits.dart';
 import 'package:oktop_app/features/entries/data/repositories/entries_repository_impl.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
 import 'package:oktop_app/features/sync/data/datasources/changes_applier.dart';
@@ -66,7 +67,8 @@ void main() {
   setUp(() async {
     db = AppDatabase.inMemory();
     final state = SyncStateStore(db);
-    repo = CustomersRepositoryImpl(db: db, state: state, outbox: OutboxStore(db));
+    repo =
+        CustomersRepositoryImpl(db: db, state: state, outbox: OutboxStore(db));
     await state
         .writeJson(SyncStateStore.tenantKey, {'id': 't', 'currency': 'ILS'});
     await state.writeJson(SyncStateStore.currenciesKey, [
@@ -160,5 +162,29 @@ void main() {
         await entries.watchEntries(const EntryQuery(contactId: 'a')).first;
     expect(list.map((e) => e.id), ['t2', 't1']);
     expect(list.first.entryKind, 'repayment');
+  });
+
+  test(
+      'a personal notebook: customers and traders are one list, who owes him apart from whom he owes',
+      () {
+    CustomerItem person(String id, String kind, int amount) => CustomerItem(
+            id: id,
+            name: id,
+            phone: '',
+            kind: kind,
+            lastEntryAt: null,
+            balances: [
+              CurrencyAmount(currency: 'ILS', exponent: 2, amount: amount)
+            ]);
+    final state = CustomersListState(
+        personal: true,
+        kind: 'all',
+        people: [person('a', 'customer', 500), person('b', 'trader', 300)]);
+    expect(state.owedTotal.single.amount, 500);
+    expect(state.iOweTotal.single.amount, 300);
+    expect(state.countOf(PeopleFilter.all), 2);
+    expect(state.countOf(PeopleFilter.owing), 1);
+    expect(state.countOf(PeopleFilter.weOwe), 1);
+    expect(state.filters, contains(PeopleFilter.weOwe));
   });
 }

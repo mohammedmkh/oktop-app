@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:oktop_app/core/database/local/app_database.dart';
+import 'package:oktop_app/features/sync/data/datasources/unreflected_entries.dart';
 
 /// Writes the `changes` of a bootstrap or a pull into the local database. Every entity is an upsert by `id`, so
 /// applying the same changes twice leaves the same data; `deleted: true` (a tombstone) removes the row.
@@ -11,6 +12,8 @@ class ChangesApplier {
   /// [changes] is the server's object: entity name → list of entities. Unknown entities are ignored (a newer server).
   /// All or nothing: a failure in the middle leaves the previous data as it was.
   Future<void> apply(Map<String, dynamic> changes) => _db.transaction(() async {
+        // the customers whose figures arrive now: what the phone added to them is in those figures from this write on
+        final arrived = <String>{};
         for (final m in _list(changes['ledgers'])) {
           if (_deleted(m)) {
             await (_db.delete(_db.ledgers)..where((t) => t.id.equals(_id(m))))
@@ -52,16 +55,22 @@ class ChangesApplier {
         for (final m in _list(changes['contacts'])) {
           if (_deleted(m)) {
             // deleted elsewhere: his name is written on his entries before he goes, so the records still show it
-            final gone = await (_db.select(_db.contacts)..where((t) => t.id.equals(_id(m)))).getSingleOrNull();
+            final gone = await (_db.select(_db.contacts)
+                  ..where((t) => t.id.equals(_id(m))))
+                .getSingleOrNull();
             if (gone != null) {
               await (_db.update(_db.transactions)
-                    ..where((t) => t.contactId.equals(gone.id) & t.counterpartyName.isNull()))
-                  .write(TransactionsCompanion(counterpartyName: Value(gone.name)));
+                    ..where((t) =>
+                        t.contactId.equals(gone.id) &
+                        t.counterpartyName.isNull()))
+                  .write(TransactionsCompanion(
+                      counterpartyName: Value(gone.name)));
             }
             await (_db.delete(_db.contacts)..where((t) => t.id.equals(_id(m))))
                 .go();
             continue;
           }
+          arrived.add(_id(m));
           await _db.into(_db.contacts).insertOnConflictUpdate(
                 ContactsCompanion.insert(
                   id: _id(m),
@@ -177,6 +186,8 @@ class ChangesApplier {
                 ),
               );
         }
+        // in the same write as the figures, so the total never counts a sent entry twice for a moment
+        await UnreflectedEntries(_db).settleFor(arrived);
       });
 
   static Iterable<Map<String, dynamic>> _list(Object? v) =>
@@ -187,8 +198,9 @@ class ChangesApplier {
   static String _id(Map<String, dynamic> m) => m['id'] as String;
 
   /// A whole number from a number or from text (a bigint can arrive as `"12"`).
-  static int _int(Object? v, [int fallback = 0]) =>
-      v is num ? v.toInt() : (v is String ? int.tryParse(v) ?? fallback : fallback);
+  static int _int(Object? v, [int fallback = 0]) => v is num
+      ? v.toInt()
+      : (v is String ? int.tryParse(v) ?? fallback : fallback);
 
   static Map<String, dynamic> _map(Object? v) =>
       v is Map ? Map<String, dynamic>.from(v) : <String, dynamic>{};

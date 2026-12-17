@@ -124,9 +124,14 @@ abstract class SentenceParser {
   /// The entries a sentence holds, in the order said (empty when it holds none).
   static List<SpokenEntry> parse(String text, List<SpokenPerson> people) {
     final clauses = _clauses(text);
+    // the words are read folded; a note is shown the way it was said
+    final said = <String, String>{};
+    for (final w in text.replaceAll(_punctuation, ' ').split(' ')) {
+      if (w.isNotEmpty) said.putIfAbsent(foldArabic(w), () => w);
+    }
     return [
       for (final c in clauses)
-        if (_entry(c, people) case final e?) e
+        if (_entry(c, people, said) case final e?) e
     ];
   }
 
@@ -159,10 +164,21 @@ abstract class SentenceParser {
       cur.add(w);
     }
     if (cur.isNotEmpty) out.add(cur);
-    return out;
+    // a piece with no amount and no verb is not another entry («شكولاتة وبسكوت»): it goes back to the one before it
+    final merged = <List<String>>[];
+    for (final c in out) {
+      final empty = !c.any(SpokenNumbers.isNumber) && !c.any(_isVerb);
+      if (empty && merged.isNotEmpty) {
+        merged.last.addAll(['و${c.first}', ...c.skip(1)]);
+      } else {
+        merged.add(c);
+      }
+    }
+    return merged;
   }
 
-  static SpokenEntry? _entry(List<String> words, List<SpokenPerson> people) {
+  static SpokenEntry? _entry(
+      List<String> words, List<SpokenPerson> people, Map<String, String> said) {
     String? currency;
     final rest = <String>[];
     for (var w in words) {
@@ -198,6 +214,8 @@ abstract class SentenceParser {
           ]);
 
     final others = <String>[];
+    // what is said after the amount is the reason («مقابل بضاعة»), not the name
+    final after = <String>[];
     String? verb;
     // «محمود زقوت دين عليه خمسة»: no verb, the debt is said by «عليه» or «دين»
     final saysDebt = rest.any(_debtMarks.contains);
@@ -207,8 +225,13 @@ abstract class SentenceParser {
       if (verb == null && _isVerb(w)) {
         verb = w;
       } else if (!_skip.contains(w) && w != 'و') {
-        others.add(w);
+        (from >= 0 && i > to ? after : others).add(w);
       }
+    }
+    // the amount said first («خمسين سامي»): the words after it are the name
+    if (others.isEmpty && after.isNotEmpty) {
+      others.addAll(after);
+      after.clear();
     }
     if (verb == null && amount == null) return null;
 
@@ -267,6 +290,7 @@ abstract class SentenceParser {
     }
     final isExpenseLike =
         kind == SpokenKind.expense || kind == SpokenKind.income;
+    final reason = isExpenseLike ? [...others, ...after] : after;
     return SpokenEntry(
       kind: kind,
       hundredths: amount,
@@ -274,7 +298,7 @@ abstract class SentenceParser {
       person: person,
       candidates: candidates,
       nameWords: phrase,
-      note: isExpenseLike || person == null && candidates.isEmpty ? phrase : '',
+      note: reason.map((w) => said[w] ?? w).join(' '),
     );
   }
 

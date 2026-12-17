@@ -1691,7 +1691,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String voiceWhich(String name) {
-    return 'لقيت أكثر من «$name». أيهما؟';
+    return 'أقرب النتائج إلى «$name». أيهم تقصد؟';
   }
 
   @override
@@ -1730,6 +1730,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get voiceDone => 'تم';
+
+  @override
+  String get addPerson => 'إضافة شخص';
+
+  @override
+  String get peopleOwedToMe => 'لي عند الناس';
+
+  @override
+  String get peopleIOwe => 'عليّ لهم';
+
+  @override
+  String get peopleEmpty => 'لا أحد في دفترك بعد. أضف أول شخص.';
+
+  @override
+  String get voiceMicNoSpeech =>
+      'ما سمعت شيئًا. جرّب مرة أخرى وتكلّم قريبًا من الجوال.';
+
+  @override
+  String get voiceMicNeedsNet =>
+      'الميكروفون يحتاج إنترنتًا الآن. ليعمل بلا إنترنت نزّل اللغة العربية للتعرّف على الكلام من إعدادات الجوال، أو اكتب الجملة.';
+
+  @override
+  String get voiceWhatHappened => 'ماذا حصل؟';
 
   @override
   String voiceUnknownPerson(String name) {

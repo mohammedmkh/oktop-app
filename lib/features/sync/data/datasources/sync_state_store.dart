@@ -49,6 +49,7 @@ class SyncStateStore {
 
   /// Is writing an entry as a sentence on for this business? (the operator's switch, Z239; off until it is turned on)
   static const voiceEnabledKey = 'voiceEnabled';
+  static const personalKey = 'personal';
 
   /// How calmly to sync: `{delaySeconds, jitterSeconds}` set by the operator.
   static const pacingKey = 'pacing';
@@ -112,6 +113,14 @@ class SyncStateStore {
 
   Future<bool> get voiceEnabled async =>
       (await read(voiceEnabledKey)) == 'true';
+
+  /// A personal notebook (Z240): the people are one list. Off until the server says so.
+  Future<bool> get personal async => (await read(personalKey)) == 'true';
+
+  Stream<bool> watchPersonal() => _db
+      .customSelect('select 1', readsFrom: {_db.syncState})
+      .watch()
+      .asyncMap((_) => personal);
 
   Stream<bool> watchVoiceEnabled() => _db
       .customSelect('select 1', readsFrom: {_db.syncState})

@@ -272,6 +272,9 @@ class SyncRepositoryImpl extends SyncRepository {
       await state.write(
           SyncStateStore.voiceEnabledKey, '${data['voiceEnabled']}');
     }
+    if (data['personal'] is bool) {
+      await state.write(SyncStateStore.personalKey, '${data['personal']}');
+    }
     if (data['pacing'] is Map) {
       await state.writeJson(SyncStateStore.pacingKey, data['pacing']);
     }
@@ -290,6 +293,9 @@ class SyncRepositoryImpl extends SyncRepository {
 
   @override
   Stream<bool> watchVoiceEnabled() => state.watchVoiceEnabled();
+
+  @override
+  Stream<bool> watchPersonal() => state.watchPersonal();
 
   @override
   Stream<SubscriptionAccess> watchAccess() => state

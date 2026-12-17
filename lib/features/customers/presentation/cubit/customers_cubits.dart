@@ -11,7 +11,7 @@ import 'package:oktop_app/features/entries/domain/usecases/entries_usecases.dart
 import 'package:oktop_app/features/sync/domain/usecases/sync_info_usecase.dart';
 
 /// Which people the debts book lists.
-enum PeopleFilter { all, owing, late, settled }
+enum PeopleFilter { all, owing, weOwe, late, settled }
 
 /// Their order: the biggest balance first (the default), the smallest, by name, the latest movement, or the latest added.
 enum PeopleSort { largest, smallest, name, lastMove, newest }
@@ -25,6 +25,7 @@ class CustomersListState {
     this.sort = PeopleSort.largest,
     this.movedThisMonth = const {},
     this.voiceEnabled = false,
+    this.personal = false,
   });
 
   /// Every customer (or every trader) of the chosen [kind], the latest entry first; `null` until the first read.
@@ -39,6 +40,16 @@ class CustomersListState {
 
   /// Writing an entry as a sentence is on for this business (the operator's switch, Z239).
   final bool voiceEnabled;
+
+  /// A personal notebook (Z240): customers and traders are one list of people; `owing` is who owes the vendor, `weOwe` is
+  /// who he owes.
+  final bool personal;
+
+  /// The filters shown: «we owe» only where the two lists are one.
+  List<PeopleFilter> get filters => [
+        for (final f in PeopleFilter.values)
+          if (f != PeopleFilter.weOwe || personal) f
+      ];
 
   bool get traders => kind == 'trader';
 
@@ -66,11 +77,12 @@ class CustomersListState {
     ]..sort(_order);
   }
 
-  static bool _matches(PeopleFilter f, CustomerItem c, DateTime now) =>
-      switch (f) {
+  bool _matches(PeopleFilter f, CustomerItem c, DateTime now) => switch (f) {
         PeopleFilter.all => true,
-        PeopleFilter.owing => c.standing == CustomerStanding.owes,
-        PeopleFilter.late => isLate(c, now),
+        PeopleFilter.owing =>
+          c.standing == CustomerStanding.owes && !(personal && c.isTrader),
+        PeopleFilter.weOwe => c.standing == CustomerStanding.owes && c.isTrader,
+        PeopleFilter.late => isLate(c, now) && !(personal && c.isTrader),
         PeopleFilter.settled => c.standing != CustomerStanding.owes,
       };
 
@@ -111,9 +123,17 @@ class CustomersListState {
   }
 
   /// What all of them owe (traders: what the vendor owes them), per currency, the default currency first.
-  List<CurrencyAmount> get owedTotal {
+  List<CurrencyAmount> get owedTotal =>
+      _sumOwed((people ?? const <CustomerItem>[])
+          .where((c) => !personal || !c.isTrader));
+
+  /// In a personal notebook: what the vendor owes the people who are traders, per currency.
+  List<CurrencyAmount> get iOweTotal => _sumOwed(
+      (people ?? const <CustomerItem>[]).where((c) => personal && c.isTrader));
+
+  static List<CurrencyAmount> _sumOwed(Iterable<CustomerItem> list) {
     final sums = <String, CurrencyAmount>{};
-    for (final c in people ?? const <CustomerItem>[]) {
+    for (final c in list) {
       for (final b in c.owed) {
         final had = sums[b.currency]?.amount ?? 0;
         sums[b.currency] = CurrencyAmount(
@@ -153,6 +173,7 @@ class CustomersListState {
     PeopleSort? sort,
     Map<String, int>? movedThisMonth,
     bool? voiceEnabled,
+    bool? personal,
   }) =>
       CustomersListState(
         people: people ?? this.people,
@@ -162,6 +183,7 @@ class CustomersListState {
         sort: sort ?? this.sort,
         movedThisMonth: movedThisMonth ?? this.movedThisMonth,
         voiceEnabled: voiceEnabled ?? this.voiceEnabled,
+        personal: personal ?? this.personal,
       );
 }
 
@@ -170,12 +192,14 @@ class CustomersListCubit extends Cubit<CustomersListState> {
   final WatchCustomersUseCase watchCustomersUseCase;
   final WatchEntriesUseCase watchEntriesUseCase;
   final WatchVoiceEnabledUseCase? watchVoiceEnabledUseCase;
+  final WatchPersonalUseCase? watchPersonalUseCase;
   final DateTime Function() _clock;
 
   CustomersListCubit({
     required this.watchCustomersUseCase,
     required this.watchEntriesUseCase,
     this.watchVoiceEnabledUseCase,
+    this.watchPersonalUseCase,
     DateTime Function()? clock,
   })  : _clock = clock ?? DateTime.now,
         super(const CustomersListState()) {
@@ -183,14 +207,20 @@ class CustomersListCubit extends Cubit<CustomersListState> {
     _voice = watchVoiceEnabledUseCase
         ?.call()
         .listen((on) => emit(state.copyWith(voiceEnabled: on)));
+    // a notebook turned personal (or back) changes the list at the next sync, with nothing deleted
+    _personal = watchPersonalUseCase?.call().listen((on) {
+      if (on == state.personal) return;
+      _watch(on ? 'all' : 'customer', personal: on);
+    });
   }
 
   StreamSubscription<bool>? _voice;
+  StreamSubscription<bool>? _personal;
 
   StreamSubscription<List<CustomerItem>>? _people;
   StreamSubscription<List<EntryItem>>? _month;
 
-  void _watch(String kind) {
+  void _watch(String kind, {bool? personal}) {
     _people?.cancel();
     _month?.cancel();
     emit(CustomersListState(
@@ -198,8 +228,9 @@ class CustomersListCubit extends Cubit<CustomersListState> {
         search: state.search,
         filter: state.filter,
         sort: state.sort,
-        voiceEnabled: state.voiceEnabled));
-    _people = watchCustomersUseCase(kind: kind)
+        voiceEnabled: state.voiceEnabled,
+        personal: personal ?? state.personal));
+    _people = watchCustomersUseCase(kind: kind == 'all' ? null : kind)
         .listen((p) => emit(state.copyWith(people: p)));
     final now = _clock();
     final first =
@@ -234,6 +265,7 @@ class CustomersListCubit extends Cubit<CustomersListState> {
     _people?.cancel();
     _month?.cancel();
     _voice?.cancel();
+    _personal?.cancel();
     return super.close();
   }
 }

@@ -8,6 +8,14 @@ class WatchCaptureEnabledUseCase {
   Stream<bool> call() => repository.watchCaptureEnabled();
 }
 
+class WatchPersonalUseCase {
+  WatchPersonalUseCase({required this.repository});
+
+  final SyncRepository repository;
+
+  Stream<bool> call() => repository.watchPersonal();
+}
+
 class WatchVoiceEnabledUseCase {
   WatchVoiceEnabledUseCase({required this.repository});
 

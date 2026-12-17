@@ -1,5 +1,7 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oktop_app/core/database/local/app_database.dart';
+import 'package:oktop_app/features/sync/data/datasources/changes_applier.dart';
 import 'package:oktop_app/features/sync/data/datasources/outbox_store.dart';
 import 'package:oktop_app/features/sync/data/datasources/unreflected_entries.dart';
 
@@ -46,5 +48,42 @@ void main() {
     await outbox.markRejected((await outbox.pending()).single.id, reason: 'x');
     expect(await changes(), isEmpty);
     expect(await unreflected.refusedIds(), {'b'});
+  });
+
+  test(
+      'the figures of a customer settle his sent entry in the same write: no moment counts it twice',
+      () async {
+    final db = AppDatabase.inMemory();
+    addTearDown(db.close);
+    final outbox = OutboxStore(db);
+    await outbox.record(
+        kind: 'transaction',
+        payload: {'id': 'n'},
+        applyLocal: () => db.into(db.transactions).insert(
+              TransactionsCompanion.insert(
+                id: 'n',
+                businessDate: '2026-12-17',
+                recordedAt: '2026-12-17T10:00:00Z',
+                amount: 500,
+                currency: 'ILS',
+                status: 'confirmed',
+                contactId: const Value('c1'),
+                entryKind: const Value('debt'),
+              ),
+            ));
+    await outbox.markSent((await outbox.pending()).single.id);
+    expect(await UnreflectedEntries(db).changes(), hasLength(1));
+
+    await ChangesApplier(db).apply({
+      'contacts': [
+        {
+          'id': 'c1',
+          'name': 'x',
+          'balances': {'ILS': 500},
+          'syncVersion': 2
+        }
+      ]
+    });
+    expect(await UnreflectedEntries(db).changes(), isEmpty);
   });
 }

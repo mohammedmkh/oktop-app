@@ -5,6 +5,7 @@ import 'package:oktop_app/core/services/service_locator.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/core/utils/money.dart';
 import 'package:oktop_app/core/widgets/tint_card.dart';
+import 'package:oktop_app/features/entries/presentation/widgets/note_suggestions.dart';
 import 'package:oktop_app/features/voice_entry/domain/logic/sentence_parser.dart';
 import 'package:oktop_app/features/voice_entry/presentation/cubit/sentence_cubit.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
@@ -43,9 +44,17 @@ class _SentenceSheetState extends State<SentenceSheet> {
       if (mounted) setState(() => _listening = false);
       return;
     }
+    await _speech.cancel();
     final ok = await _speech.initialize(
-      onError: (_) {
-        if (mounted) setState(() => _listening = false);
+      onError: (e) {
+        if (!mounted) return;
+        setState(() => _listening = false);
+        // say why, instead of staying silent: no connection and no offline Arabic pack, or nothing was heard
+        final heardNothing = e.errorMsg == 'error_no_match' ||
+            e.errorMsg == 'error_speech_timeout';
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content:
+                Text(heardNothing ? t.voiceMicNoSpeech : t.voiceMicNeedsNet)));
       },
       onStatus: (s) {
         if (mounted && (s == 'done' || s == 'notListening')) {
@@ -229,15 +238,7 @@ class _LineCard extends StatelessWidget {
       SpokenKind.expense => (AppColors.tintRed, AppColors.tintRedEdge),
       _ => (AppColors.tintGreen, AppColors.tintGreenEdge),
     };
-    final label = switch (kind) {
-      SpokenKind.customerDebt => t.voiceKindCustomerDebt,
-      SpokenKind.customerRepayment => t.voiceKindCustomerRepaid,
-      SpokenKind.traderPurchase => t.voiceKindTraderBought,
-      SpokenKind.traderPayment => t.voiceKindTraderPaid,
-      SpokenKind.expense => t.voiceKindExpense,
-      SpokenKind.income => t.voiceKindIncome,
-      null => '',
-    };
+    final label = kind == null ? '' : _kindLabel(t, kind);
     final person = line.person;
     final bal = cubit.balances(line);
     final needsPerson =
@@ -319,6 +320,30 @@ class _LineCard extends StatelessWidget {
                   style:
                       const TextStyle(fontSize: 12.5, color: AppColors.ink2)),
             ),
+          if (line.entry.kind == null && e.hundredths != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(t.voiceWhatHappened,
+                      style: const TextStyle(color: AppColors.ink2)),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      for (final k in _kindChoices(person))
+                        ChoiceChip(
+                          label: Text(_kindLabel(t, k)),
+                          selected: line.kind == k,
+                          onSelected: (_) => cubit.setKind(index, k),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
           if (line.isNew) ...[
             const SizedBox(height: 10),
             TextFormField(
@@ -379,7 +404,11 @@ class _LineCard extends StatelessWidget {
           const SizedBox(height: 6),
           _FieldRow(
             label: t.voiceFieldDate,
-            value: date == cubit.today ? t.voiceToday : date,
+            value: () {
+              final full = MaterialLocalizations.of(context)
+                  .formatFullDate(DateTime.tryParse(date) ?? DateTime.now());
+              return date == cubit.today ? '${t.voiceToday} · $full' : full;
+            }(),
             action: t.voiceChange,
             onTap: () async {
               final picked = await showDatePicker(
@@ -401,11 +430,33 @@ class _LineCard extends StatelessWidget {
             action: note.isEmpty ? t.voiceAddNote : t.voiceChange,
             onTap: () async {
               final c = TextEditingController(text: note);
+              final history = await cubit.noteHistory(line);
+              if (!context.mounted) return;
               final ok = await showDialog<bool>(
                 context: context,
                 builder: (ctx) => AlertDialog(
                   title: Text(t.voiceFieldNote),
-                  content: TextField(controller: c, autofocus: true),
+                  content: SingleChildScrollView(
+                    child: StatefulBuilder(
+                      builder: (ctx, setInner) => Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TextField(
+                              controller: c,
+                              autofocus: true,
+                              onChanged: (_) => setInner(() {})),
+                          NoteSuggestions(
+                              history: history,
+                              text: c.text,
+                              onPick: (v) => setInner(() {
+                                    c.text = v;
+                                    c.selection = TextSelection.collapsed(
+                                        offset: v.length);
+                                  })),
+                        ],
+                      ),
+                    ),
+                  ),
                   actions: [
                     TextButton(
                         onPressed: () => Navigator.of(ctx).pop(true),
@@ -422,6 +473,22 @@ class _LineCard extends StatelessWidget {
     );
   }
 }
+
+String _kindLabel(AppLocalizations t, SpokenKind k) => switch (k) {
+      SpokenKind.customerDebt => t.voiceKindCustomerDebt,
+      SpokenKind.customerRepayment => t.voiceKindCustomerRepaid,
+      SpokenKind.traderPurchase => t.voiceKindTraderBought,
+      SpokenKind.traderPayment => t.voiceKindTraderPaid,
+      SpokenKind.expense => t.voiceKindExpense,
+      SpokenKind.income => t.voiceKindIncome,
+    };
+
+/// What the vendor may choose when the sentence had no verb: the two that fit a person of the book, or all of them.
+List<SpokenKind> _kindChoices(SpokenPerson? p) => p == null
+    ? SpokenKind.values
+    : p.isTrader
+        ? const [SpokenKind.traderPurchase, SpokenKind.traderPayment]
+        : const [SpokenKind.customerDebt, SpokenKind.customerRepayment];
 
 /// A label, its value and a small action («التاريخ · اليوم · تغيير»), the way the confirmation card of the mockup lists them.
 class _FieldRow extends StatelessWidget {

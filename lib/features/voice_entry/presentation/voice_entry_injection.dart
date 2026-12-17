@@ -7,5 +7,6 @@ void initVoiceEntryDependencies() {
         getEntryFormContextUseCase: getIt(),
         addEntryUseCase: getIt(),
         addCustomerUseCase: getIt(),
+        getNoteHistoryUseCase: getIt(),
       ));
 }

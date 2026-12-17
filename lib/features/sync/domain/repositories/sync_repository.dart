@@ -27,6 +27,9 @@ abstract class SyncRepository {
   /// Is writing by sentence on for this business? Kept current; `false` until the operator turns it on.
   Stream<bool> watchVoiceEnabled() => Stream.value(false);
 
+  /// Is this a personal notebook (the operator's choice, Z240)? Kept current; `false` for a merchant's.
+  Stream<bool> watchPersonal() => Stream.value(false);
+
   /// Where the subscription stands, kept current by every sync.
   Stream<SubscriptionAccess> watchAccess();
 

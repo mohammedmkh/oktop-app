@@ -38,15 +38,20 @@ class CustomersView extends StatelessWidget {
               : null,
           floatingActionButton: state.voiceEnabled
               ? _SentenceBar(
-                  onAdd: () =>
-                      context.push('/customers/new?kind=${state.kind}'))
+                  onAdd: () => context.push(
+                      '/customers/new?kind=${state.personal ? 'customer' : state.kind}'))
               : FloatingActionButton.extended(
                   backgroundColor: AppColors.brand,
                   foregroundColor: Colors.white,
-                  onPressed: () =>
-                      context.push('/customers/new?kind=${state.kind}'),
+                  onPressed: () => context.push(
+                      '/customers/new?kind=${state.personal ? 'customer' : state.kind}'),
                   icon: const Icon(Icons.person_add_alt_1),
-                  label: Text(state.traders ? t.addTrader : t.addCustomerShort,
+                  label: Text(
+                      state.personal
+                          ? t.addPerson
+                          : state.traders
+                              ? t.addTrader
+                              : t.addCustomerShort,
                       style: const TextStyle(fontWeight: FontWeight.w700)),
                 ),
           body: CustomScrollView(
@@ -68,7 +73,8 @@ class CustomersView extends StatelessWidget {
                   ),
                 ),
               ),
-              SliverToBoxAdapter(child: _KindTabs(state: state)),
+              if (!state.personal)
+                SliverToBoxAdapter(child: _KindTabs(state: state)),
               SliverToBoxAdapter(
                   child: _Summary(state: state, onReports: onReports)),
               SliverToBoxAdapter(
@@ -113,12 +119,13 @@ class CustomersView extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Row(
                     children: [
-                      for (final f in PeopleFilter.values)
+                      for (final f in state.filters)
                         _FilterTab(
                           label: switch (f) {
                             PeopleFilter.all => t.filterAll,
                             PeopleFilter.owing =>
                               state.traders ? t.filterWeOwe : t.filterOwing,
+                            PeopleFilter.weOwe => t.peopleIOwe,
                             PeopleFilter.late => t.filterLate,
                             PeopleFilter.settled => t.filterSettled,
                           },
@@ -147,7 +154,11 @@ class CustomersView extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(32),
                     child: Text(
-                        state.traders ? t.tradersEmpty : t.customersEmpty,
+                        state.personal
+                            ? t.peopleEmpty
+                            : state.traders
+                                ? t.tradersEmpty
+                                : t.customersEmpty,
                         textAlign: TextAlign.center,
                         style: const TextStyle(color: AppColors.ink2)),
                   ),
@@ -408,7 +419,13 @@ class _Summary extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(traders ? t.totalWeOwe : t.totalOwedToYou, style: small),
+              Text(
+                  state.personal
+                      ? t.peopleOwedToMe
+                      : traders
+                          ? t.totalWeOwe
+                          : t.totalOwedToYou,
+                  style: small),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: AlignmentDirectional.centerStart,
@@ -423,6 +440,13 @@ class _Summary extends StatelessWidget {
                 Text(show(a),
                     style: const TextStyle(
                         fontSize: 13, fontWeight: FontWeight.w600)),
+              // a personal notebook: what he owes the people, under what they owe him
+              for (final a in state.iOweTotal)
+                Text('${t.peopleIOwe} ${show(a)}',
+                    style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.payable)),
               const SizedBox(height: 4),
               Wrap(
                 spacing: 14,

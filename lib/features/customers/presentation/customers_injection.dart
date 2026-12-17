@@ -50,7 +50,8 @@ void initCustomersDependencies() {
   getIt.registerFactory(() => CustomersListCubit(
       watchCustomersUseCase: getIt(),
       watchEntriesUseCase: getIt(),
-      watchVoiceEnabledUseCase: getIt()));
+      watchVoiceEnabledUseCase: getIt(),
+      watchPersonalUseCase: getIt()));
   getIt.registerFactory(() => AddCustomerCubit(
         addCustomerUseCase: getIt(),
         contacts: getIt(),

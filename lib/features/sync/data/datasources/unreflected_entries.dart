@@ -123,6 +123,34 @@ class UnreflectedEntries {
     await _write(map);
   }
 
+  /// The figures of [contactIds] arrived: what has nothing left to send for those customers is in them now. Called in the
+  /// write that stores the figures, so there is no moment in which the figures and the entry are both counted.
+  Future<void> settleFor(Set<String> contactIds) async {
+    if (contactIds.isEmpty) return;
+    final map = await _map();
+    if (map.isEmpty) return;
+    final waiting = <String>{
+      for (final r in await _rows('pending'))
+        if ((r.payload['transactionId'] ??
+                (r.kind == 'transaction' ? r.payload['id'] : null))
+            case final String id)
+          id,
+    };
+    final rows = {
+      for (final t in await (_db.select(_db.transactions)
+            ..where((t) => t.id.isIn(map.keys)))
+          .get())
+        t.id: t.contactId,
+    };
+    map.removeWhere((id, before) {
+      if (waiting.contains(id)) return false;
+      final contact =
+          rows[id] ?? (before is Map ? before['contactId'] as String? : null);
+      return contact != null && contactIds.contains(contact);
+    });
+    await _write(map);
+  }
+
   /// A cancelled entry counts for nothing.
   static EntrySnapshot? _of(TransactionRow t) =>
       t.status == 'void' ? null : _counted(t);

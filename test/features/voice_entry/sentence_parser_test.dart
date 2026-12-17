@@ -24,6 +24,19 @@ void main() {
     expect(e.kind, SpokenKind.traderPurchase);
   });
 
+  test('words after the amount are the note, not part of the name', () {
+    final e = one('سامي زقوت أخذ بمية مقابل بضاعة');
+    expect(e.person?.id, 'c2');
+    expect(e.note, 'مقابل بضاعة');
+  });
+
+  test('a name, an amount and the goods: the goods are the note, both of them', () {
+    final e = one('سامي زقوت 40 شيكل شكولاتة وبسكوت');
+    expect(e.person?.id, 'c2');
+    expect(e.hundredths, 4000);
+    expect(e.note, 'شكولاتة وبسكوت');
+  });
+
   test('a debt said with no verb: «دين عليه»', () {
     final e = one('سامي زقوت دين عليه خمسه شيكل');
     expect(e.kind, SpokenKind.customerDebt);
