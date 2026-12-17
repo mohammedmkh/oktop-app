@@ -8,7 +8,10 @@ import 'package:oktop_app/l10n/app_localizations.dart';
 /// Green: everything is up to date and sent. Orange: no connection, or facts still waiting to be sent.
 /// A tap syncs now.
 class SyncStatusChip extends StatelessWidget {
-  const SyncStatusChip({super.key});
+  const SyncStatusChip({super.key, this.compact = false});
+
+  /// Only the state's icon in a small circle (for a light header), no words.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -76,29 +79,64 @@ class SyncStatusChip extends StatelessWidget {
             if (state.phase == SyncPhase.failed && state.failureCode != null) {
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                   content: Text('${t.syncFailed}: ${state.failureCode}')));
+            } else if (compact) {
+              // the small icon has no words: say the state, and how many wait to go up
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(
+                    duration: const Duration(seconds: 2),
+                    content: Text(
+                        state.pending > 0 && state.phase != SyncPhase.syncing
+                            ? t.syncPending(state.pending)
+                            : label)));
             }
             context.read<SyncCubit>().sync();
           },
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              // it sits on the green app bar: a white pill keeps every state readable
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 18, color: color),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(label,
-                      style:
-                          TextStyle(color: color, fontWeight: FontWeight.w600)),
+          child: compact
+              ? Container(
+                  height: 34,
+                  padding: EdgeInsets.symmetric(
+                      horizontal: state.pending > 0 ? 10 : 8),
+                  decoration: BoxDecoration(
+                      color: color.withValues(alpha: .12),
+                      borderRadius: BorderRadius.circular(17)),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(icon, size: 18, color: color),
+                      // what waits to go up, always visible
+                      if (state.pending > 0) ...[
+                        const SizedBox(width: 5),
+                        Text('${state.pending}',
+                            style: TextStyle(
+                                color: color,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13)),
+                      ],
+                    ],
+                  ),
+                )
+              : Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    // it sits on the green app bar: a white pill keeps every state readable
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(icon, size: 18, color: color),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(label,
+                            style: TextStyle(
+                                color: color, fontWeight: FontWeight.w600)),
+                      ),
+                    ],
+                  ),
                 ),
-              ],
-            ),
-          ),
         );
       },
     );

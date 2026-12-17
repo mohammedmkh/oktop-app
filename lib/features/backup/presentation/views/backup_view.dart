@@ -20,8 +20,6 @@ class BackupView extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.brand,
-        foregroundColor: Colors.white,
         title: Text(t.backupTitle,
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
       ),
@@ -62,8 +60,8 @@ class _StartState extends State<_Start> {
         RadioListTile<BackupFormat>(
           contentPadding: EdgeInsets.zero,
           value: format,
-          title: Text(title,
-              style: const TextStyle(fontWeight: FontWeight.w700)),
+          title:
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
           subtitle: Text(hint,
               style: const TextStyle(fontSize: 12.5, color: AppColors.ink2)),
         );
@@ -86,8 +84,7 @@ class _StartState extends State<_Start> {
           ),
         const SizedBox(height: 16),
         FilledButton(
-          onPressed: () =>
-              context.read<BackupCubit>().export(format: _format),
+          onPressed: () => context.read<BackupCubit>().export(format: _format),
           child: Text(t.backupExport),
         ),
       ],

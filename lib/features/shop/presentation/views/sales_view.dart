@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/core/utils/money.dart';
-import 'package:oktop_app/core/widgets/brand_header.dart';
+import 'package:oktop_app/core/widgets/soft_header.dart';
+import 'package:oktop_app/core/widgets/tint_card.dart';
 import 'package:oktop_app/core/widgets/soft_card.dart';
 import 'package:oktop_app/features/settings/domain/entities/business_info.dart';
 import 'package:oktop_app/features/settings/presentation/cubit/business_info_cubit.dart';
@@ -28,7 +29,7 @@ class SalesView extends StatelessWidget {
             SliverToBoxAdapter(
               child: BlocBuilder<BusinessInfoCubit, BusinessInfo?>(
                 builder: (context, info) =>
-                    BrandHeader(subtitle: info?.name, title: t.navSales),
+                    SoftHeader(subtitle: info?.name, title: t.navSales),
               ),
             ),
             ShopDayBody(
@@ -103,8 +104,9 @@ class _Sales extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 12),
-        SoftCard(
-          raised: true,
+        TintCard(
+          color: AppColors.tintGreen,
+          edge: AppColors.tintGreenEdge,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

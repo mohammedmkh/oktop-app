@@ -4,7 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:oktop_app/core/functions/open_link.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/core/utils/money.dart';
-import 'package:oktop_app/core/widgets/brand_header.dart';
+import 'package:oktop_app/core/widgets/soft_header.dart';
+import 'package:oktop_app/core/widgets/tint_card.dart';
 import 'package:oktop_app/core/widgets/person_avatar.dart';
 import 'package:oktop_app/core/widgets/soft_card.dart';
 import 'package:oktop_app/features/customers/domain/entities/customer_item.dart';
@@ -180,12 +181,15 @@ class _Top extends StatelessWidget {
     String m(int v) =>
         Money.show(v, exponent: o.exponent, currency: o.currency, whole: true);
     final net = o.customersOwe - o.owedToTraders;
-    Widget box(String label, String value, String sub, Color bg, Color fg) =>
+    Widget box(String label, String value, String sub, Color bg, Color edge,
+            Color fg) =>
         Expanded(
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
             decoration: BoxDecoration(
-                color: bg, borderRadius: BorderRadius.circular(14)),
+                color: bg,
+                border: Border.all(color: edge),
+                borderRadius: BorderRadius.circular(18)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -196,7 +200,7 @@ class _Top extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   child: Text(value,
                       style: TextStyle(
-                          fontSize: 19,
+                          fontSize: 20,
                           fontWeight: FontWeight.w700,
                           color: fg)),
                 ),
@@ -207,85 +211,80 @@ class _Top extends StatelessWidget {
             ),
           ),
         );
-    return Stack(
+    return Column(
       children: [
-        BrandHeader(
+        SoftHeader(
           subtitle: info?.name,
           title: t.navReports,
-          overlap: 64,
           trailing: state.currencies.length > 1
-              ? _CurrencySwitch(state: state)
+              ? Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 12),
+                  child: _CurrencySwitch(state: state))
               : null,
         ),
+        const SizedBox(height: 12),
+        TintCard(
+          color: AppColors.tintGreen,
+          edge: AppColors.tintGreenEdge,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(t.reportNet,
+                  style: const TextStyle(fontSize: 13, color: AppColors.ink2)),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(m(net),
+                    style: TextStyle(
+                        fontSize: 36,
+                        height: 1.3,
+                        fontWeight: FontWeight.w700,
+                        color: net >= 0 ? AppColors.ink : AppColors.expense)),
+              ),
+              Text(t.reportNetHint,
+                  style: const TextStyle(
+                      fontSize: 11.5, color: AppColors.ink3, height: 1.5)),
+            ],
+          ),
+        ),
         Padding(
-          padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 74),
-          child: SoftCard(
-            raised: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(t.reportNet,
-                              style: const TextStyle(
-                                  fontSize: 12.5, color: AppColors.ink2)),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(m(net),
-                                style: TextStyle(
-                                    fontSize: 28,
-                                    fontWeight: FontWeight.w700,
-                                    color: net >= 0
-                                        ? AppColors.brand
-                                        : AppColors.expense)),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Flexible(
-                      child: Text(t.reportNetHint,
-                          style: const TextStyle(
-                              fontSize: 11.5,
-                              color: AppColors.ink3,
-                              height: 1.5)),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    box(
-                        t.reportCustomersOweYou,
-                        m(o.customersOwe),
-                        t.reportAtCustomers(o.owedByCount),
-                        AppColors.expenseSoft,
-                        AppColors.expense),
-                    const SizedBox(width: 8),
-                    box(
-                        t.reportYouOweTraders,
-                        m(o.owedToTraders),
-                        t.reportToTraders(o.traderCount),
-                        AppColors.payableSoft,
-                        AppColors.payable),
-                  ],
-                ),
-                if (o.cash != null) ...[
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      box(t.reportCashNow, m(o.cash!), t.reportCashFrom,
-                          AppColors.incomeSoft, AppColors.income),
-                    ],
-                  ),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  box(
+                      t.reportCustomersOweYou,
+                      m(o.customersOwe),
+                      t.reportAtCustomers(o.owedByCount),
+                      AppColors.tintRed,
+                      AppColors.tintRedEdge,
+                      AppColors.expense),
+                  const SizedBox(width: 10),
+                  box(
+                      t.reportYouOweTraders,
+                      m(o.owedToTraders),
+                      t.reportToTraders(o.traderCount),
+                      AppColors.tintAmber,
+                      AppColors.tintAmberEdge,
+                      AppColors.payable),
                 ],
+              ),
+              if (o.cash != null) ...[
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    box(
+                        t.reportCashNow,
+                        m(o.cash!),
+                        t.reportCashFrom,
+                        AppColors.tintGreen,
+                        AppColors.tintGreenEdge,
+                        AppColors.income),
+                  ],
+                ),
               ],
-            ),
+            ],
           ),
         ),
       ],
@@ -304,8 +303,7 @@ class _CurrencySwitch extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-          color: const Color(0x29FFFFFF),
-          borderRadius: BorderRadius.circular(10)),
+          color: AppColors.line, borderRadius: BorderRadius.circular(10)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -327,7 +325,7 @@ class _CurrencySwitch extends StatelessWidget {
                             : FontWeight.w400,
                         color: c == state.currency
                             ? AppColors.brand
-                            : const Color(0xFFE4F1EC))),
+                            : AppColors.ink2)),
               ),
             ),
         ],
@@ -538,9 +536,7 @@ class _Closed extends StatelessWidget {
                           fontSize: 13, color: AppColors.ink2))),
               Text(Money.show(v, exponent: o.exponent, currency: o.currency),
                   style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: color)),
+                      fontSize: 14, fontWeight: FontWeight.w700, color: color)),
             ],
           ),
         );
@@ -562,31 +558,30 @@ class _Periods extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 14),
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-          color: AppColors.card, borderRadius: BorderRadius.circular(14)),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
           for (final p in ReportPeriod.values)
-            Expanded(
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 6),
               child: GestureDetector(
                 onTap: () => onPick(p),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  height: 34,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                      color:
-                          p == selected ? AppColors.brand : Colors.transparent,
-                      borderRadius: BorderRadius.circular(10)),
+                      color: p == selected ? AppColors.ink : AppColors.card,
+                      border: Border.all(
+                          color:
+                              p == selected ? AppColors.ink : AppColors.line),
+                      borderRadius: BorderRadius.circular(17)),
                   child: Text(ReportsView._periodName(t, p),
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight:
-                              p == selected ? FontWeight.w600 : FontWeight.w400,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
                           color:
                               p == selected ? Colors.white : AppColors.ink2)),
                 ),
@@ -625,21 +620,24 @@ class _Tiles extends StatelessWidget {
             : ((pct > 0) == upIsBad ? AppColors.expense : AppColors.income);
         delta = Text(text, style: TextStyle(fontSize: 11, color: c));
       }
+      final (bg, edge) = color == AppColors.expense
+          ? (AppColors.tintRed, AppColors.tintRedEdge)
+          : color == AppColors.income
+              ? (AppColors.tintGreen, AppColors.tintGreenEdge)
+              : color == AppColors.payable
+                  ? (AppColors.tintAmber, AppColors.tintAmberEdge)
+                  : (AppColors.card, AppColors.line);
       return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
         decoration: BoxDecoration(
-            color: AppColors.card, borderRadius: BorderRadius.circular(16)),
+            color: bg,
+            border: Border.all(color: edge),
+            borderRadius: BorderRadius.circular(20)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                        color: color, borderRadius: BorderRadius.circular(3))),
-                const SizedBox(width: 6),
                 Expanded(
                     child: Text(label,
                         maxLines: 1,
@@ -674,7 +672,7 @@ class _Tiles extends StatelessWidget {
           upIsBad: false),
     ];
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         children: [
           Row(children: [

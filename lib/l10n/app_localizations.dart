@@ -3022,6 +3022,60 @@ abstract class AppLocalizations {
   /// **'الأحدث إضافة'**
   String get sortNewest;
 
+  /// No description provided for @sortLargest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكبر مبلغًا'**
+  String get sortLargest;
+
+  /// No description provided for @sortSmallest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصغر مبلغًا'**
+  String get sortSmallest;
+
+  /// No description provided for @sortName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم (أ ← ي)'**
+  String get sortName;
+
+  /// No description provided for @sortShortLargest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكبر'**
+  String get sortShortLargest;
+
+  /// No description provided for @sortShortSmallest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصغر'**
+  String get sortShortSmallest;
+
+  /// No description provided for @sortShortName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get sortShortName;
+
+  /// No description provided for @sortShortLastMove.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر حركة'**
+  String get sortShortLastMove;
+
+  /// No description provided for @sortShortNewest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحدث'**
+  String get sortShortNewest;
+
+  /// No description provided for @sortedBy.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتّب: {sort}'**
+  String sortedBy(String sort);
+
   /// No description provided for @searchTraders.
   ///
   /// In ar, this message translates to:

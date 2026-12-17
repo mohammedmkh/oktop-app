@@ -9,7 +9,10 @@ import 'package:oktop_app/l10n/app_localizations.dart';
 
 /// The bell on a green header, with how many notices are not read.
 class NotificationBell extends StatelessWidget {
-  const NotificationBell({super.key});
+  const NotificationBell({super.key, this.color = Colors.white});
+
+  /// White on the green header, grey on a light one.
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +24,7 @@ class NotificationBell extends StatelessWidget {
           final unread = (notices ?? const []).where((n) => !n.read).length;
           return IconButton(
             tooltip: t.noticesTitle,
-            color: Colors.white,
+            color: color,
             onPressed: () => customNavigate(context, '/notifications'),
             icon: Badge(
               isLabelVisible: unread > 0,

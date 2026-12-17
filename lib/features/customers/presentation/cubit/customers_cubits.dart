@@ -12,8 +12,8 @@ import 'package:oktop_app/features/entries/domain/usecases/entries_usecases.dart
 /// Which people the debts book lists.
 enum PeopleFilter { all, owing, late, settled }
 
-/// Their order: the latest movement first, or the latest added first.
-enum PeopleSort { lastMove, newest }
+/// Their order: the biggest balance first (the default), the smallest, by name, the latest movement, or the latest added.
+enum PeopleSort { largest, smallest, name, lastMove, newest }
 
 class CustomersListState {
   const CustomersListState({
@@ -21,7 +21,7 @@ class CustomersListState {
     this.kind = 'customer',
     this.search = '',
     this.filter = PeopleFilter.all,
-    this.sort = PeopleSort.lastMove,
+    this.sort = PeopleSort.largest,
     this.movedThisMonth = const {},
   });
 
@@ -56,19 +56,50 @@ class CustomersListState {
     return [
       for (final c in all)
         if (matchesSearch(q, name: c.name, phone: c.phone) &&
-            switch (filter) {
-              PeopleFilter.all => true,
-              PeopleFilter.owing => c.standing == CustomerStanding.owes,
-              PeopleFilter.late => isLate(c, now),
-              PeopleFilter.settled => c.standing != CustomerStanding.owes,
-            })
+            _matches(filter, c, now))
           c
     ]..sort(_order);
   }
 
+  static bool _matches(PeopleFilter f, CustomerItem c, DateTime now) =>
+      switch (f) {
+        PeopleFilter.all => true,
+        PeopleFilter.owing => c.standing == CustomerStanding.owes,
+        PeopleFilter.late => isLate(c, now),
+        PeopleFilter.settled => c.standing != CustomerStanding.owes,
+      };
+
+  /// How many of the people matching the search are in [f]: the small number on each filter.
+  int countOf(PeopleFilter f) {
+    final q = search.trim();
+    final now = DateTime.now();
+    return (people ?? const <CustomerItem>[])
+        .where((c) =>
+            matchesSearch(q, name: c.name, phone: c.phone) &&
+            _matches(f, c, now))
+        .length;
+  }
+
+  /// The size of the balance in the business currency (the first one): a credit is below zero.
+  static int _size(CustomerItem c) =>
+      c.balances.isEmpty ? 0 : c.balances.first.amount;
+
   int _order(CustomerItem a, CustomerItem b) {
-    // ids are made in time order, so a later one was added later
-    if (sort == PeopleSort.newest) return b.id.compareTo(a.id);
+    switch (sort) {
+      case PeopleSort.largest:
+      case PeopleSort.smallest:
+        final d = sort == PeopleSort.largest
+            ? _size(b).compareTo(_size(a))
+            : _size(a).compareTo(_size(b));
+        return d != 0 ? d : a.name.compareTo(b.name);
+      case PeopleSort.name:
+        return a.name.compareTo(b.name);
+      // ids are made in time order, so a later one was added later
+      case PeopleSort.newest:
+        return b.id.compareTo(a.id);
+      case PeopleSort.lastMove:
+        break;
+    }
     // no movement at all comes last; one not sent yet counts
     final last = (b.lastEntryAt ?? '').compareTo(a.lastEntryAt ?? '');
     return last != 0 ? last : a.name.compareTo(b.name);
@@ -85,6 +116,21 @@ class CustomersListState {
       }
     }
     return sums.values.toList();
+  }
+
+  /// What the late customers owe in the first currency of [owedTotal] (the one the big figure shows).
+  int get lateOwed {
+    final cur = owedTotal.isEmpty ? null : owedTotal.first.currency;
+    if (cur == null || traders) return 0;
+    final now = DateTime.now();
+    var sum = 0;
+    for (final c in people ?? const <CustomerItem>[]) {
+      if (!isLate(c, now)) continue;
+      for (final b in c.owed) {
+        if (b.currency == cur) sum += b.amount;
+      }
+    }
+    return sum;
   }
 
   int get lateCount {

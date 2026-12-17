@@ -8,7 +8,7 @@ import 'package:oktop_app/core/errors/failure_texts.dart';
 import 'package:oktop_app/core/functions/open_link.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/core/utils/money.dart';
-import 'package:oktop_app/core/widgets/brand_header.dart';
+import 'package:oktop_app/core/widgets/soft_header.dart';
 import 'package:oktop_app/core/widgets/soft_card.dart';
 import 'package:oktop_app/features/auth/presentation/cubit/login_state.dart';
 import 'package:oktop_app/features/auth/presentation/cubit/logout_cubit.dart';
@@ -70,7 +70,7 @@ class SettingsView extends StatelessWidget {
           builder: (context, info) => ListView(
             padding: EdgeInsets.zero,
             children: [
-              BrandHeader(title: t.navMore),
+              SoftHeader(title: t.navMore),
               if (info != null) _BusinessCard(info: info),
               const SizedBox(height: 12),
               // the extended notebook (Z210): what its menu does not show, and the choice of menu
@@ -343,9 +343,10 @@ class _BusinessCard extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(14, 12, 14, 0),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient:
-            const LinearGradient(colors: [AppColors.brand, Color(0xFF0E8A64)]),
-        borderRadius: BorderRadius.circular(20),
+        gradient: const LinearGradient(
+            colors: [AppColors.tintGreen, Color(0xFFF4F9F7)]),
+        border: Border.all(color: AppColors.tintGreenEdge),
+        borderRadius: BorderRadius.circular(22),
       ),
       child: Row(
         children: [
@@ -353,12 +354,11 @@ class _BusinessCard extends StatelessWidget {
             width: 52,
             height: 52,
             alignment: Alignment.center,
-            decoration: BoxDecoration(
-                color: const Color(0x2EFFFFFF),
-                borderRadius: BorderRadius.circular(16)),
+            decoration: const BoxDecoration(
+                color: Colors.white, shape: BoxShape.circle),
             child: Text(letter,
                 style: const TextStyle(
-                    color: Colors.white,
+                    color: AppColors.brand,
                     fontSize: 22,
                     fontWeight: FontWeight.w700)),
           ),
@@ -371,12 +371,12 @@ class _BusinessCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                        color: Colors.white,
+                        color: AppColors.ink,
                         fontSize: 16.5,
                         fontWeight: FontWeight.w700)),
                 Text(t.settingsBusiness,
-                    style: const TextStyle(
-                        color: Color(0xD9FFFFFF), fontSize: 12)),
+                    style:
+                        const TextStyle(color: AppColors.ink2, fontSize: 12)),
               ],
             ),
           ),

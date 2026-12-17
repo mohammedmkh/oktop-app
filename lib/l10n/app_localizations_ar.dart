@@ -1625,6 +1625,35 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sortNewest => 'الأحدث إضافة';
 
   @override
+  String get sortLargest => 'الأكبر مبلغًا';
+
+  @override
+  String get sortSmallest => 'الأصغر مبلغًا';
+
+  @override
+  String get sortName => 'الاسم (أ ← ي)';
+
+  @override
+  String get sortShortLargest => 'الأكبر';
+
+  @override
+  String get sortShortSmallest => 'الأصغر';
+
+  @override
+  String get sortShortName => 'الاسم';
+
+  @override
+  String get sortShortLastMove => 'آخر حركة';
+
+  @override
+  String get sortShortNewest => 'الأحدث';
+
+  @override
+  String sortedBy(String sort) {
+    return 'مرتّب: $sort';
+  }
+
+  @override
   String get searchTraders => 'ابحث عن تاجر';
 
   @override

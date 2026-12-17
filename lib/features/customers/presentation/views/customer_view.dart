@@ -12,7 +12,7 @@ import 'package:oktop_app/features/customers/presentation/widgets/debt_limit_str
 import 'package:oktop_app/core/utils/money.dart';
 import 'package:oktop_app/core/widgets/person_avatar.dart';
 import 'package:oktop_app/core/widgets/round_action.dart';
-import 'package:oktop_app/core/widgets/soft_card.dart';
+import 'package:oktop_app/core/widgets/tint_card.dart';
 import 'package:oktop_app/features/customers/domain/entities/customer_item.dart';
 import 'package:oktop_app/features/customers/presentation/cubit/customers_cubits.dart';
 import 'package:oktop_app/features/customers/presentation/views/customers_view.dart';
@@ -111,27 +111,23 @@ class CustomerView extends StatelessWidget {
                   physics: const BouncingScrollPhysics(),
                   slivers: [
                     SliverToBoxAdapter(
-                      child: Stack(
+                      child: Column(
                         children: [
                           _Header(person: c),
-                          Padding(
-                            padding: EdgeInsets.only(
-                                top: MediaQuery.paddingOf(context).top + 72),
-                            child: _BalanceCard(
-                              person: c,
-                              entriesCount: entries.length,
-                              onRemind: c.owed.isEmpty || c.phone.isEmpty
-                                  ? null
-                                  : () => OpenLink.whatsapp(
-                                      _reminder(t, c, business),
-                                      phone: c.phone),
-                              onStatement: () => customNavigate(
-                                  context, '/customers/${c.id}/statement',
-                                  extra: (
-                                    person: c,
-                                    text: _statement(t, c, entries, business)
-                                  )),
-                            ),
+                          _BalanceCard(
+                            person: c,
+                            entriesCount: entries.length,
+                            onRemind: c.owed.isEmpty || c.phone.isEmpty
+                                ? null
+                                : () => OpenLink.whatsapp(
+                                    _reminder(t, c, business),
+                                    phone: c.phone),
+                            onStatement: () => customNavigate(
+                                context, '/customers/${c.id}/statement',
+                                extra: (
+                                  person: c,
+                                  text: _statement(t, c, entries, business)
+                                )),
                           ),
                         ],
                       ),
@@ -232,17 +228,17 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
     return Container(
-      color: AppColors.brand,
       padding:
-          EdgeInsets.fromLTRB(8, MediaQuery.paddingOf(context).top + 6, 14, 84),
+          EdgeInsets.fromLTRB(8, MediaQuery.paddingOf(context).top + 6, 8, 12),
       child: Row(
         children: [
           IconButton(
             icon: const BackButtonIcon(),
-            color: Colors.white,
+            color: AppColors.ink2,
             onPressed: () => context.pop(),
           ),
-          PersonAvatar(name: person.name, size: 38),
+          PersonAvatar(
+              name: person.name, size: 40, soft: true, trader: person.isTrader),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -252,7 +248,7 @@ class _Header extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                        color: Colors.white,
+                        color: AppColors.ink,
                         fontSize: 18,
                         fontWeight: FontWeight.w700)),
                 Text(
@@ -261,21 +257,21 @@ class _Header extends StatelessWidget {
                         : (person.isTrader ? t.kindTrader : t.kindCustomer),
                     textDirection:
                         person.phone.isNotEmpty ? TextDirection.ltr : null,
-                    style: const TextStyle(
-                        color: Color(0xCCFFFFFF), fontSize: 12.5)),
+                    style:
+                        const TextStyle(color: AppColors.ink3, fontSize: 12.5)),
               ],
             ),
           ),
           IconButton(
             tooltip: t.personEdit,
             icon: const Icon(Icons.edit_outlined),
-            color: Colors.white,
+            color: AppColors.ink2,
             onPressed: () => _editPerson(context, person),
           ),
           IconButton(
             tooltip: t.personDelete,
             icon: const Icon(Icons.delete_outline),
-            color: Colors.white,
+            color: AppColors.ink2,
             onPressed: () => _confirmDelete(context, person),
           ),
         ],
@@ -453,9 +449,15 @@ class _BalanceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
-    return SoftCard(
-      raised: true,
-      padding: const EdgeInsets.all(16),
+    final owes = person.standing == CustomerStanding.owes;
+    final (bg, edge) = !owes
+        ? (AppColors.tintGreen, AppColors.tintGreenEdge)
+        : person.isTrader
+            ? (AppColors.tintAmber, AppColors.tintAmberEdge)
+            : (AppColors.tintRed, AppColors.tintRedEdge);
+    return TintCard(
+      color: bg,
+      edge: edge,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -481,6 +483,7 @@ class _BalanceCard extends StatelessWidget {
               RoundAction(
                 icon: Icons.call_outlined,
                 label: t.actionCall,
+                background: Colors.white,
                 onTap: person.phone.isEmpty
                     ? null
                     : () => OpenLink.call(person.phone),
@@ -489,17 +492,19 @@ class _BalanceCard extends StatelessWidget {
                 icon: Icons.chat_outlined,
                 label: t.actionRemind,
                 color: AppColors.whatsapp,
-                background: AppColors.whatsappSoft,
+                background: Colors.white,
                 onTap: onRemind,
               ),
               RoundAction(
                 icon: Icons.description_outlined,
                 label: t.actionStatementPdf,
+                background: Colors.white,
                 onTap: onStatement,
               ),
               RoundAction(
                 icon: Icons.history_rounded,
                 label: t.settingsRecords,
+                background: Colors.white,
                 onTap: () => context.push('/records'),
               ),
             ],
@@ -555,10 +560,10 @@ class _Timeline extends StatelessWidget {
       final delta = e.refused
           ? 0
           : e.entryKind == 'debt'
-          ? e.amount
-          : e.entryKind == 'repayment'
-              ? -e.amount
-              : 0;
+              ? e.amount
+              : e.entryKind == 'repayment'
+                  ? -e.amount
+                  : 0;
       running[e.currency] = after - delta;
       if (e.businessDate != day) {
         day = e.businessDate;

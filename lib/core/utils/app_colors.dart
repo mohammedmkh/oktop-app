@@ -37,6 +37,14 @@ abstract class AppColors {
   static const Color payable = Color(0xFFB86E00);
   static const Color payableSoft = Color(0xFFFFF4E0);
 
+  /// Soft washes with a thin edge for the summary cards: green (money in, the notebook), red (debts), amber (traders).
+  static const Color tintGreen = Color(0xFFEAF4F0);
+  static const Color tintGreenEdge = Color(0xFFD3E7DF);
+  static const Color tintRed = Color(0xFFFBEEEC);
+  static const Color tintRedEdge = Color(0xFFF2D6D2);
+  static const Color tintAmber = Color(0xFFFBF0DD);
+  static const Color tintAmberEdge = Color(0xFFF0DDB8);
+
   /// Highlights and things that need a look (late payers).
   static const Color accent = Color(0xFFE8A317);
   static const Color accentSoft = Color(0xFFFFF3D6);

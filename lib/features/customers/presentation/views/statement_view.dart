@@ -28,8 +28,6 @@ class StatementView extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.brand,
-        foregroundColor: Colors.white,
         title: Text('${t.statementTitle} · ${args.person.name}',
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
       ),

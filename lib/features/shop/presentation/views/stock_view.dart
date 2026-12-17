@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
-import 'package:oktop_app/core/widgets/brand_header.dart';
+import 'package:oktop_app/core/widgets/soft_header.dart';
+import 'package:oktop_app/core/widgets/tint_card.dart';
 import 'package:oktop_app/core/widgets/soft_card.dart';
 import 'package:oktop_app/features/settings/domain/entities/business_info.dart';
 import 'package:oktop_app/features/settings/presentation/cubit/business_info_cubit.dart';
@@ -27,7 +28,7 @@ class StockView extends StatelessWidget {
             SliverToBoxAdapter(
               child: BlocBuilder<BusinessInfoCubit, BusinessInfo?>(
                 builder: (context, info) =>
-                    BrandHeader(subtitle: info?.name, title: t.navStock),
+                    SoftHeader(subtitle: info?.name, title: t.navStock),
               ),
             ),
             ShopDayBody(builder: (day, _) => _Stock(day: day)),
@@ -50,8 +51,9 @@ class _Stock extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 12),
-        SoftCard(
-          raised: true,
+        TintCard(
+          color: AppColors.tintGreen,
+          edge: AppColors.tintGreenEdge,
           child: Row(
             children: [
               const Icon(Icons.inventory_2_outlined, color: AppColors.brand),

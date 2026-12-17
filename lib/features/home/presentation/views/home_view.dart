@@ -4,8 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:oktop_app/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/core/utils/money.dart';
-import 'package:oktop_app/core/widgets/brand_header.dart';
-import 'package:oktop_app/core/widgets/soft_card.dart';
+import 'package:oktop_app/core/widgets/soft_header.dart';
+import 'package:oktop_app/core/widgets/tint_card.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
 import 'package:oktop_app/features/home/domain/entities/cash_figure.dart';
 import 'package:oktop_app/features/home/presentation/cubit/cash_book_cubit.dart';
@@ -55,109 +55,112 @@ class HomeView extends StatelessWidget {
             physics: const BouncingScrollPhysics(),
             slivers: [
               SliverToBoxAdapter(
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    BlocBuilder<BusinessInfoCubit, BusinessInfo?>(
-                      builder: (context, info) => BrandHeader(
-                        subtitle: info?.name,
-                        title: t.navCash,
-                        trailing: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [NotificationBell(), SyncStatusChip()],
-                        ),
-                        overlap: 46,
-                        bottom: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Text(t.cashInBox,
-                                    style: const TextStyle(
-                                        color: Color(0xCCFFFFFF),
-                                        fontSize: 13)),
-                                const Spacer(),
-                                if ((state.figures?.length ?? 0) > 1)
-                                  for (final x in state.figures!)
-                                    Padding(
-                                      padding: const EdgeInsetsDirectional.only(
-                                          start: 6),
-                                      child: GestureDetector(
-                                        onTap: () => context
-                                            .read<CashBookCubit>()
-                                            .select(x.currency),
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 9, vertical: 3),
-                                          decoration: BoxDecoration(
-                                            color: x.currency == f.currency
-                                                ? Colors.white
-                                                : const Color(0x24FFFFFF),
-                                            borderRadius:
-                                                BorderRadius.circular(20),
-                                          ),
-                                          child: Text(x.currency,
-                                              style: TextStyle(
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w700,
-                                                  color:
-                                                      x.currency == f.currency
-                                                          ? AppColors.brand
-                                                          : Colors.white)),
-                                        ),
-                                      ),
-                                    ),
-                              ],
-                            ),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                Money.show(f.balance,
-                                    exponent: f.exponent, currency: f.currency),
-                                style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 32,
-                                    fontWeight: FontWeight.w700),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                child: BlocBuilder<BusinessInfoCubit, BusinessInfo?>(
+                  builder: (context, info) => SoftHeader(
+                    subtitle: info?.name,
+                    title: t.navCash,
+                    trailing: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        NotificationBell(color: AppColors.ink2),
+                        SyncStatusChip(compact: true),
+                        SizedBox(width: 8),
+                      ],
                     ),
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: -34,
-                      child: Row(
-                        children: [
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: _TodayTile(
-                                label: t.cashInToday,
-                                value:
-                                    '+${Money.format(inToday, exponent: f.exponent)}',
-                                color: AppColors.income),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: _TodayTile(
-                                label: t.cashOutToday,
-                                value:
-                                    '−${Money.format(outToday, exponent: f.exponent)}',
-                                color: AppColors.expense),
-                          ),
-                          const SizedBox(width: 14),
-                        ],
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-              // room for the tiles that hang under the green
-              const SliverToBoxAdapter(child: SizedBox(height: 40)),
+              SliverToBoxAdapter(
+                child: TintCard(
+                  margin: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                  color: AppColors.tintGreen,
+                  edge: AppColors.tintGreenEdge,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(t.cashInBox,
+                              style: const TextStyle(
+                                  color: AppColors.ink2, fontSize: 13)),
+                          const Spacer(),
+                          if ((state.figures?.length ?? 0) > 1)
+                            for (final x in state.figures!)
+                              Padding(
+                                padding:
+                                    const EdgeInsetsDirectional.only(start: 6),
+                                child: GestureDetector(
+                                  onTap: () => context
+                                      .read<CashBookCubit>()
+                                      .select(x.currency),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: x.currency == f.currency
+                                          ? AppColors.ink
+                                          : Colors.white,
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Text(x.currency,
+                                        style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            color: x.currency == f.currency
+                                                ? Colors.white
+                                                : AppColors.ink2)),
+                                  ),
+                                ),
+                              ),
+                        ],
+                      ),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          Money.show(f.balance,
+                              exponent: f.exponent, currency: f.currency),
+                          style: const TextStyle(
+                              fontSize: 36,
+                              height: 1.3,
+                              fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _TodayTile(
+                            label: t.cashInToday,
+                            value:
+                                '+${Money.format(inToday, exponent: f.exponent)}',
+                            color: AppColors.income,
+                            background: AppColors.tintGreen,
+                            edge: AppColors.tintGreenEdge),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _TodayTile(
+                            label: t.cashOutToday,
+                            value:
+                                '−${Money.format(outToday, exponent: f.exponent)}',
+                            color: AppColors.expense,
+                            background: AppColors.tintRed,
+                            edge: AppColors.tintRedEdge),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                   child: Row(
                     children: [
                       Expanded(
@@ -197,7 +200,7 @@ class HomeView extends StatelessWidget {
                 )
               else
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                   sliver: SliverList.list(
                       children: _byDay(context, t, recent, state.traderIds)),
                 ),
@@ -228,7 +231,7 @@ class HomeView extends StatelessWidget {
                 ? t.yesterday
                 : day;
         out.add(Padding(
-          padding: const EdgeInsets.fromLTRB(4, 14, 4, 6),
+          padding: const EdgeInsets.fromLTRB(0, 16, 0, 2),
           child: Text(
               '$title · ${t.dayNet} ${net >= 0 ? '+' : '−'}${Money.show(net.abs(), exponent: e.exponent, currency: e.currency)}',
               style: const TextStyle(fontSize: 12.5, color: AppColors.ink3)),
@@ -242,17 +245,25 @@ class HomeView extends StatelessWidget {
 
 class _TodayTile extends StatelessWidget {
   const _TodayTile(
-      {required this.label, required this.value, required this.color});
+      {required this.label,
+      required this.value,
+      required this.color,
+      required this.background,
+      required this.edge});
 
   final String label;
   final String value;
   final Color color;
+  final Color background;
+  final Color edge;
 
   @override
-  Widget build(BuildContext context) => SoftCard(
-        raised: true,
-        margin: EdgeInsets.zero,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        decoration: BoxDecoration(
+            color: background,
+            border: Border.all(color: edge),
+            borderRadius: BorderRadius.circular(20)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -261,7 +272,7 @@ class _TodayTile extends StatelessWidget {
             Text(value,
                 textDirection: TextDirection.ltr,
                 style: TextStyle(
-                    fontSize: 19, fontWeight: FontWeight.w700, color: color)),
+                    fontSize: 21, fontWeight: FontWeight.w700, color: color)),
           ],
         ),
       );
@@ -285,12 +296,13 @@ class _BigAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
         color: background,
-        borderRadius: BorderRadius.circular(16),
+        shape: StadiumBorder(
+            side: BorderSide(color: color.withValues(alpha: .25))),
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          customBorder: const StadiumBorder(),
           onTap: onTap,
           child: SizedBox(
-            height: 56,
+            height: 50,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -299,8 +311,8 @@ class _BigAction extends StatelessWidget {
                 Text(label,
                     style: TextStyle(
                         color: color,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700)),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600)),
               ],
             ),
           ),
@@ -334,16 +346,15 @@ class _EntryTile extends StatelessWidget {
       if (entry.name.isNotEmpty && entry.note.isNotEmpty) entry.note,
       if (entry.entryKind == 'repayment') t.fromDebtsBook,
     ].join(' · ');
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+    return Container(
+      decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: AppColors.line))),
       child: Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
           onTap: () => context.push('/entries/${entry.id}'),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            padding: const EdgeInsets.symmetric(vertical: 12),
             child: Row(
               children: [
                 Container(
@@ -351,7 +362,7 @@ class _EntryTile extends StatelessWidget {
                   height: 38,
                   decoration: BoxDecoration(
                       color: color.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12)),
+                      shape: BoxShape.circle),
                   child: Icon(out ? Icons.arrow_upward : Icons.arrow_downward,
                       color: color, size: 19),
                 ),

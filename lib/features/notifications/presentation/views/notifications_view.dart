@@ -30,8 +30,6 @@ class NotificationsView extends StatelessWidget {
         return Scaffold(
           backgroundColor: AppColors.background,
           appBar: AppBar(
-            backgroundColor: AppColors.brand,
-            foregroundColor: Colors.white,
             title: Text(t.noticesTitle,
                 style:
                     const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
@@ -40,7 +38,7 @@ class NotificationsView extends StatelessWidget {
                 TextButton(
                   onPressed: () =>
                       context.read<NotificationsCubit>().markRead(),
-                  style: TextButton.styleFrom(foregroundColor: Colors.white),
+                  style: TextButton.styleFrom(foregroundColor: AppColors.brand),
                   child: Text(t.noticesReadAll),
                 ),
               if ((notices ?? const []).isNotEmpty)
