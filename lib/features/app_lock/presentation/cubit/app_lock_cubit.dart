@@ -17,8 +17,7 @@ class AppLockCubit extends Cubit<AppLockState> {
     DateTime Function()? clock,
   })  : _clock = clock ?? DateTime.now,
         super(AppLockState(
-            enabled: mustLockUseCase.enabled,
-            locked: mustLockUseCase.enabled));
+            enabled: mustLockUseCase.enabled, locked: mustLockUseCase.enabled));
 
   final MustLockUseCase mustLockUseCase;
   final UnlockUseCase unlockUseCase;

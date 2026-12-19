@@ -31,5 +31,7 @@ class Failure {
 
   /// [code], except that a page refused for the DAILY limit is told apart from the monthly one (`LIMIT_DAILY`).
   String get pageCode =>
-      code == 'LIMIT_EXCEEDED' && extensions['key'] == 'capture_pages_daily' ? 'LIMIT_DAILY' : code;
+      code == 'LIMIT_EXCEEDED' && extensions['key'] == 'capture_pages_daily'
+          ? 'LIMIT_DAILY'
+          : code;
 }

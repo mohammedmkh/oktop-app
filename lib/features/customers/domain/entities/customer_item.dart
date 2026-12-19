@@ -57,15 +57,17 @@ class CustomerItem {
       : (monthTaken / monthLimit).clamp(0.0, 1.0);
 
   /// Whole percent of the limit used, shown as it is: above the limit it reads over 100.
-  int get limitPercent => monthLimit <= 0 ? 0 : (monthTaken * 100 / monthLimit).floor();
+  int get limitPercent =>
+      monthLimit <= 0 ? 0 : (monthTaken * 100 / monthLimit).floor();
 
-  DebtLimitLevel get limitLevel => monthLimit <= 0 || monthTaken <= 0 || isTrader
-      ? DebtLimitLevel.none
-      : monthTaken >= monthLimit
-          ? DebtLimitLevel.reached
-          : monthTaken * 5 >= monthLimit * 4
-              ? DebtLimitLevel.near
-              : DebtLimitLevel.ok;
+  DebtLimitLevel get limitLevel =>
+      monthLimit <= 0 || monthTaken <= 0 || isTrader
+          ? DebtLimitLevel.none
+          : monthTaken >= monthLimit
+              ? DebtLimitLevel.reached
+              : monthTaken * 5 >= monthLimit * 4
+                  ? DebtLimitLevel.near
+                  : DebtLimitLevel.ok;
 
   /// What the customer owes, per currency (the positive balances).
   List<CurrencyAmount> get owed => [

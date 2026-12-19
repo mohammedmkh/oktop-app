@@ -39,20 +39,25 @@ class _Entries extends EntriesRepository {
 
 class _People extends CustomersRepository {
   @override
-  Stream<List<CustomerItem>> watchCustomers({String search = '', bool onlyOwing = false, String? kind}) =>
+  Stream<List<CustomerItem>> watchCustomers(
+          {String search = '', bool onlyOwing = false, String? kind}) =>
       Stream.value([
         const CustomerItem(
             id: 'c1',
             name: 'أبو صبري',
             phone: '',
-            balances: [CurrencyAmount(currency: 'ILS', exponent: 2, amount: 2000)],
+            balances: [
+              CurrencyAmount(currency: 'ILS', exponent: 2, amount: 2000)
+            ],
             lastEntryAt: '2026-12-06T10:00:00.000Z'),
         const CustomerItem(
             id: 't1',
             name: 'تاجر',
             phone: '',
             kind: 'trader',
-            balances: [CurrencyAmount(currency: 'ILS', exponent: 2, amount: 500)],
+            balances: [
+              CurrencyAmount(currency: 'ILS', exponent: 2, amount: 500)
+            ],
             lastEntryAt: null),
       ]);
 
@@ -62,15 +67,19 @@ class _People extends CustomersRepository {
 
 class _Cash extends CashRepository {
   @override
-  Stream<List<CashFigure>> watchCash() =>
-      Stream.value(const [CashFigure(currency: 'ILS', exponent: 2, balance: 700, income: 0, expense: 0)]);
+  Stream<List<CashFigure>> watchCash() => Stream.value(const [
+        CashFigure(
+            currency: 'ILS', exponent: 2, balance: 700, income: 0, expense: 0)
+      ]);
 
   @override
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError();
 }
 
 void main() {
-  test('the report stands the business now and the month against the month before', () async {
+  test(
+      'the report stands the business now and the month against the month before',
+      () async {
     final cubit = ReportsCubit(
       watchEntriesUseCase: WatchEntriesUseCase(repository: _Entries()),
       watchCustomersUseCase: WatchCustomersUseCase(repository: _People()),
@@ -78,8 +87,11 @@ void main() {
       clock: () => DateTime(2026, 12, 11),
     );
     final s = await cubit.stream.firstWhere((x) => x.loaded);
-    expect((s.overview!.customersOwe, s.overview!.owedToTraders, s.overview!.cash), (2000, 500, 700));
-    expect((s.figures!.newDebts, s.figures!.repayments, s.figures!.purchases), (3000, 1000, 500));
+    expect(
+        (s.overview!.customersOwe, s.overview!.owedToTraders, s.overview!.cash),
+        (2000, 500, 700));
+    expect((s.figures!.newDebts, s.figures!.repayments, s.figures!.purchases),
+        (3000, 1000, 500));
     expect(s.figures!.collectionRate, 33);
     expect(s.previous!.newDebts, 2000); // 1-11 November
     await cubit.close();

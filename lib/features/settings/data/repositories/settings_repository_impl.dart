@@ -39,7 +39,9 @@ class SettingsRepositoryImpl extends SettingsRepository {
         if (c['code'] == code && c['exponent'] is num) {
           exponent = (c['exponent'] as num).toInt();
         }
-        if (c['enabled'] != false && c['code'] is String && !working.contains(c['code'])) {
+        if (c['enabled'] != false &&
+            c['code'] is String &&
+            !working.contains(c['code'])) {
           working.add(c['code'] as String);
         }
       }
@@ -50,8 +52,9 @@ class SettingsRepositoryImpl extends SettingsRepository {
     final businessName = rawName is String
         ? rawName
         : rawName is Map
-            ? (rawName['ar'] ?? rawName.values.firstWhere((v) => v is String && v.isNotEmpty, orElse: () => null))
-                as String?
+            ? (rawName['ar'] ??
+                rawName.values.firstWhere((v) => v is String && v.isNotEmpty,
+                    orElse: () => null)) as String?
             : null;
     return BusinessInfo(
       name: (businessName != null && businessName.isNotEmpty)

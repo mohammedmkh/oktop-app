@@ -18,16 +18,18 @@ class EntriesLimit {
     if (entitlements is! Map) return null;
     final limits = entitlements['limits'];
     final usage = entitlements['usage'];
-    final limit = limits is Map ? (limits['entries_total'] as num?)?.toInt() : null;
+    final limit =
+        limits is Map ? (limits['entries_total'] as num?)?.toInt() : null;
     if (limit == null) return null; // unlimited
-    final used = usage is Map ? (usage['entries_total'] as num?)?.toInt() ?? 0 : 0;
+    final used =
+        usage is Map ? (usage['entries_total'] as num?)?.toInt() ?? 0 : 0;
     // what the phone recorded and has not sent yet is not in the server's count
     final pending = await (_db.select(_db.outbox)
-          ..where((t) => t.kind.equals('transaction') & t.state.equals('pending')))
+          ..where(
+              (t) => t.kind.equals('transaction') & t.state.equals('pending')))
         .get();
-    final waiting = pending
-        .where((r) => (r.payload['status'] ?? '') != 'void')
-        .length;
+    final waiting =
+        pending.where((r) => (r.payload['status'] ?? '') != 'void').length;
     if (used + waiting + adding <= limit) return null;
     final support = await _state.readJson(SyncStateStore.supportKey);
     return Failure(code: 'ENTRIES_LIMIT', extensions: {

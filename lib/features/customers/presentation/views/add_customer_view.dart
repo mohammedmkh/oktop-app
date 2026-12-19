@@ -7,6 +7,7 @@ import 'package:oktop_app/core/errors/failure.dart';
 import 'package:oktop_app/core/errors/failure_texts.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/features/customers/presentation/cubit/add_customer_cubit.dart';
+import 'package:oktop_app/features/sync/presentation/cubit/personal_cubit.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
 
 /// Adding a person: first «زبون أم تاجر؟» (required), then the name and the phone (typed, or from the phone's contacts).
@@ -26,6 +27,12 @@ class AddCustomerView extends StatelessWidget {
       },
       builder: (context, s) {
         final cubit = context.read<AddCustomerCubit>();
+        // a personal notebook has people, not customers and traders: nothing to ask (Z240)
+        final personal = context.watch<PersonalCubit>().state;
+        if (personal && s.kind == null) {
+          WidgetsBinding.instance
+              .addPostFrameCallback((_) => cubit.setKind('customer'));
+        }
         final trader = s.kind == 'trader';
         return Scaffold(
           backgroundColor: Colors.white,
@@ -42,38 +49,40 @@ class AddCustomerView extends StatelessWidget {
                   child: ListView(
                     padding: const EdgeInsets.all(16),
                     children: [
-                      Text(t.addPersonAsk,
-                          style: const TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _KindCard(
-                              icon: Icons.person_outline,
-                              title: t.kindCustomer,
-                              hint: t.kindCustomerHint,
-                              selected: s.kind == 'customer',
-                              onTap: s.saving
-                                  ? null
-                                  : () => cubit.setKind('customer'),
+                      if (!personal) ...[
+                        Text(t.addPersonAsk,
+                            style: const TextStyle(
+                                fontSize: 15, fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _KindCard(
+                                icon: Icons.person_outline,
+                                title: t.kindCustomer,
+                                hint: t.kindCustomerHint,
+                                selected: s.kind == 'customer',
+                                onTap: s.saving
+                                    ? null
+                                    : () => cubit.setKind('customer'),
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: _KindCard(
-                              icon: Icons.local_shipping_outlined,
-                              title: t.kindTrader,
-                              hint: t.kindTraderHint,
-                              selected: trader,
-                              onTap: s.saving
-                                  ? null
-                                  : () => cubit.setKind('trader'),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: _KindCard(
+                                icon: Icons.local_shipping_outlined,
+                                title: t.kindTrader,
+                                hint: t.kindTraderHint,
+                                selected: trader,
+                                onTap: s.saving
+                                    ? null
+                                    : () => cubit.setKind('trader'),
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 18),
+                          ],
+                        ),
+                        const SizedBox(height: 18),
+                      ],
                       // refilled when a contact is picked
                       TextFormField(
                         key: ValueKey('name-${s.pickedVersion}'),

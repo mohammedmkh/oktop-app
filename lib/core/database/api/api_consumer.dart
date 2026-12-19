@@ -16,6 +16,7 @@ abstract class ApiConsumer {
     Map<String, dynamic>? queryParameters,
     bool isFormData = false,
   });
+
   /// `PUT`. A plain default so a test double that does not need it keeps compiling.
   Future<dynamic> put(
     String path, {

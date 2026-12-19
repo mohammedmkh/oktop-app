@@ -8,5 +8,6 @@ void initVoiceEntryDependencies() {
         addEntryUseCase: getIt(),
         addCustomerUseCase: getIt(),
         getNoteHistoryUseCase: getIt(),
+        watchPersonalUseCase: getIt(),
       ));
 }

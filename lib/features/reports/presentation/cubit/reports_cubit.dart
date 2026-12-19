@@ -9,6 +9,7 @@ import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
 import 'package:oktop_app/features/entries/domain/usecases/entries_usecases.dart';
 import 'package:oktop_app/features/home/domain/entities/cash_figure.dart';
 import 'package:oktop_app/features/home/domain/usecases/watch_cash_usecase.dart';
+import 'package:oktop_app/features/sync/domain/usecases/sync_info_usecase.dart';
 
 /// The period a report covers. All of them sit inside what the phone keeps (the last 90 days).
 enum ReportPeriod { today, week, month, custom }
@@ -97,7 +98,11 @@ class ReportsState {
     this.count = 0,
     this.writtenOff = 0,
     this.forgiven = 0,
+    this.personal = false,
   });
+
+  /// A personal notebook (Z240): the words say «people», not customers and traders.
+  final bool personal;
 
   /// What deleting accounts in the period lost (they owed) and kept (the business owed them), in [currency].
   final int writtenOff;
@@ -136,6 +141,7 @@ class ReportsCubit extends Cubit<ReportsState> {
     required this.watchCustomersUseCase,
     required this.watchCashUseCase,
     WatchDeletedUseCase? watchDeletedUseCase,
+    WatchPersonalUseCase? watchPersonalUseCase,
     DateTime Function()? clock,
   })  : _clock = clock ?? DateTime.now,
         super(const ReportsState()) {
@@ -151,8 +157,15 @@ class ReportsCubit extends Cubit<ReportsState> {
       _deletedList = d;
       _publish();
     });
+    _personalSub = watchPersonalUseCase?.call().listen((on) {
+      _personal = on;
+      _publish();
+    });
     setPeriod(ReportPeriod.month);
   }
+
+  StreamSubscription<bool>? _personalSub;
+  var _personal = false;
 
   StreamSubscription<List<DeletedPerson>>? _deleted;
   List<DeletedPerson> _deletedList = const [];
@@ -233,8 +246,8 @@ class ReportsCubit extends Cubit<ReportsState> {
     final sixAgo = iso(today.subtract(const Duration(days: 6)));
     var start = _prevFrom ?? _from;
     if (sixAgo.compareTo(start) < 0) start = sixAgo;
-    _entries = watchEntriesUseCase(EntryQuery(
-            from: start, limit: 100000, includeRemoved: true))
+    _entries = watchEntriesUseCase(
+            EntryQuery(from: start, limit: 100000, includeRemoved: true))
         .listen((rows) {
       _rows = rows;
       _publish();
@@ -296,6 +309,7 @@ class ReportsCubit extends Cubit<ReportsState> {
         : (order.isEmpty ? null : order.first);
     if (cur == null) {
       emit(ReportsState(
+          personal: _personal,
           period: _period,
           from: _from,
           to: _to,
@@ -325,8 +339,8 @@ class ReportsCubit extends Cubit<ReportsState> {
             e.contactId != null &&
             !e.contactRemoved &&
             (e.entryKind == 'debt' || e.entryKind == 'repayment')) {
-          final a = activeBy.putIfAbsent(e.contactId!,
-              () => ActiveCustomer(names[e.contactId] ?? e.name));
+          final a = activeBy.putIfAbsent(
+              e.contactId!, () => ActiveCustomer(names[e.contactId] ?? e.name));
           a.moves++;
           e.entryKind == 'debt' ? a.took += e.amount : a.paid += e.amount;
         }
@@ -384,6 +398,7 @@ class ReportsCubit extends Cubit<ReportsState> {
       }
     }
     emit(ReportsState(
+      personal: _personal,
       writtenOff: writtenOff,
       forgiven: forgiven,
       period: _period,
@@ -409,6 +424,7 @@ class ReportsCubit extends Cubit<ReportsState> {
     _people?.cancel();
     _cash?.cancel();
     _deleted?.cancel();
+    _personalSub?.cancel();
     return super.close();
   }
 }

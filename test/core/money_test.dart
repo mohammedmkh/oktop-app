@@ -129,7 +129,9 @@ void main() {
     expect(Calculator.evaluate('5−9', exponent: 2), isNull);
   });
 
-  test('the amount screen keeps each currency\'s balance apart (a dollar entry never lands on the shekel balance)', () {
+  test(
+      'the amount screen keeps each currency\'s balance apart (a dollar entry never lands on the shekel balance)',
+      () {
     final b = QuickEntryView.parseBalances('ILS:6000,USD:1000');
     expect(b, {'ILS': 6000, 'USD': 1000});
     expect(QuickEntryView.parseBalances(null), isEmpty);

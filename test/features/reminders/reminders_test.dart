@@ -45,7 +45,8 @@ void main() {
       expect(whenIs(DateTime(2026, 10, 7), now), ReminderWhen.soon);
     });
 
-    test('next week is seven days on; next month keeps the day, or the last day of a short month',
+    test(
+        'next week is seven days on; next month keeps the day, or the last day of a short month',
         () {
       expect(nextWeek(now), DateTime(2026, 10, 13));
       expect(nextMonth(now), DateTime(2026, 11, 6));
@@ -102,7 +103,8 @@ void main() {
     });
     tearDown(() => db.close());
 
-    test('a reminder is kept, scheduled at nine in the morning with the name and the debt',
+    test(
+        'a reminder is kept, scheduled at nine in the morning with the name and the debt',
         () async {
       expect(await repo.set('a', DateTime(2026, 10, 13)), isTrue);
       expect(await repo.dayOf('a'), DateTime(2026, 10, 13));
@@ -112,7 +114,8 @@ void main() {
       expect((await repo.watch().first).single.name, 'أبو سامي');
     });
 
-    test('setting it again replaces it; clearing cancels the notification', () async {
+    test('setting it again replaces it; clearing cancels the notification',
+        () async {
       await repo.set('a', DateTime(2026, 10, 13));
       await repo.set('a', DateTime(2026, 10, 20));
       expect(scheduler.scheduled, hasLength(1));
@@ -123,7 +126,8 @@ void main() {
       expect(await repo.watch().first, isEmpty);
     });
 
-    test('without the permission the reminder is still kept in the list, and the answer says so',
+    test(
+        'without the permission the reminder is still kept in the list, and the answer says so',
         () async {
       scheduler.allowed = false;
       expect(await repo.set('a', DateTime(2026, 10, 13)), isFalse);
@@ -131,22 +135,28 @@ void main() {
       expect(await repo.dayOf('a'), DateTime(2026, 10, 13));
     });
 
-    test('a day that has passed is kept (it shows under old) but nothing is scheduled',
+    test(
+        'a day that has passed is kept (it shows under old) but nothing is scheduled',
         () async {
       await repo.set('a', DateTime(2026, 10, 1));
       expect(scheduler.scheduled, isEmpty);
-      expect(whenIs((await repo.watch().first).single.day, now), ReminderWhen.old);
+      expect(
+          whenIs((await repo.watch().first).single.day, now), ReminderWhen.old);
     });
 
-    test('set for today after nine: it comes in a minute, and a relaunch does not repeat it', () async {
+    test(
+        'set for today after nine: it comes in a minute, and a relaunch does not repeat it',
+        () async {
       await repo.set('a', DateTime(2026, 10, 6));
-      expect(scheduler.scheduled['a']!.when, now.add(const Duration(minutes: 1)));
+      expect(
+          scheduler.scheduled['a']!.when, now.add(const Duration(minutes: 1)));
       scheduler.scheduled.clear();
       await repo.rescheduleAll();
       expect(scheduler.scheduled, isEmpty);
     });
 
-    test('when the app opens again the future reminders are scheduled again', () async {
+    test('when the app opens again the future reminders are scheduled again',
+        () async {
       await repo.set('a', DateTime(2026, 10, 13));
       scheduler.scheduled.clear(); // what a restart does
       await repo.rescheduleAll();
@@ -164,8 +174,10 @@ void main() {
       await repo.set('b', DateTime(2026, 10, 6));
       final cubit = RemindersCubit(repository: repo, clock: () => now);
       await Future<void>.delayed(const Duration(milliseconds: 50));
-      expect(cubit.state.of(ReminderWhen.soon, now).map((r) => r.contactId), ['a']);
-      expect(cubit.state.of(ReminderWhen.today, now).map((r) => r.contactId), ['b']);
+      expect(cubit.state.of(ReminderWhen.soon, now).map((r) => r.contactId),
+          ['a']);
+      expect(cubit.state.of(ReminderWhen.today, now).map((r) => r.contactId),
+          ['b']);
       expect(cubit.state.of(ReminderWhen.old, now), isEmpty);
       await cubit.close();
     });

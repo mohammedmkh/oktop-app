@@ -90,8 +90,7 @@ class RemindersRepositoryImpl extends RemindersRepository {
     final customer = await customers.watchCustomer(contactId).first;
     if (customer == null) return false;
     final now = _clock();
-    var when = DateTime(
-        day.year, day.month, day.day, 0, await minuteOfDay());
+    var when = DateTime(day.year, day.month, day.day, 0, await minuteOfDay());
     if (!when.isAfter(now)) {
       // set for today after its hour: remind in a minute; a past day (or a relaunch) has nothing to wait for
       if (!ask || isoDay(day) != isoDay(now)) return true;

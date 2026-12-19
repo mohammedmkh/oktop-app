@@ -153,10 +153,7 @@ class BackupRepositoryImpl extends BackupRepository {
             phone: c.phone ?? '',
             trader: c.kind == 'trader',
             balances: {
-              for (final code in {
-                ...c.balances.keys,
-                ...?pending[c.id]?.keys
-              })
+              for (final code in {...c.balances.keys, ...?pending[c.id]?.keys})
                 code: (c.balances[code] ?? 0) + (pending[c.id]?[code] ?? 0)
             },
           )

@@ -19,7 +19,8 @@ class _Api implements ApiConsumer {
   final deleted = <String>[];
   Object? deleteError;
   @override
-  Future delete(String path, {Object? data, Map<String, dynamic>? queryParameters}) async {
+  Future delete(String path,
+      {Object? data, Map<String, dynamic>? queryParameters}) async {
     if (deleteError != null) throw deleteError!;
     deleted.add(path);
     return null;
@@ -50,7 +51,8 @@ void main() {
       api = _Api();
       net = _Net();
       final state = SyncStateStore(db);
-      await state.writeJson(SyncStateStore.tenantKey, {'id': 't', 'currency': 'ILS'});
+      await state
+          .writeJson(SyncStateStore.tenantKey, {'id': 't', 'currency': 'ILS'});
       await state.writeJson(SyncStateStore.currenciesKey, [
         {'code': 'ILS', 'symbol': '₪', 'exponent': 2, 'enabled': true},
       ]);
@@ -71,7 +73,10 @@ void main() {
 
     Future<String> addVoided() async {
       await repo.addEntry(const NewEntry(
-          businessDate: '2026-10-03', amount: 500, currency: 'ILS', note: 'فطور'));
+          businessDate: '2026-10-03',
+          amount: 500,
+          currency: 'ILS',
+          note: 'فطور'));
       final id = (await db.select(db.transactions).getSingle()).id;
       await repo.setStatus(id, 'void');
       return id;
@@ -79,7 +84,8 @@ void main() {
 
     Future<void> markAllSent() => db.delete(db.outbox).go();
 
-    test('a cancelled entry leaves the records, and undoing it brings it back', () async {
+    test('a cancelled entry leaves the records, and undoing it brings it back',
+        () async {
       final id = await addVoided();
       expect(await repo.watchEntries(const EntryQuery()).first, isEmpty);
       await repo.setStatus(id, 'confirmed');
@@ -94,7 +100,9 @@ void main() {
       expect(row.status, 'void');
     });
 
-    test('erasing an entry the server never received drops it and its queue, with no request', () async {
+    test(
+        'erasing an entry the server never received drops it and its queue, with no request',
+        () async {
       await addVoided();
       final id = (await db.select(db.transactions).getSingle()).id;
       final result = await repo.deleteForever(id);
@@ -113,10 +121,12 @@ void main() {
       expect(await db.select(db.transactions).get(), isEmpty);
     });
 
-    test('changes still waiting to be sent: refused, nothing is lost', () async {
+    test('changes still waiting to be sent: refused, nothing is lost',
+        () async {
       final id = await addVoided();
       // the entry itself was sent, but its cancel is still queued
-      await (db.delete(db.outbox)..where((t) => t.kind.equals('transaction'))).go();
+      await (db.delete(db.outbox)..where((t) => t.kind.equals('transaction')))
+          .go();
       final result = await repo.deleteForever(id);
       expect(result.fold((f) => f.code, (_) => ''), 'UNSENT_DATA');
       expect(await db.select(db.transactions).get(), hasLength(1));
@@ -150,7 +160,8 @@ void main() {
       expect(await db.select(db.transactions).get(), hasLength(1));
     });
 
-    test('the records filter by kind and by the page that made the entries', () async {
+    test('the records filter by kind and by the page that made the entries',
+        () async {
       Map<String, dynamic> tx(String id, String kind, {String? capture}) => {
             'id': id,
             'deleted': false,
@@ -186,7 +197,8 @@ void main() {
 
   group('the records screen', () {
     final t = AppLocalizationsAr();
-    EntryItem item(String kind, int amount, {String currency = 'ILS'}) => EntryItem(
+    EntryItem item(String kind, int amount, {String currency = 'ILS'}) =>
+        EntryItem(
           id: kind + amount.toString(),
           businessDate: '2026-10-03',
           name: '',
@@ -207,7 +219,9 @@ void main() {
       expect(ledgerDayLabel(t, '2026-10-02', now), contains('الجمعة'));
     });
 
-    test('a day total counts income and repayments in, expenses out, and leaves debts out', () {
+    test(
+        'a day total counts income and repayments in, expenses out, and leaves debts out',
+        () {
       final text = ledgerDayTotals(t, [
         item('payment', 10000),
         item('repayment', 5000),

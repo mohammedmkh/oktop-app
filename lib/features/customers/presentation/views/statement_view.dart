@@ -10,6 +10,8 @@ import 'package:oktop_app/features/customers/domain/logic/statement.dart';
 import 'package:oktop_app/features/customers/presentation/cubit/statement_cubit.dart';
 import 'package:oktop_app/features/customers/presentation/cubit/statement_state.dart';
 import 'package:oktop_app/features/settings/presentation/cubit/business_info_cubit.dart';
+import 'package:oktop_app/core/services/service_locator.dart';
+import 'package:oktop_app/features/sync/presentation/cubit/personal_cubit.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -162,7 +164,9 @@ class _Choose extends StatelessWidget {
       labels: StatementLabels(
         title: t.statementTitle,
         issued: t.statementIssued(cubit.today),
-        person: trader ? t.kindTrader : t.kindCustomer,
+        person: getIt<PersonalCubit>().state
+            ? t.kindPersonP
+            : (trader ? t.kindTrader : t.kindCustomer),
         period: t.statementPeriod,
         periodText: from == null
             ? t.statementPeriodAll(to)

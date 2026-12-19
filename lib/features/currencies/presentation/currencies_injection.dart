@@ -13,8 +13,8 @@ void initCurrenciesDependencies() {
       networkInfo: getIt(),
     ),
   );
-  getIt.registerLazySingleton(
-      () => WatchCurrenciesUseCase(repository: getIt()));
+  getIt
+      .registerLazySingleton(() => WatchCurrenciesUseCase(repository: getIt()));
   getIt.registerLazySingleton(() => SaveCurrenciesUseCase(repository: getIt()));
   getIt
       .registerLazySingleton(() => SaveOpeningCashUseCase(repository: getIt()));

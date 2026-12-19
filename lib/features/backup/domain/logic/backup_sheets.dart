@@ -53,8 +53,8 @@ abstract class BackupSheets {
             [
               e['businessDate'],
               byId[e['contactId']]?.name ?? e['counterpartyName'],
-              _kind(
-                  e['entryKind'] as String?, byId[e['contactId']]?.trader == true),
+              _kind(e['entryKind'] as String?,
+                  byId[e['contactId']]?.trader == true),
               money((e['amount'] as num).toInt(), e['currency'] as String),
               e['currency'],
               e['note'],

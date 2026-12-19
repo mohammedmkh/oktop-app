@@ -16,6 +16,7 @@ import 'package:oktop_app/features/sync/presentation/cubit/subscription_cubit.da
 import 'package:oktop_app/features/sync/domain/usecases/sync_info_usecase.dart';
 import 'package:oktop_app/features/sync/domain/usecases/sync_now_usecase.dart';
 import 'package:oktop_app/features/sync/domain/usecases/watch_sync_progress_usecase.dart';
+import 'package:oktop_app/features/sync/presentation/cubit/personal_cubit.dart';
 import 'package:oktop_app/features/sync/presentation/cubit/sync_cubit.dart';
 
 void initSyncDependencies() {
@@ -73,6 +74,8 @@ void initSyncDependencies() {
   getIt.registerLazySingleton(
       () => WatchVoiceEnabledUseCase(repository: getIt()));
   getIt.registerLazySingleton(() => WatchPersonalUseCase(repository: getIt()));
+  getIt.registerLazySingleton(
+      () => PersonalCubit(watchPersonalUseCase: getIt()));
   getIt.registerLazySingleton(() => WatchAccessUseCase(repository: getIt()));
   getIt.registerLazySingleton(() =>
       ScheduleSubscriptionNoticesUseCase(scheduler: getIt(), cache: getIt()));

@@ -45,8 +45,8 @@ class ReportsView extends StatelessWidget {
       '',
       '${t.reportNewDebts}: ${m(f.newDebts)}',
       '${t.reportRepayments}: ${m(f.repayments)}',
-      '${t.reportPurchases}: ${m(f.purchases)}',
-      '${t.reportTraderPayments}: ${m(f.traderPayments)}',
+      '${s.personal ? t.reportBorrowedP : t.reportPurchases}: ${m(f.purchases)}',
+      '${s.personal ? t.reportPaidBackP : t.reportTraderPayments}: ${m(f.traderPayments)}',
       '${t.reportIncome}: ${m(f.income)}',
       '${t.reportExpenses}: ${m(f.expenses)}',
     ].join('\n');
@@ -241,7 +241,7 @@ class _Top extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                         color: net >= 0 ? AppColors.ink : AppColors.expense)),
               ),
-              Text(t.reportNetHint,
+              Text(state.personal ? t.reportNetHintP : t.reportNetHint,
                   style: const TextStyle(
                       fontSize: 11.5, color: AppColors.ink3, height: 1.5)),
             ],
@@ -254,17 +254,25 @@ class _Top extends StatelessWidget {
               Row(
                 children: [
                   box(
-                      t.reportCustomersOweYou,
+                      state.personal
+                          ? t.reportPeopleOweYouP
+                          : t.reportCustomersOweYou,
                       m(o.customersOwe),
-                      t.reportAtCustomers(o.owedByCount),
+                      state.personal
+                          ? t.reportAtPeopleP(o.owedByCount)
+                          : t.reportAtCustomers(o.owedByCount),
                       AppColors.tintRed,
                       AppColors.tintRedEdge,
                       AppColors.expense),
                   const SizedBox(width: 10),
                   box(
-                      t.reportYouOweTraders,
+                      state.personal
+                          ? t.reportYouOwePeopleP
+                          : t.reportYouOweTraders,
                       m(o.owedToTraders),
-                      t.reportToTraders(o.traderCount),
+                      state.personal
+                          ? t.reportToPeopleP(o.traderCount)
+                          : t.reportToTraders(o.traderCount),
                       AppColors.tintAmber,
                       AppColors.tintAmberEdge,
                       AppColors.payable),
@@ -369,13 +377,19 @@ class _Counters extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
       child: Row(
         children: [
-          st(state.customerCount, t.statCustomers),
+          st(
+              state.personal
+                  ? state.customerCount + state.traderCount
+                  : state.customerCount,
+              state.personal ? t.statPeopleP : t.statCustomers),
           const SizedBox(width: 6),
           st(o.owingCount, t.statOwing),
           const SizedBox(width: 6),
           st(o.lateCount, t.statLate, warn: true),
-          const SizedBox(width: 6),
-          st(state.traderCount, t.statTraders),
+          if (!state.personal) ...[
+            const SizedBox(width: 6),
+            st(state.traderCount, t.statTraders),
+          ],
         ],
       ),
     );
@@ -665,10 +679,11 @@ class _Tiles extends StatelessWidget {
           upIsBad: true),
       tile(t.reportRepayments, f.repayments, p?.repayments, AppColors.income,
           upIsBad: false),
-      tile(t.reportPurchases, f.purchases, p?.purchases, AppColors.payable,
+      tile(state.personal ? t.reportBorrowedP : t.reportPurchases, f.purchases,
+          p?.purchases, AppColors.payable,
           upIsBad: true),
-      tile(t.reportTraderPayments, f.traderPayments, p?.traderPayments,
-          AppColors.ink2,
+      tile(state.personal ? t.reportPaidBackP : t.reportTraderPayments,
+          f.traderPayments, p?.traderPayments, AppColors.ink2,
           upIsBad: false),
     ];
     return Padding(
@@ -781,8 +796,8 @@ class _Chart extends StatelessWidget {
       ChartKind.traders => (
           AppColors.payable,
           AppColors.ink2,
-          t.reportPurchases,
-          t.reportTraderPayments
+          state.personal ? t.reportBorrowedP : t.reportPurchases,
+          state.personal ? t.reportPaidBackP : t.reportTraderPayments
         ),
       ChartKind.cash => (
           AppColors.income,
@@ -820,8 +835,8 @@ class _Chart extends StatelessWidget {
           ],
         );
     final names = {
-      ChartKind.customers: t.chartCustomers,
-      ChartKind.traders: t.chartTraders,
+      ChartKind.customers: state.personal ? t.chartOwedToMeP : t.chartCustomers,
+      ChartKind.traders: state.personal ? t.chartIOweP : t.chartTraders,
       ChartKind.cash: t.chartCash,
     };
     return SoftCard(
@@ -832,7 +847,10 @@ class _Chart extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                  child: Text(t.reportDebtsAndRepayments,
+                  child: Text(
+                      state.personal
+                          ? t.reportDebtsAndRepaymentsP
+                          : t.reportDebtsAndRepayments,
                       style: const TextStyle(
                           fontSize: 14, fontWeight: FontWeight.w700))),
               legend(c1, l1),
@@ -935,7 +953,7 @@ class _Active extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 18, 16, 8),
-          child: Text(t.reportMostActive,
+          child: Text(state.personal ? t.reportMostActiveP : t.reportMostActive,
               style:
                   const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
         ),

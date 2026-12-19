@@ -181,8 +181,7 @@ class CustomersRepositoryImpl extends CustomersRepository {
   }
 
   @override
-  Stream<List<DeletedPerson>> watchDeleted() =>
-      _changes.asyncMap((_) async {
+  Stream<List<DeletedPerson>> watchDeleted() => _changes.asyncMap((_) async {
         final stored = await state.readJson(SyncStateStore.deletedPartiesKey);
         if (stored is! List) return const <DeletedPerson>[];
         final ctx = await _context();
@@ -204,11 +203,10 @@ class CustomersRepositoryImpl extends CustomersRepository {
                 name: m['name'] as String,
                 phone: m['phone'] as String? ?? '',
                 isTrader: m['kind'] == 'trader',
-                deletedAt:
-                    DateTime.parse(m['deletedAt'] as String).toLocal(),
+                deletedAt: DateTime.parse(m['deletedAt'] as String).toLocal(),
                 closed: [
-                  for (final c in (m['closed'] as List)
-                      .cast<Map<String, dynamic>>())
+                  for (final c
+                      in (m['closed'] as List).cast<Map<String, dynamic>>())
                     CurrencyAmount(
                         currency: c['currency'] as String,
                         exponent: ctx.exponents[c['currency']] ?? 2,

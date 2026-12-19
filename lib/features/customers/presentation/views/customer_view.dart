@@ -20,6 +20,7 @@ import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
 import 'package:oktop_app/features/reminders/presentation/views/reminder_section.dart';
 import 'package:oktop_app/features/settings/presentation/cubit/business_info_cubit.dart';
 import 'package:oktop_app/features/sync/presentation/cubit/sync_cubit.dart';
+import 'package:oktop_app/features/sync/presentation/cubit/personal_cubit.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
 
 /// One customer or trader: the balance big on top, call / WhatsApp reminder / statement, the entries with the balance
@@ -194,8 +195,11 @@ class CustomerView extends StatelessWidget {
                         style:
                             FilledButton.styleFrom(backgroundColor: debtColor),
                         onPressed: () => context.push(newEntryPath(c, 'debt')),
-                        child:
-                            Text(c.isTrader ? t.traderBought : t.customerTook),
+                        child: Text(c.isTrader
+                            ? t.traderBought
+                            : (context.watch<PersonalCubit>().state
+                                ? t.personTookP
+                                : t.customerTook)),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -205,7 +209,11 @@ class CustomerView extends StatelessWidget {
                             FilledButton.styleFrom(backgroundColor: payColor),
                         onPressed: () =>
                             context.push(newEntryPath(c, 'repayment')),
-                        child: Text(c.isTrader ? t.traderPaid : t.customerPaid),
+                        child: Text(c.isTrader
+                            ? t.traderPaid
+                            : (context.watch<PersonalCubit>().state
+                                ? t.personPaidP
+                                : t.customerPaid)),
                       ),
                     ),
                   ],
@@ -254,7 +262,11 @@ class _Header extends StatelessWidget {
                 Text(
                     person.phone.isNotEmpty
                         ? person.phone
-                        : (person.isTrader ? t.kindTrader : t.kindCustomer),
+                        : (context.watch<PersonalCubit>().state
+                            ? t.kindPersonP
+                            : (person.isTrader
+                                ? t.kindTrader
+                                : t.kindCustomer)),
                     textDirection:
                         person.phone.isNotEmpty ? TextDirection.ltr : null,
                     style:
@@ -461,7 +473,12 @@ class _BalanceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(person.isTrader ? t.traderBalanceTitle : t.customerBalanceTitle,
+          Text(
+              context.watch<PersonalCubit>().state
+                  ? t.personBalanceTitleP
+                  : (person.isTrader
+                      ? t.traderBalanceTitle
+                      : t.customerBalanceTitle),
               style: const TextStyle(fontSize: 13, color: AppColors.ink2)),
           const SizedBox(height: 4),
           StandingText(customer: person, large: true),
@@ -469,7 +486,8 @@ class _BalanceCard extends StatelessWidget {
           Wrap(
             spacing: 6,
             children: [
-              _Tag(person.isTrader ? t.kindTrader : t.kindCustomer),
+              if (!context.watch<PersonalCubit>().state)
+                _Tag(person.isTrader ? t.kindTrader : t.kindCustomer),
               _Tag(t.movesCount(entriesCount)),
             ],
           ),

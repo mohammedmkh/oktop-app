@@ -14,8 +14,7 @@ class AppLockTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
     return BlocBuilder<AppLockCubit, AppLockState>(
-      builder: (context, state) =>
-          builder(context, state.enabled, () async {
+      builder: (context, state) => builder(context, state.enabled, () async {
         final messenger = ScaffoldMessenger.of(context);
         if (!await context.read<AppLockCubit>().toggle(t.appLockReason)) {
           messenger.showSnackBar(SnackBar(content: Text(t.appLockNoPhoneLock)));

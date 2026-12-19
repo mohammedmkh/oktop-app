@@ -7,12 +7,11 @@ import 'package:oktop_app/features/settings/presentation/cubit/business_info_cub
 
 void initSettingsDependencies() {
   // 1. Repository (reads the phone's database)
-  getIt.registerLazySingleton<SettingsRepository>(
-      () => SettingsRepositoryImpl(
-          db: getIt<AppDatabase>(),
-          state: getIt(),
-          api: getIt(),
-          networkInfo: getIt()));
+  getIt.registerLazySingleton<SettingsRepository>(() => SettingsRepositoryImpl(
+      db: getIt<AppDatabase>(),
+      state: getIt(),
+      api: getIt(),
+      networkInfo: getIt()));
 
   // 2. Use Cases
   getIt
@@ -26,6 +25,7 @@ void initSettingsDependencies() {
 
   // 3. Cubit
   getIt.registerFactory(() => BusinessInfoCubit(
-      getBusinessInfoUseCase: getIt(), saveMonthlyDebtLimitUseCase: getIt(),
+      getBusinessInfoUseCase: getIt(),
+      saveMonthlyDebtLimitUseCase: getIt(),
       saveHiddenCurrenciesUseCase: getIt()));
 }

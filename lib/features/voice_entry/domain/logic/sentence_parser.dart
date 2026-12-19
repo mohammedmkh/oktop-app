@@ -86,7 +86,15 @@ abstract class SentenceParser {
   // verbs, the way `foldArabic` writes them
   static const _customerDebt = {'اخذ', 'اخد', 'سلفت', 'سلفته', 'اقرضت'};
   static const _customerPaid = {'سدد', 'رجع', 'دفع', 'ادي', 'جاب'};
-  static const _bought = {'جبت', 'اشتريت', 'شريت', 'استلمت'};
+  static const _bought = {
+    'جبت',
+    'اشتريت',
+    'شريت',
+    'استلمت',
+    'استلفت',
+    'استدنت',
+    'اقترضت'
+  };
   static const _paidOut = {'دفعت', 'سددت', 'رجعت', 'اعطيت'};
   static const _spent = {'صرفت', 'مصروف', 'خسرت'};
   static const _earned = {'قبضت', 'بعت', 'دخل'};
@@ -122,7 +130,11 @@ abstract class SentenceParser {
   static final _punctuation = RegExp('[،؛؟!:؟"«»()]');
 
   /// The entries a sentence holds, in the order said (empty when it holds none).
-  static List<SpokenEntry> parse(String text, List<SpokenPerson> people) {
+  ///
+  /// [personal] (Z240): every person can be either side, so the verb alone says the direction and the type of the person
+  /// changes nothing here.
+  static List<SpokenEntry> parse(String text, List<SpokenPerson> people,
+      {bool personal = false}) {
     final clauses = _clauses(text);
     // the words are read folded; a note is shown the way it was said
     final said = <String, String>{};
@@ -131,7 +143,7 @@ abstract class SentenceParser {
     }
     return [
       for (final c in clauses)
-        if (_entry(c, people, said) case final e?) e
+        if (_entry(c, people, said, personal) case final e?) e
     ];
   }
 
@@ -177,8 +189,8 @@ abstract class SentenceParser {
     return merged;
   }
 
-  static SpokenEntry? _entry(
-      List<String> words, List<SpokenPerson> people, Map<String, String> said) {
+  static SpokenEntry? _entry(List<String> words, List<SpokenPerson> people,
+      Map<String, String> said, bool personal) {
     String? currency;
     final rest = <String>[];
     for (var w in words) {
@@ -238,17 +250,19 @@ abstract class SentenceParser {
     var kind = _kindOf(verb) ??
         (saysDebt && amount != null ? SpokenKind.customerDebt : null);
     // who: the words left over, matched against the book
-    final pool = switch (kind) {
-      SpokenKind.customerDebt || SpokenKind.customerRepayment => [
-          for (final p in people)
-            if (!p.isTrader) p
-        ],
-      SpokenKind.traderPurchase || SpokenKind.traderPayment => [
-          for (final p in people)
-            if (p.isTrader) p
-        ],
-      _ => people,
-    };
+    final pool = personal
+        ? people
+        : switch (kind) {
+            SpokenKind.customerDebt || SpokenKind.customerRepayment => [
+                for (final p in people)
+                  if (!p.isTrader) p
+              ],
+            SpokenKind.traderPurchase || SpokenKind.traderPayment => [
+                for (final p in people)
+                  if (p.isTrader) p
+              ],
+            _ => people,
+          };
     final phrase = others.join(' ');
     var found = phrase.isEmpty ? <SpokenPerson>[] : _match(pool, phrase);
     // «للجنيدي» / «لسامي»: the glued «ل» of the verb's object
@@ -273,7 +287,7 @@ abstract class SentenceParser {
       candidates = found.take(5).toList();
     }
     // a verb that fits a customer's or a trader's payment is told by who is named
-    if (person != null) {
+    if (person != null && !personal) {
       if (kind == SpokenKind.expense && _paidOut.contains(verb)) {
         kind = person.isTrader
             ? SpokenKind.traderPayment

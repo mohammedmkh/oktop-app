@@ -12,7 +12,10 @@ void main() {
           {'date': '2026-12-11', 'netSales': 6000, 'orders': 2},
         ],
         'topProducts': [
-          {'name': {'ar': 'بضاعة'}, 'netSales': 6000},
+          {
+            'name': {'ar': 'بضاعة'},
+            'netSales': 6000
+          },
         ],
       },
       'profitToday': null,

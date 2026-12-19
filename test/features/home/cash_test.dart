@@ -77,7 +77,8 @@ void main() {
     expect(ils.expense, 1200);
   });
 
-  test('what the phone recorded and has not sent yet is added; a debt is not cash',
+  test(
+      'what the phone recorded and has not sent yet is added; a debt is not cash',
       () async {
     await state.writeJson(SyncStateStore.cashKey, [
       {

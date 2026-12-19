@@ -29,7 +29,8 @@ class SubscriptionBanner extends StatelessWidget {
             todayBody: t.subscriptionTodayBody,
             stoppedBody: t.subscriptionStoppedBody,
             renewedBody: t.subscriptionRenewedBody,
-            nowBody: access.blocked ? t.subscriptionStoppedBody : textOf(access),
+            nowBody:
+                access.blocked ? t.subscriptionStoppedBody : textOf(access),
           ),
       builder: (context, access) {
         final text = textOf(access);

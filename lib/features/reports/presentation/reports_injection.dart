@@ -8,5 +8,6 @@ void initReportsDependencies() {
         watchCustomersUseCase: getIt(),
         watchCashUseCase: getIt(),
         watchDeletedUseCase: getIt(),
+        watchPersonalUseCase: getIt(),
       ));
 }

@@ -30,7 +30,8 @@ void main() {
     expect(e.note, 'مقابل بضاعة');
   });
 
-  test('a name, an amount and the goods: the goods are the note, both of them', () {
+  test('a name, an amount and the goods: the goods are the note, both of them',
+      () {
     final e = one('سامي زقوت 40 شيكل شكولاتة وبسكوت');
     expect(e.person?.id, 'c2');
     expect(e.hundredths, 4000);
@@ -72,5 +73,15 @@ void main() {
   test('thousands, and a sentence that says nothing', () {
     expect(one('قبضت ثلاث الاف').hundredths, 300000);
     expect(SentenceParser.parse('مرحبا كيف الحال', people), isEmpty);
+  });
+
+  test(
+      'a personal notebook: «استلفت من» a customer is read as borrowing, the person\'s type changes nothing (Z240)',
+      () {
+    final e =
+        SentenceParser.parse('استلفت من أبو أحمد مية', people, personal: true)
+            .single;
+    expect((e.kind, e.person?.id, e.hundredths),
+        (SpokenKind.traderPurchase, 'c1', 10000));
   });
 }

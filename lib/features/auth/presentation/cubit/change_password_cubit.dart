@@ -4,7 +4,8 @@ import 'package:oktop_app/features/auth/presentation/cubit/login_state.dart';
 
 /// Same states as the sign-in: loading, success, or the failure to show.
 class ChangePasswordCubit extends Cubit<LoginState> {
-  ChangePasswordCubit({required this.changePasswordUseCase}) : super(LoginInitial());
+  ChangePasswordCubit({required this.changePasswordUseCase})
+      : super(LoginInitial());
 
   final ChangePasswordUseCase changePasswordUseCase;
 

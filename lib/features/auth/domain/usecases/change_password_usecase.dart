@@ -7,6 +7,7 @@ class ChangePasswordUseCase {
 
   final AuthRepository repository;
 
-  Future<Either<Failure, void>> call({required String current, required String next}) =>
+  Future<Either<Failure, void>> call(
+          {required String current, required String next}) =>
       repository.changePassword(current: current, next: next);
 }

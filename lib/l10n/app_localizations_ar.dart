@@ -1732,6 +1732,46 @@ class AppLocalizationsAr extends AppLocalizations {
   String get voiceDone => 'تم';
 
   @override
+  String get reportBorrowedP => 'ما استلفته منهم';
+
+  @override
+  String get reportPaidBackP => 'ما سدّدته لهم';
+
+  @override
+  String get reportNetHintP => 'ما لي عند الناس ناقص ما عليّ لهم';
+
+  @override
+  String get reportPeopleOweYouP => 'لي عند الناس';
+
+  @override
+  String reportAtPeopleP(int n) {
+    return 'عند $n أشخاص';
+  }
+
+  @override
+  String get reportYouOwePeopleP => 'عليّ للناس';
+
+  @override
+  String reportToPeopleP(int n) {
+    return 'لـ $n أشخاص';
+  }
+
+  @override
+  String get statPeopleP => 'شخص';
+
+  @override
+  String get chartOwedToMeP => 'لي عندهم';
+
+  @override
+  String get chartIOweP => 'عليّ لهم';
+
+  @override
+  String get reportDebtsAndRepaymentsP => 'ديون وتسديدات الناس';
+
+  @override
+  String get reportMostActiveP => 'أكثر الناس حركة';
+
+  @override
   String get addPerson => 'إضافة شخص';
 
   @override
@@ -1940,6 +1980,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pickPersonNew => 'زبون جديد';
+
+  @override
+  String get pickPersonNewP => 'شخص جديد';
+
+  @override
+  String get personTookP => 'أخذ مني';
+
+  @override
+  String get personPaidP => 'سدّد لي';
+
+  @override
+  String get personBalanceTitleP => 'الرصيد بينكما';
+
+  @override
+  String get kindPersonP => 'شخص';
+
+  @override
+  String get cashPersonPaymentP => 'دفعة لشخص';
 
   @override
   String get pickTraderNew => 'تاجر جديد';

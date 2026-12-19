@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:oktop_app/core/utils/arabic_search.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
@@ -6,6 +7,7 @@ import 'package:oktop_app/core/utils/money.dart';
 import 'package:oktop_app/core/widgets/person_avatar.dart';
 import 'package:oktop_app/features/customers/domain/entities/customer_item.dart';
 import 'package:oktop_app/features/customers/presentation/views/customer_view.dart';
+import 'package:oktop_app/features/sync/presentation/cubit/personal_cubit.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
 
 /// «على من؟»: the quick debt (or quick purchase) first asks who, then opens the amount screen with that person's name
@@ -85,7 +87,12 @@ class _PersonPickerSheetState extends State<PersonPickerSheet> {
                 backgroundColor: AppColors.brandSoft,
                 child: Icon(Icons.person_add_alt_1, color: AppColors.brand),
               ),
-              title: Text(widget.traders ? t.pickTraderNew : t.pickPersonNew,
+              title: Text(
+                  widget.traders
+                      ? t.pickTraderNew
+                      : (context.read<PersonalCubit>().state
+                          ? t.pickPersonNewP
+                          : t.pickPersonNew),
                   style: const TextStyle(
                       color: AppColors.brand, fontWeight: FontWeight.w600)),
               onTap: () => _go(

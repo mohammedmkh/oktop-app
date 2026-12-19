@@ -19,7 +19,9 @@ class AuthRemoteDataSource {
         data: {'identifier': email, 'password': password, 'device': device},
       ) as Map);
 
-  Future<void> changePassword({required String current, required String next}) => _api.post(
+  Future<void> changePassword(
+          {required String current, required String next}) =>
+      _api.post(
         EndPoints.changePassword,
         data: {'currentPassword': current, 'newPassword': next},
       );

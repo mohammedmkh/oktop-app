@@ -4,6 +4,7 @@ import 'package:oktop_app/features/customers/domain/entities/customer_item.dart'
 import 'package:oktop_app/features/customers/domain/usecases/customers_usecases.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_form.dart';
 import 'package:oktop_app/features/entries/domain/usecases/entries_usecases.dart';
+import 'package:oktop_app/features/sync/domain/usecases/sync_info_usecase.dart';
 import 'package:oktop_app/features/voice_entry/domain/logic/sentence_parser.dart';
 
 /// One line of the confirmation: what was read, with the person the vendor picked when the words fit several, or the
@@ -18,6 +19,7 @@ class SentenceLine {
     this.pickedKind,
     this.date,
     this.note,
+    this.personal = false,
   });
 
   final SpokenEntry entry;
@@ -35,6 +37,9 @@ class SentenceLine {
   /// `YYYY-MM-DD`, or `null` for today.
   final String? date;
   final String? note;
+
+  /// A personal notebook (Z240): the verb alone says the direction, whatever the type of the person in the book.
+  final bool personal;
 
   SpokenPerson? get person => picked ?? entry.person;
 
@@ -60,13 +65,15 @@ class SentenceLine {
   String get name => (newName ?? entry.nameWords).trim();
 
   bool get newIsTrader =>
-      asTrader ??
-      (_base == SpokenKind.traderPurchase || _base == SpokenKind.traderPayment);
+      !personal &&
+      (asTrader ??
+          (_base == SpokenKind.traderPurchase ||
+              _base == SpokenKind.traderPayment));
 
   /// The kind after what the vendor chose and the type of the person (a customer or a trader, in the book or new).
   SpokenKind? get kind {
     final k = _base;
-    if (k == null) return null;
+    if (k == null || personal) return k;
     final trader = person?.isTrader ?? (isNew ? newIsTrader : null);
     if (trader == null) return k;
     return switch (k) {
@@ -98,7 +105,33 @@ class SentenceLine {
         pickedKind: pickedKind ?? this.pickedKind,
         date: date ?? this.date,
         note: note ?? this.note,
+        personal: personal,
       );
+
+  /// What is written on the person. A customer's balance is what he owes, a trader's is what the vendor owes him, so the
+  /// same sentence is written the other way round on a trader. In a personal notebook every person can be either side:
+  /// «استلفت منه» on a customer is a repayment (his balance goes below zero: the vendor owes him).
+  String? get entryKind {
+    final k = kind;
+    if (k == null) return null;
+    if (personal) {
+      final trader = person?.isTrader ?? false;
+      return switch (k) {
+        SpokenKind.customerDebt => trader ? 'repayment' : 'debt',
+        SpokenKind.customerRepayment => trader ? 'debt' : 'repayment',
+        SpokenKind.traderPurchase => trader ? 'debt' : 'repayment',
+        SpokenKind.traderPayment => trader ? 'repayment' : 'debt',
+        SpokenKind.expense => 'expense',
+        SpokenKind.income => 'payment',
+      };
+    }
+    return switch (k) {
+      SpokenKind.customerDebt || SpokenKind.traderPurchase => 'debt',
+      SpokenKind.customerRepayment || SpokenKind.traderPayment => 'repayment',
+      SpokenKind.expense => 'expense',
+      SpokenKind.income => 'payment',
+    };
+  }
 
   bool get ready =>
       kind != null &&
@@ -154,6 +187,7 @@ class SentenceCubit extends Cubit<SentenceState> {
     required this.addEntryUseCase,
     required this.addCustomerUseCase,
     required this.getNoteHistoryUseCase,
+    required this.watchPersonalUseCase,
   }) : super(const SentenceState());
 
   final WatchCustomersUseCase watchCustomersUseCase;
@@ -161,6 +195,8 @@ class SentenceCubit extends Cubit<SentenceState> {
   final AddEntryUseCase addEntryUseCase;
   final AddCustomerUseCase addCustomerUseCase;
   final GetNoteHistoryUseCase getNoteHistoryUseCase;
+  final WatchPersonalUseCase watchPersonalUseCase;
+  var _personal = false;
 
   var _items = <String, CustomerItem>{};
   var _currency = '';
@@ -171,6 +207,7 @@ class SentenceCubit extends Cubit<SentenceState> {
     final customers = await watchCustomersUseCase(kind: 'customer').first;
     final traders = await watchCustomersUseCase(kind: 'trader').first;
     final form = await getEntryFormContextUseCase();
+    _personal = await watchPersonalUseCase().first;
     _items = {
       for (final c in [...customers, ...traders]) c.id: c
     };
@@ -184,11 +221,10 @@ class SentenceCubit extends Cubit<SentenceState> {
       ];
 
   void readText(String text) {
-    final entries = SentenceParser.parse(text, _people);
-    emit(SentenceState(
-        read: true,
-        heard: text.trim(),
-        lines: [for (final e in entries) SentenceLine(entry: e)]));
+    final entries = SentenceParser.parse(text, _people, personal: _personal);
+    emit(SentenceState(read: true, heard: text.trim(), lines: [
+      for (final e in entries) SentenceLine(entry: e, personal: _personal)
+    ]));
   }
 
   void _set(int index, SentenceLine Function(SentenceLine) f) {
@@ -264,8 +300,7 @@ class SentenceCubit extends Cubit<SentenceState> {
         : item.balances
             .where((b) => b.currency == currency)
             .fold<int>(0, (s, b) => s + b.amount);
-    final up = l.kind == SpokenKind.customerDebt ||
-        l.kind == SpokenKind.traderPurchase;
+    final up = l.entryKind == 'debt';
     final moved = minorOf(l);
     return (
       now: now,
@@ -287,7 +322,6 @@ class SentenceCubit extends Cubit<SentenceState> {
         left.add(l);
         continue;
       }
-      final kind = l.kind!;
       var contactId = l.person?.id;
       var name = l.person?.name ?? '';
       if (l.isNew) {
@@ -315,14 +349,7 @@ class SentenceCubit extends Cubit<SentenceState> {
         name: name,
         contactId: contactId,
         note: l.note ?? l.entry.note,
-        entryKind: switch (kind) {
-          SpokenKind.customerDebt || SpokenKind.traderPurchase => 'debt',
-          SpokenKind.customerRepayment ||
-          SpokenKind.traderPayment =>
-            'repayment',
-          SpokenKind.expense => 'expense',
-          SpokenKind.income => 'payment',
-        },
+        entryKind: l.entryKind!,
       ));
       result.fold((f) {
         failed = f;

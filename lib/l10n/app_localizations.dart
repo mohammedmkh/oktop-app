@@ -3220,6 +3220,78 @@ abstract class AppLocalizations {
   /// **'تم'**
   String get voiceDone;
 
+  /// No description provided for @reportBorrowedP.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما استلفته منهم'**
+  String get reportBorrowedP;
+
+  /// No description provided for @reportPaidBackP.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما سدّدته لهم'**
+  String get reportPaidBackP;
+
+  /// No description provided for @reportNetHintP.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما لي عند الناس ناقص ما عليّ لهم'**
+  String get reportNetHintP;
+
+  /// No description provided for @reportPeopleOweYouP.
+  ///
+  /// In ar, this message translates to:
+  /// **'لي عند الناس'**
+  String get reportPeopleOweYouP;
+
+  /// No description provided for @reportAtPeopleP.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند {n} أشخاص'**
+  String reportAtPeopleP(int n);
+
+  /// No description provided for @reportYouOwePeopleP.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليّ للناس'**
+  String get reportYouOwePeopleP;
+
+  /// No description provided for @reportToPeopleP.
+  ///
+  /// In ar, this message translates to:
+  /// **'لـ {n} أشخاص'**
+  String reportToPeopleP(int n);
+
+  /// No description provided for @statPeopleP.
+  ///
+  /// In ar, this message translates to:
+  /// **'شخص'**
+  String get statPeopleP;
+
+  /// No description provided for @chartOwedToMeP.
+  ///
+  /// In ar, this message translates to:
+  /// **'لي عندهم'**
+  String get chartOwedToMeP;
+
+  /// No description provided for @chartIOweP.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليّ لهم'**
+  String get chartIOweP;
+
+  /// No description provided for @reportDebtsAndRepaymentsP.
+  ///
+  /// In ar, this message translates to:
+  /// **'ديون وتسديدات الناس'**
+  String get reportDebtsAndRepaymentsP;
+
+  /// No description provided for @reportMostActiveP.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكثر الناس حركة'**
+  String get reportMostActiveP;
+
   /// No description provided for @addPerson.
   ///
   /// In ar, this message translates to:
@@ -3579,6 +3651,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'زبون جديد'**
   String get pickPersonNew;
+
+  /// No description provided for @pickPersonNewP.
+  ///
+  /// In ar, this message translates to:
+  /// **'شخص جديد'**
+  String get pickPersonNewP;
+
+  /// No description provided for @personTookP.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخذ مني'**
+  String get personTookP;
+
+  /// No description provided for @personPaidP.
+  ///
+  /// In ar, this message translates to:
+  /// **'سدّد لي'**
+  String get personPaidP;
+
+  /// No description provided for @personBalanceTitleP.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد بينكما'**
+  String get personBalanceTitleP;
+
+  /// No description provided for @kindPersonP.
+  ///
+  /// In ar, this message translates to:
+  /// **'شخص'**
+  String get kindPersonP;
+
+  /// No description provided for @cashPersonPaymentP.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة لشخص'**
+  String get cashPersonPaymentP;
 
   /// No description provided for @pickTraderNew.
   ///

@@ -12,6 +12,7 @@ import 'package:oktop_app/features/home/presentation/cubit/cash_book_cubit.dart'
 import 'package:oktop_app/features/settings/domain/entities/business_info.dart';
 import 'package:oktop_app/features/settings/presentation/cubit/business_info_cubit.dart';
 import 'package:oktop_app/features/sync/presentation/widgets/sync_status_chip.dart';
+import 'package:oktop_app/features/sync/presentation/cubit/personal_cubit.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
 
 /// The cash book: what is in the box now (big, on the green), today's in and out, two big buttons, and the entries by
@@ -331,7 +332,11 @@ class _EntryTile extends StatelessWidget {
     final t = AppLocalizations.of(context)!;
     final color = out ? AppColors.expense : AppColors.income;
     final what = switch (entry.entryKind) {
-      'repayment' => out ? t.cashTraderPayment : t.cashCustomerRepayment,
+      'repayment' => out
+          ? (context.read<PersonalCubit>().state
+              ? t.cashPersonPaymentP
+              : t.cashTraderPayment)
+          : t.cashCustomerRepayment,
       'expense' => t.entryKindExpense,
       _ => t.entryKindIncome,
     };

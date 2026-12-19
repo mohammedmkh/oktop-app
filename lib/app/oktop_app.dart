@@ -5,6 +5,7 @@ import 'package:oktop_app/core/services/service_locator.dart';
 import 'package:oktop_app/core/utils/app_theme.dart';
 import 'package:oktop_app/features/app_lock/presentation/cubit/app_lock_cubit.dart';
 import 'package:oktop_app/features/app_lock/presentation/widgets/app_lock_gate.dart';
+import 'package:oktop_app/features/sync/presentation/cubit/personal_cubit.dart';
 import 'package:oktop_app/features/sync/presentation/cubit/sync_cubit.dart';
 import 'package:oktop_app/l10n/app_localizations.dart';
 
@@ -18,6 +19,7 @@ class OktopApp extends StatelessWidget {
       providers: [
         BlocProvider.value(value: getIt<SyncCubit>()),
         BlocProvider.value(value: getIt<AppLockCubit>()),
+        BlocProvider.value(value: getIt<PersonalCubit>()),
       ],
       child: MaterialApp.router(
         onGenerateTitle: (context) => AppLocalizations.of(context)!.appName,

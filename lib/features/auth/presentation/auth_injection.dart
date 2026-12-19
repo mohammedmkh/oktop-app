@@ -33,5 +33,6 @@ void initAuthDependencies() {
   // 4. Cubits
   getIt.registerFactory(() => LoginCubit(loginUseCase: getIt()));
   getIt.registerFactory(() => LogoutCubit(logoutUseCase: getIt()));
-  getIt.registerFactory(() => ChangePasswordCubit(changePasswordUseCase: getIt()));
+  getIt.registerFactory(
+      () => ChangePasswordCubit(changePasswordUseCase: getIt()));
 }

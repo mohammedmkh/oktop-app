@@ -31,7 +31,9 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
 
   void _submit() {
     if (!_form.currentState!.validate()) return;
-    context.read<ChangePasswordCubit>().change(current: _current.text, next: _next.text);
+    context
+        .read<ChangePasswordCubit>()
+        .change(current: _current.text, next: _next.text);
   }
 
   @override
@@ -41,7 +43,9 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
     InputDecoration field(String label) => InputDecoration(
           labelText: label,
           suffixIcon: IconButton(
-            icon: Icon(_hide ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+            icon: Icon(_hide
+                ? Icons.visibility_outlined
+                : Icons.visibility_off_outlined),
             onPressed: () => setState(() => _hide = !_hide),
           ),
         );
@@ -66,9 +70,12 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
                       children: [
                         Text(t.changePasswordTitle,
                             textAlign: TextAlign.center,
-                            style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+                            style: theme.textTheme.headlineSmall
+                                ?.copyWith(fontWeight: FontWeight.w700)),
                         const SizedBox(height: 8),
-                        Text(t.changePasswordHint, textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
+                        Text(t.changePasswordHint,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodyLarge),
                         const SizedBox(height: 28),
                         TextFormField(
                           controller: _current,
@@ -76,7 +83,9 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
                           obscureText: _hide,
                           textDirection: TextDirection.ltr,
                           decoration: field(t.changePasswordCurrent),
-                          validator: (v) => (v == null || v.isEmpty) ? t.loginFieldRequired : null,
+                          validator: (v) => (v == null || v.isEmpty)
+                              ? t.loginFieldRequired
+                              : null,
                         ),
                         const SizedBox(height: 16),
                         TextFormField(
@@ -86,7 +95,8 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
                           textDirection: TextDirection.ltr,
                           decoration: field(t.changePasswordNew),
                           validator: (v) {
-                            if (v == null || v.length < 8) return t.changePasswordTooShort;
+                            if (v == null || v.length < 8)
+                              return t.changePasswordTooShort;
                             if (v == _current.text) return t.changePasswordSame;
                             return null;
                           },
@@ -99,14 +109,17 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
                           textDirection: TextDirection.ltr,
                           onFieldSubmitted: (_) => _submit(),
                           decoration: field(t.changePasswordConfirm),
-                          validator: (v) => v != _next.text ? t.changePasswordMismatch : null,
+                          validator: (v) =>
+                              v != _next.text ? t.changePasswordMismatch : null,
                         ),
                         const SizedBox(height: 16),
                         if (state is LoginFailureState)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 16),
                             child: Text(
-                              state.failure.code == 'VALIDATION_FAILED' || state.failure.code == 'INVALID_CREDENTIALS'
+                              state.failure.code == 'VALIDATION_FAILED' ||
+                                      state.failure.code ==
+                                          'INVALID_CREDENTIALS'
                                   ? t.changePasswordRejected
                                   : t.failureText(state.failure),
                               style: TextStyle(color: theme.colorScheme.error),
@@ -115,7 +128,11 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
                         FilledButton(
                           onPressed: loading ? null : _submit,
                           child: loading
-                              ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5))
+                              ? const SizedBox(
+                                  width: 24,
+                                  height: 24,
+                                  child: CircularProgressIndicator(
+                                      strokeWidth: 2.5))
                               : Text(t.changePasswordSave),
                         ),
                       ],
