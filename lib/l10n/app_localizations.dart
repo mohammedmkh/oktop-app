@@ -2110,6 +2110,24 @@ abstract class AppLocalizations {
   /// **'مراسلة'**
   String get actionRemind;
 
+  /// No description provided for @actionRemindShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير'**
+  String get actionRemindShort;
+
+  /// No description provided for @lastRepaymentToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر تسديد اليوم'**
+  String get lastRepaymentToday;
+
+  /// No description provided for @lastRepaymentAgo.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر تسديد قبل {days} يومًا'**
+  String lastRepaymentAgo(int days);
+
   /// No description provided for @appLockTitle.
   ///
   /// In ar, this message translates to:

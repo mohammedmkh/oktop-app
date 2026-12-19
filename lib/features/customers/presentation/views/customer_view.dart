@@ -10,12 +10,9 @@ import 'package:oktop_app/core/functions/open_link.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/features/customers/presentation/widgets/debt_limit_strip.dart';
 import 'package:oktop_app/core/utils/money.dart';
-import 'package:oktop_app/core/widgets/person_avatar.dart';
 import 'package:oktop_app/core/widgets/round_action.dart';
-import 'package:oktop_app/core/widgets/tint_card.dart';
 import 'package:oktop_app/features/customers/domain/entities/customer_item.dart';
 import 'package:oktop_app/features/customers/presentation/cubit/customers_cubits.dart';
-import 'package:oktop_app/features/customers/presentation/views/customers_view.dart';
 import 'package:oktop_app/features/entries/domain/entities/entry_item.dart';
 import 'package:oktop_app/features/reminders/presentation/views/reminder_section.dart';
 import 'package:oktop_app/features/settings/presentation/cubit/business_info_cubit.dart';
@@ -102,9 +99,8 @@ class CustomerView extends StatelessWidget {
         final business = context.watch<BusinessInfoCubit>().state?.name ?? '';
         final entries = state.entries ?? const <EntryItem>[];
         final debtColor = c.isTrader ? AppColors.payable : AppColors.expense;
-        final payColor = c.isTrader ? AppColors.expense : AppColors.income;
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: AppColors.paper,
           body: Column(
             children: [
               Expanded(
@@ -117,7 +113,7 @@ class CustomerView extends StatelessWidget {
                           _Header(person: c),
                           _BalanceCard(
                             person: c,
-                            entriesCount: entries.length,
+                            entries: entries,
                             onRemind: c.owed.isEmpty || c.phone.isEmpty
                                 ? null
                                 : () => OpenLink.whatsapp(
@@ -184,36 +180,34 @@ class CustomerView extends StatelessWidget {
                   ],
                 ),
               ),
-              Container(
-                color: Colors.white,
+              Padding(
                 padding: EdgeInsets.fromLTRB(
-                    14, 10, 14, 10 + MediaQuery.paddingOf(context).bottom),
+                    16, 10, 16, 16 + MediaQuery.paddingOf(context).bottom),
                 child: Row(
                   children: [
                     Expanded(
-                      child: FilledButton(
-                        style:
-                            FilledButton.styleFrom(backgroundColor: debtColor),
-                        onPressed: () => context.push(newEntryPath(c, 'debt')),
-                        child: Text(c.isTrader
+                      child: _DuoButton(
+                        color: debtColor,
+                        icon: Icons.arrow_upward_rounded,
+                        label: c.isTrader
                             ? t.traderBought
                             : (context.watch<PersonalCubit>().state
                                 ? t.personTookP
-                                : t.customerTook)),
+                                : t.customerTook),
+                        onTap: () => context.push(newEntryPath(c, 'debt')),
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: FilledButton(
-                        style:
-                            FilledButton.styleFrom(backgroundColor: payColor),
-                        onPressed: () =>
-                            context.push(newEntryPath(c, 'repayment')),
-                        child: Text(c.isTrader
+                      child: _DuoButton(
+                        color: AppColors.deep,
+                        icon: Icons.arrow_downward_rounded,
+                        label: c.isTrader
                             ? t.traderPaid
                             : (context.watch<PersonalCubit>().state
                                 ? t.personPaidP
-                                : t.customerPaid)),
+                                : t.customerPaid),
+                        onTap: () => context.push(newEntryPath(c, 'repayment')),
                       ),
                     ),
                   ],
@@ -240,13 +234,11 @@ class _Header extends StatelessWidget {
           EdgeInsets.fromLTRB(8, MediaQuery.paddingOf(context).top + 6, 8, 12),
       child: Row(
         children: [
-          IconButton(
-            icon: const BackButtonIcon(),
-            color: AppColors.ink2,
-            onPressed: () => context.pop(),
+          const SizedBox(width: 8),
+          _RoundButton(
+            icon: Icons.arrow_back_rounded,
+            onTap: () => context.pop(),
           ),
-          PersonAvatar(
-              name: person.name, size: 40, soft: true, trader: person.isTrader),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -257,7 +249,7 @@ class _Header extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                         color: AppColors.ink,
-                        fontSize: 18,
+                        fontSize: 17,
                         fontWeight: FontWeight.w700)),
                 Text(
                     person.phone.isNotEmpty
@@ -274,18 +266,18 @@ class _Header extends StatelessWidget {
               ],
             ),
           ),
-          IconButton(
+          _RoundButton(
             tooltip: t.personEdit,
-            icon: const Icon(Icons.edit_outlined),
-            color: AppColors.ink2,
-            onPressed: () => _editPerson(context, person),
+            icon: Icons.edit_outlined,
+            onTap: () => _editPerson(context, person),
           ),
-          IconButton(
+          const SizedBox(width: 8),
+          _RoundButton(
             tooltip: t.personDelete,
-            icon: const Icon(Icons.delete_outline),
-            color: AppColors.ink2,
-            onPressed: () => _confirmDelete(context, person),
+            icon: Icons.delete_outline,
+            onTap: () => _confirmDelete(context, person),
           ),
+          const SizedBox(width: 8),
         ],
       ),
     );
@@ -445,107 +437,221 @@ Future<void> _confirmDelete(BuildContext context, CustomerItem person) async {
   context.pop();
 }
 
+/// The dark card in the middle: the balance in gold, how long he has been in the book, his moves and his last
+/// repayment; under it the four square shortcuts.
 class _BalanceCard extends StatelessWidget {
   const _BalanceCard({
     required this.person,
-    required this.entriesCount,
+    required this.entries,
     required this.onRemind,
     required this.onStatement,
   });
 
   final CustomerItem person;
-  final int entriesCount;
+  final List<EntryItem> entries;
   final VoidCallback? onRemind;
   final VoidCallback onStatement;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
+    final personal = context.watch<PersonalCubit>().state;
     final owes = person.standing == CustomerStanding.owes;
-    final (bg, edge) = !owes
-        ? (AppColors.tintGreen, AppColors.tintGreenEdge)
-        : person.isTrader
-            ? (AppColors.tintAmber, AppColors.tintAmberEdge)
-            : (AppColors.tintRed, AppColors.tintRedEdge);
-    return TintCard(
-      color: bg,
-      edge: edge,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-              context.watch<PersonalCubit>().state
-                  ? t.personBalanceTitleP
-                  : (person.isTrader
-                      ? t.traderBalanceTitle
-                      : t.customerBalanceTitle),
-              style: const TextStyle(fontSize: 13, color: AppColors.ink2)),
-          const SizedBox(height: 4),
-          StandingText(customer: person, large: true),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 6,
-            children: [
-              if (!context.watch<PersonalCubit>().state)
-                _Tag(person.isTrader ? t.kindTrader : t.kindCustomer),
-              _Tag(t.movesCount(entriesCount)),
+    final settled = person.standing == CustomerStanding.settled;
+    final trader = person.isTrader;
+    String show(CurrencyAmount b) =>
+        Money.show(b.amount.abs(), exponent: b.exponent, currency: b.currency);
+    // the newest repayment on the phone
+    final paid = entries
+        .where((e) => !e.refused && e.entryKind == 'repayment')
+        .map((e) => DateTime.tryParse(e.businessDate))
+        .whereType<DateTime>()
+        .fold<DateTime?>(null, (a, d) => a == null || d.isAfter(a) ? d : a);
+    final now = DateTime.now();
+    final paidDays = paid == null
+        ? null
+        : DateTime(now.year, now.month, now.day).difference(paid).inDays;
+    final meta = [
+      if (!personal) trader ? t.kindTrader : t.kindCustomer,
+      t.movesCount(entries.length),
+      if (paidDays != null)
+        paidDays <= 0 ? t.lastRepaymentToday : t.lastRepaymentAgo(paidDays),
+    ].join(' · ');
+    return Column(
+      children: [
+        Container(
+          width: double.infinity,
+          margin: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+                colors: trader && owes
+                    ? const [AppColors.heroOweStart, AppColors.heroOweEnd]
+                    : const [AppColors.heroStart, AppColors.heroEnd]),
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                  color: AppColors.heroEnd.withValues(alpha: .24),
+                  blurRadius: 24,
+                  offset: const Offset(0, 12)),
             ],
           ),
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 12),
-            child: Divider(height: 1, color: AppColors.line),
+          child: Column(
+            children: [
+              Text(
+                  personal
+                      ? t.personBalanceTitleP
+                      : owes
+                          ? (trader
+                              ? t.traderBalanceTitle
+                              : t.customerBalanceTitle)
+                          : settled
+                              ? t.balanceAfter
+                              : t.personInCredit,
+                  style: const TextStyle(fontSize: 13, color: Colors.white70)),
+              if (settled || person.balances.isEmpty)
+                Text(t.customerSettled,
+                    style: const TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w700,
+                        height: 1.4,
+                        color: AppColors.gold))
+              else ...[
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(show(person.balances.first),
+                      style: const TextStyle(
+                          fontSize: 36,
+                          fontWeight: FontWeight.w700,
+                          height: 1.3,
+                          color: AppColors.gold)),
+                ),
+                for (final b in person.balances.skip(1))
+                  Text(show(b),
+                      style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.gold)),
+              ],
+              const SizedBox(height: 2),
+              Text(meta,
+                  textAlign: TextAlign.center,
+                  style:
+                      const TextStyle(fontSize: 11.5, color: Colors.white60)),
+            ],
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               RoundAction(
                 icon: Icons.call_outlined,
                 label: t.actionCall,
-                background: Colors.white,
+                color: AppColors.deep,
+                background: AppColors.paperCard,
                 onTap: person.phone.isEmpty
                     ? null
                     : () => OpenLink.call(person.phone),
               ),
               RoundAction(
                 icon: Icons.chat_outlined,
-                label: t.actionRemind,
-                color: AppColors.whatsapp,
-                background: Colors.white,
+                label: t.actionRemindShort,
+                color: AppColors.deep,
+                background: AppColors.paperCard,
                 onTap: onRemind,
               ),
               RoundAction(
                 icon: Icons.description_outlined,
-                label: t.actionStatementPdf,
-                background: Colors.white,
+                label: t.statementTitle,
+                color: AppColors.deep,
+                background: AppColors.paperCard,
                 onTap: onStatement,
               ),
               RoundAction(
                 icon: Icons.history_rounded,
                 label: t.settingsRecords,
-                background: Colors.white,
+                color: AppColors.deep,
+                background: AppColors.paperCard,
                 onTap: () => context.push('/records'),
               ),
             ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-class _Tag extends StatelessWidget {
-  const _Tag(this.text);
+/// A round button of the paper look (back, edit, delete).
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({required this.icon, required this.onTap, this.tooltip});
 
-  final String text;
+  final IconData icon;
+  final VoidCallback onTap;
+  final String? tooltip;
 
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(
-            color: AppColors.background,
-            borderRadius: BorderRadius.circular(8)),
-        child: Text(text,
-            style: const TextStyle(fontSize: 11.5, color: AppColors.ink2)),
+  Widget build(BuildContext context) {
+    final button = Material(
+      color: AppColors.paperCard,
+      shape: const CircleBorder(side: BorderSide(color: AppColors.paperLine)),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox(
+            width: 38,
+            height: 38,
+            child: Icon(icon, size: 19, color: AppColors.ink2)),
+      ),
+    );
+    return tooltip == null ? button : Tooltip(message: tooltip, child: button);
+  }
+}
+
+/// One of the two buttons fixed at the bottom.
+class _DuoButton extends StatelessWidget {
+  const _DuoButton(
+      {required this.color,
+      required this.icon,
+      required this.label,
+      required this.onTap});
+
+  final Color color;
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: color,
+        shape: const StadiumBorder(),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: SizedBox(
+            height: 48,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 18, color: Colors.white),
+                const SizedBox(width: 7),
+                Flexible(
+                  child: Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700)),
+                ),
+              ],
+            ),
+          ),
+        ),
       );
 }
 
@@ -572,6 +678,25 @@ class _Timeline extends StatelessWidget {
       for (final b in person.balances) b.currency: b.amount
     };
     final children = <Widget>[];
+    var group = <Widget>[];
+    void closeDay() {
+      if (group.isEmpty) return;
+      children.add(Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+            color: AppColors.paperCard,
+            border: Border.all(color: AppColors.paperLine),
+            borderRadius: BorderRadius.circular(18)),
+        child: Column(children: [
+          for (var i = 0; i < group.length; i++) ...[
+            if (i > 0) const Divider(height: 1, color: AppColors.paperLine),
+            group[i],
+          ],
+        ]),
+      ));
+      group = [];
+    }
+
     String? day;
     for (final e in entries) {
       final after = running[e.currency] ?? 0;
@@ -584,25 +709,30 @@ class _Timeline extends StatelessWidget {
                   : 0;
       running[e.currency] = after - delta;
       if (e.businessDate != day) {
+        closeDay();
         day = e.businessDate;
         children.add(Padding(
-          padding: const EdgeInsets.fromLTRB(4, 14, 4, 6),
+          padding: const EdgeInsets.fromLTRB(6, 12, 6, 5),
           child: Text(_dayTitle(t, e.businessDate),
-              style: const TextStyle(fontSize: 12.5, color: AppColors.ink3)),
+              style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.ink3)),
         ));
       }
-      children.add(_MoveTile(entry: e, trader: person.isTrader, after: after));
+      group.add(_MoveTile(entry: e, trader: person.isTrader, after: after));
     }
+    closeDay();
     // what is left after walking back is what he owed before the oldest entry shown: one line per currency
     for (final b in person.balances) {
       final before = running[b.currency] ?? 0;
       if (before == 0) continue;
       children.add(Padding(
-        padding: const EdgeInsets.only(top: 2, bottom: 8),
+        padding: const EdgeInsets.only(top: 10, bottom: 8),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           decoration: BoxDecoration(
-              color: AppColors.accentSoft,
+              color: AppColors.paperField,
               borderRadius: BorderRadius.circular(16)),
           child: Row(
             children: [
@@ -623,9 +753,9 @@ class _Timeline extends StatelessWidget {
       ));
     }
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start, children: children),
+          crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
     );
   }
 
@@ -651,76 +781,65 @@ class _MoveTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
     final debt = entry.entryKind == 'debt';
+    // what raises the balance is red (amber for a trader), what lowers it green
     final color = debt
         ? (trader ? AppColors.payable : AppColors.expense)
-        : (trader ? AppColors.expense : AppColors.income);
+        : AppColors.income;
     final time = DateTime.tryParse(entry.recordedAt)?.toLocal();
     final sub = [
       if (time != null)
         '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
       if (entry.note.isNotEmpty) entry.note,
+      '${t.balanceAfter} ${Money.format(after, exponent: entry.exponent)}',
     ].join(' · ');
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () => context.push('/entries/${entry.id}'),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-            child: Row(
-              children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12)),
-                  child: Icon(debt ? Icons.arrow_upward : Icons.arrow_downward,
-                      color: color, size: 19),
-                ),
-                const SizedBox(width: 11),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(CustomerView._kindWord(t, entry.entryKind, trader),
-                          style: const TextStyle(
-                              fontSize: 14.5, fontWeight: FontWeight.w600)),
-                      if (entry.refused)
-                        Text(t.entryRefused,
-                            style: const TextStyle(
-                                fontSize: 12, color: AppColors.expense)),
-                      if (sub.isNotEmpty)
-                        Text(sub,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                fontSize: 12, color: AppColors.ink3)),
-                    ],
-                  ),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                        '${debt ? '+' : '−'}${Money.format(entry.amount, exponent: entry.exponent)}',
-                        textDirection: TextDirection.ltr,
-                        style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: color)),
-                    Text(
-                        '${t.balanceAfter} ${Money.show(after, exponent: entry.exponent, currency: entry.currency)}',
-                        style: const TextStyle(
-                            fontSize: 11, color: AppColors.ink3)),
-                  ],
-                ),
-              ],
+    return InkWell(
+      onTap: () => context.push('/entries/${entry.id}'),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 9),
+        child: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12)),
+              child: Icon(
+                  debt
+                      ? Icons.arrow_upward_rounded
+                      : Icons.arrow_downward_rounded,
+                  color: color,
+                  size: 17),
             ),
-          ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(CustomerView._kindWord(t, entry.entryKind, trader),
+                      style: const TextStyle(
+                          fontSize: 14, fontWeight: FontWeight.w600)),
+                  if (entry.refused)
+                    Text(t.entryRefused,
+                        style: const TextStyle(
+                            fontSize: 11.5, color: AppColors.expense)),
+                  Text(sub,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 11.5, color: AppColors.ink3)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+                Money.show(entry.amount,
+                    exponent: entry.exponent, currency: entry.currency),
+                style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: debt ? AppColors.ink : AppColors.income)),
+          ],
         ),
       ),
     );

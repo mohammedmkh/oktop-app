@@ -1111,6 +1111,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get actionRemind => 'مراسلة';
 
   @override
+  String get actionRemindShort => 'تذكير';
+
+  @override
+  String get lastRepaymentToday => 'آخر تسديد اليوم';
+
+  @override
+  String lastRepaymentAgo(int days) {
+    return 'آخر تسديد قبل $days يومًا';
+  }
+
+  @override
   String get appLockTitle => 'قفل التطبيق';
 
   @override
