@@ -3010,6 +3010,12 @@ abstract class AppLocalizations {
   /// **'الترتيب'**
   String get sortPeople;
 
+  /// No description provided for @sortBy.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترتيب حسب'**
+  String get sortBy;
+
   /// No description provided for @sortLastMove.
   ///
   /// In ar, this message translates to:

@@ -53,6 +53,34 @@ abstract class AppColors {
   static const Color whatsapp = Color(0xFF128C4B);
   static const Color whatsappSoft = Color(0xFFE7F8EE);
 
+  /// The paper look of the debts book: cream behind, warm cards and lines, a deep green card with a gold figure (a warm
+  /// brown one for what the vendor owes).
+  static const Color paper = Color(0xFFF8F2E8);
+  static const Color paperCard = Color(0xFFFFFAF3);
+  static const Color paperLine = Color(0xFFECE2D1);
+  static const Color paperField = Color(0xFFF1E9DA);
+  static const Color deep = Color(0xFF22463A);
+  static const Color heroStart = Color(0xFF2B5446);
+  static const Color heroEnd = Color(0xFF1B372E);
+  static const Color heroOweStart = Color(0xFF7A5524);
+  static const Color heroOweEnd = Color(0xFF543815);
+  static const Color gold = Color(0xFFF0CD85);
+
+  /// The chosen line on a sheet of the debts book.
+  static const Color deepSoft = Color(0xFFE6EFE8);
+
+  /// Money in and money late, on the dark card.
+  static const Color onHeroIncome = Color(0xFF6FE0A4);
+  static const Color onHeroLate = Color(0xFFFF8D85);
+
+  /// Solid circles of the initials in the debts book, picked by the name.
+  static const List<Color> solidAvatars = [
+    Color(0xFFA5773A),
+    Color(0xFF96594A),
+    Color(0xFF6F5CB5),
+    Color(0xFF3D7F86),
+  ];
+
   /// The seed of the Material color scheme (the brand).
   static const Color seed = brand;
 

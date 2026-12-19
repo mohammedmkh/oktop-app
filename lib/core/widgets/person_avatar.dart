@@ -8,11 +8,15 @@ class PersonAvatar extends StatelessWidget {
       required this.name,
       this.size = 44,
       this.soft = false,
+      this.solid = false,
       this.trader = false});
 
   /// A plain circle in one tone (green, or amber for a trader) instead of the colored square.
   final bool soft;
   final bool trader;
+
+  /// A full circle of a warm color with a white letter (the debts book).
+  final bool solid;
 
   final String name;
   final double size;
@@ -23,6 +27,22 @@ class PersonAvatar extends StatelessWidget {
     final letter = trimmed.isEmpty ? '؟' : trimmed.characters.first;
     final (bg, fg) =
         AppColors.avatars[trimmed.hashCode.abs() % AppColors.avatars.length];
+    if (solid) {
+      return Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+            color: AppColors.solidAvatars[
+                trimmed.hashCode.abs() % AppColors.solidAvatars.length],
+            shape: BoxShape.circle),
+        child: Text(letter,
+            style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+                fontSize: size * 0.4)),
+      );
+    }
     if (soft) {
       final c = trader ? AppColors.payable : AppColors.brand;
       return Container(

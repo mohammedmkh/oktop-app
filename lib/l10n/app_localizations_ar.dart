@@ -1619,6 +1619,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sortPeople => 'الترتيب';
 
   @override
+  String get sortBy => 'ترتيب حسب';
+
+  @override
   String get sortLastMove => 'آخر حركة';
 
   @override

@@ -5,7 +5,6 @@ import 'package:oktop_app/features/notifications/presentation/widgets/notificati
 import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/core/utils/money.dart';
 import 'package:oktop_app/core/widgets/soft_header.dart';
-import 'package:oktop_app/core/widgets/tint_card.dart';
 import 'package:oktop_app/core/widgets/person_avatar.dart';
 import 'package:oktop_app/features/customers/domain/entities/customer_item.dart';
 import 'package:oktop_app/features/customers/presentation/cubit/customers_cubits.dart';
@@ -17,8 +16,8 @@ import 'package:oktop_app/features/voice_entry/presentation/widgets/sentence_she
 import 'package:oktop_app/l10n/app_localizations.dart';
 
 /// The debts book: the customers (what they owe the vendor) or the traders (what the vendor owes them): a light title,
-/// the two tabs, one soft card with the big figure, quiet shortcuts, a search with its sort button, the filters with
-/// their counts, and the list with each one's balance.
+/// the two tabs, one dark card with the big figure, the shortcuts, a search with its sort button, the filters with
+/// their counts, and a card for each person with their balance.
 class CustomersView extends StatelessWidget {
   const CustomersView({super.key, this.onReports});
 
@@ -33,6 +32,7 @@ class CustomersView extends StatelessWidget {
         final cubit = context.read<CustomersListCubit>();
         final visible = state.visible;
         return Scaffold(
+          backgroundColor: AppColors.paper,
           floatingActionButtonLocation: state.voiceEnabled
               ? FloatingActionButtonLocation.centerFloat
               : null,
@@ -41,7 +41,7 @@ class CustomersView extends StatelessWidget {
                   onAdd: () => context.push(
                       '/customers/new?kind=${state.personal ? 'customer' : state.kind}'))
               : FloatingActionButton.extended(
-                  backgroundColor: AppColors.brand,
+                  backgroundColor: AppColors.deep,
                   foregroundColor: Colors.white,
                   onPressed: () => context.push(
                       '/customers/new?kind=${state.personal ? 'customer' : state.kind}'),
@@ -93,17 +93,17 @@ class CustomersView extends StatelessWidget {
                                 const Icon(Icons.search, color: AppColors.ink3),
                             isDense: true,
                             filled: true,
-                            fillColor: Colors.white,
+                            fillColor: AppColors.paperField,
                             contentPadding:
                                 const EdgeInsets.symmetric(vertical: 12),
                             enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(22),
-                                borderSide:
-                                    const BorderSide(color: AppColors.line)),
+                                borderSide: const BorderSide(
+                                    color: AppColors.paperLine)),
                             focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(22),
                                 borderSide:
-                                    const BorderSide(color: AppColors.brand)),
+                                    const BorderSide(color: AppColors.deep)),
                           ),
                         ),
                       ),
@@ -116,7 +116,7 @@ class CustomersView extends StatelessWidget {
               SliverToBoxAdapter(
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                   child: Row(
                     children: [
                       for (final f in state.filters)
@@ -135,14 +135,6 @@ class CustomersView extends StatelessWidget {
                         ),
                     ],
                   ),
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
-                  child: Text(t.sortedBy(_sortName(t, state.sort)),
-                      style:
-                          const TextStyle(fontSize: 12, color: AppColors.ink3)),
                 ),
               ),
               if (visible == null)
@@ -168,12 +160,9 @@ class CustomersView extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 96),
                   sliver: SliverList.separated(
                     itemCount: visible.length,
-                    separatorBuilder: (_, __) => const Divider(
-                        height: 1,
-                        indent: 20,
-                        endIndent: 20,
-                        color: AppColors.line),
-                    itemBuilder: (_, i) => _PersonRow(person: visible[i]),
+                    separatorBuilder: (_, __) => const SizedBox(height: 7),
+                    itemBuilder: (_, i) => _PersonRow(
+                        person: visible[i], personal: state.personal),
                   ),
                 ),
             ],
@@ -200,11 +189,11 @@ class _SentenceBar extends StatelessWidget {
         children: [
           Expanded(
             child: Material(
-              color: Colors.white,
+              color: AppColors.paperCard,
               elevation: 3,
               shadowColor: const Color(0x330B3C2D),
-              shape:
-                  const StadiumBorder(side: BorderSide(color: AppColors.line)),
+              shape: const StadiumBorder(
+                  side: BorderSide(color: AppColors.paperLine)),
               child: InkWell(
                 customBorder: const StadiumBorder(),
                 onTap: () => SentenceSheet.show(context),
@@ -215,7 +204,7 @@ class _SentenceBar extends StatelessWidget {
                   child: Row(
                     children: [
                       const Icon(Icons.edit_note_rounded,
-                          color: AppColors.brand),
+                          color: AppColors.deep),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(t.voiceBarHint,
@@ -233,7 +222,7 @@ class _SentenceBar extends StatelessWidget {
           const SizedBox(width: 10),
           FloatingActionButton(
             heroTag: 'add-person',
-            backgroundColor: AppColors.brand,
+            backgroundColor: AppColors.deep,
             foregroundColor: Colors.white,
             onPressed: onAdd,
             child: const Icon(Icons.person_add_alt_1),
@@ -244,7 +233,7 @@ class _SentenceBar extends StatelessWidget {
   }
 }
 
-/// Customers | traders as two words with a line under the open one.
+/// Customers | traders as one segmented control.
 class _KindTabs extends StatelessWidget {
   const _KindTabs({required this.state});
 
@@ -255,34 +244,35 @@ class _KindTabs extends StatelessWidget {
     final t = AppLocalizations.of(context)!;
     final cubit = context.read<CustomersListCubit>();
     return Container(
-      margin: const EdgeInsets.only(top: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: AppColors.line))),
+      margin: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+          color: AppColors.paperField, borderRadius: BorderRadius.circular(14)),
       child: Row(
         children: [
           for (final k in const ['customer', 'trader'])
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => cubit.setKind(k),
-              child: Container(
-                margin: const EdgeInsetsDirectional.only(end: 24),
-                padding: const EdgeInsets.fromLTRB(0, 10, 0, 9),
-                decoration: BoxDecoration(
-                  border: Border(
-                      bottom: BorderSide(
-                          width: 2.5,
-                          color: state.kind == k
-                              ? AppColors.brand
-                              : Colors.transparent)),
-                ),
-                child: Text(
-                  k == 'trader' ? t.tabTraders : t.tabCustomers,
-                  style: TextStyle(
-                      fontSize: 14.5,
-                      fontWeight:
-                          state.kind == k ? FontWeight.w600 : FontWeight.w500,
-                      color: state.kind == k ? AppColors.ink : AppColors.ink3),
+            Expanded(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => cubit.setKind(k),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 7),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                      color: state.kind == k
+                          ? AppColors.paperCard
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(11)),
+                  child: Text(
+                    k == 'trader' ? t.tabTraders : t.tabCustomers,
+                    style: TextStyle(
+                        fontSize: 14,
+                        fontWeight:
+                            state.kind == k ? FontWeight.w700 : FontWeight.w500,
+                        color: state.kind == k
+                            ? AppColors.heroEnd
+                            : AppColors.ink2),
+                  ),
                 ),
               ),
             ),
@@ -310,63 +300,70 @@ class _FilterTab extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsetsDirectional.only(end: 18),
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        margin: const EdgeInsetsDirectional.only(end: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
         decoration: BoxDecoration(
-          border: Border(
-              bottom: BorderSide(
-                  width: 2,
-                  color: selected ? AppColors.ink : Colors.transparent)),
-        ),
+            color: selected ? AppColors.deep : Colors.transparent,
+            borderRadius: BorderRadius.circular(16)),
         child: Text.rich(TextSpan(children: [
           TextSpan(
               text: label,
               style: TextStyle(
-                  fontSize: 13.5,
+                  fontSize: 13,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                  color: selected ? AppColors.ink : AppColors.ink3)),
+                  color: selected ? Colors.white : AppColors.ink2)),
           TextSpan(
               text: '  $count',
               style: TextStyle(
                   fontSize: 11.5,
-                  color: selected ? AppColors.ink2 : AppColors.ink3)),
+                  color: selected ? Colors.white70 : AppColors.ink3)),
         ])),
       ),
     );
   }
 }
 
-/// A quiet outlined shortcut.
+/// A shortcut under the card; the [main] one is filled.
 class _Pill extends StatelessWidget {
   const _Pill(
-      {required this.icon, required this.label, this.onTap, this.badge = 0});
+      {required this.icon,
+      required this.label,
+      this.onTap,
+      this.badge = 0,
+      this.main = false});
 
   final IconData icon;
   final String label;
   final VoidCallback? onTap;
   final int badge;
+  final bool main;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(end: 7),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Container(
-          height: 36,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(color: AppColors.line),
-              borderRadius: BorderRadius.circular(18)),
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: onTap,
+      child: Container(
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(
+            color: main ? AppColors.deep : AppColors.paperCard,
+            border:
+                Border.all(color: main ? AppColors.deep : AppColors.paperLine),
+            borderRadius: BorderRadius.circular(20)),
+        // a long word shrinks rather than overflows on a narrow phone
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
           child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 17, color: AppColors.brand),
+              Icon(icon, size: 17, color: main ? Colors.white : AppColors.deep),
               const SizedBox(width: 5),
               Text(label,
-                  style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w500)),
+                  style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: main ? Colors.white : AppColors.ink)),
               if (badge > 0) ...[
                 const SizedBox(width: 6),
                 Container(
@@ -389,7 +386,7 @@ class _Pill extends StatelessWidget {
   }
 }
 
-/// The soft card: the one big figure, what came in this month and what is late, and the shortcuts under it.
+/// The dark card: the one big figure, the late share of it, what came in this month, and the shortcuts under it.
 class _Summary extends StatelessWidget {
   const _Summary({required this.state, this.onReports});
 
@@ -409,13 +406,32 @@ class _Summary extends StatelessWidget {
     final traders = state.traders;
     final total = owed.isEmpty ? 0 : owed.first.amount;
     final lateOwed = state.lateOwed;
-    const small = TextStyle(fontSize: 12.5, color: AppColors.ink2);
+    const white = TextStyle(
+        fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white);
+    final late =
+        lateOwed > 0 && total > 0 ? (lateOwed / total).clamp(0.0, 1.0) : 0.0;
     return Column(
       children: [
-        TintCard(
-          margin: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-          color: traders ? AppColors.tintAmber : AppColors.tintGreen,
-          edge: traders ? AppColors.tintAmberEdge : AppColors.tintGreenEdge,
+        Container(
+          width: double.infinity,
+          margin: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+                colors: traders
+                    ? const [AppColors.heroOweStart, AppColors.heroOweEnd]
+                    : const [AppColors.heroStart, AppColors.heroEnd]),
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                  color: (traders ? AppColors.heroOweEnd : AppColors.heroEnd)
+                      .withValues(alpha: .24),
+                  blurRadius: 24,
+                  offset: const Offset(0, 12)),
+            ],
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -425,29 +441,36 @@ class _Summary extends StatelessWidget {
                       : traders
                           ? t.totalWeOwe
                           : t.totalOwedToYou,
-                  style: small),
+                  style: const TextStyle(fontSize: 13, color: Colors.white70)),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(owed.isEmpty ? '0' : show(owed.first),
-                    style: TextStyle(
+                    style: const TextStyle(
                         fontSize: 36,
                         fontWeight: FontWeight.w700,
                         height: 1.3,
-                        color: traders ? AppColors.payable : AppColors.ink)),
+                        color: AppColors.gold)),
               ),
-              for (final a in owed.skip(1))
-                Text(show(a),
-                    style: const TextStyle(
-                        fontSize: 13, fontWeight: FontWeight.w600)),
+              for (final a in owed.skip(1)) Text(show(a), style: white),
               // a personal notebook: what he owes the people, under what they owe him
               for (final a in state.iOweTotal)
                 Text('${t.peopleIOwe} ${show(a)}',
-                    style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.payable)),
-              const SizedBox(height: 4),
+                    style: white.copyWith(color: AppColors.gold)),
+              // how much of the figure is late (red), the rest is not (green)
+              if (late > 0) ...[
+                const SizedBox(height: 6),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: late,
+                    minHeight: 6,
+                    color: AppColors.onHeroLate,
+                    backgroundColor: AppColors.onHeroIncome,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 7),
               Wrap(
                 spacing: 14,
                 runSpacing: 2,
@@ -459,59 +482,52 @@ class _Summary extends StatelessWidget {
                               ? Icons.arrow_downward_rounded
                               : Icons.arrow_upward_rounded,
                           size: 14,
-                          color: AppColors.income),
+                          color: AppColors.onHeroIncome),
                       const SizedBox(width: 3),
                       Text(
                           '${showMoved(moved.first)} ${traders ? t.totalPaidMonth : t.totalReceivedMonth}',
-                          style: const TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.income)),
+                          style: white.copyWith(
+                              fontSize: 12.5, color: AppColors.onHeroIncome)),
                     ]),
                   if (lateOwed > 0)
                     Text(
                         '${Money.show(lateOwed, exponent: owed.first.exponent, currency: owed.first.currency, whole: true)} ${t.filterLate}',
-                        style: const TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.expense)),
+                        style: white.copyWith(
+                            fontSize: 12.5, color: AppColors.onHeroLate)),
                 ],
               ),
-              if (lateOwed > 0 && total > 0) ...[
-                const SizedBox(height: 10),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
-                  child: LinearProgressIndicator(
-                    value: (lateOwed / total).clamp(0.0, 1.0),
-                    minHeight: 5,
-                    color: AppColors.expense,
-                    backgroundColor: Colors.white,
-                  ),
-                ),
-              ],
             ],
           ),
         ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 2),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
           child: Row(
             children: [
-              if (!traders)
-                _Pill(
-                  icon: Icons.event_note_rounded,
-                  label: t.actionCollect,
-                  badge: state.lateCount,
-                  onTap: () => context.push('/reminders'),
+              if (!traders) ...[
+                Expanded(
+                  child: _Pill(
+                    icon: Icons.event_note_rounded,
+                    label: t.actionCollect,
+                    badge: state.lateCount,
+                    main: true,
+                    onTap: () => context.push('/reminders'),
+                  ),
                 ),
-              _Pill(
-                  icon: Icons.bar_chart_rounded,
-                  label: t.navReports,
-                  onTap: onReports),
-              _Pill(
-                icon: Icons.history_rounded,
-                label: t.settingsRecords,
-                onTap: () => context.push('/records'),
+                const SizedBox(width: 7),
+              ],
+              Expanded(
+                child: _Pill(
+                    icon: Icons.bar_chart_rounded,
+                    label: t.navReports,
+                    onTap: onReports),
+              ),
+              const SizedBox(width: 7),
+              Expanded(
+                child: _Pill(
+                  icon: Icons.history_rounded,
+                  label: t.settingsRecords,
+                  onTap: () => context.push('/records'),
+                ),
               ),
             ],
           ),
@@ -522,112 +538,135 @@ class _Summary extends StatelessWidget {
 }
 
 class _PersonRow extends StatelessWidget {
-  const _PersonRow({required this.person});
+  const _PersonRow({required this.person, required this.personal});
 
   final CustomerItem person;
+
+  /// Customers and traders in one list: each balance says which way it goes.
+  final bool personal;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
     final late = CustomersListState.isLate(person, DateTime.now());
     final last = DateTime.tryParse(person.lastEntryAt ?? '')?.toLocal();
-    return InkWell(
-      onTap: () => context.push('/customers/${person.id}'),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-        child: Row(
-          children: [
-            PersonAvatar(
-                name: person.name,
-                size: 44,
-                soft: true,
-                trader: person.isTrader),
-            const SizedBox(width: 11),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Material(
+        color: AppColors.paperCard,
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: const BorderSide(color: AppColors.paperLine)),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => context.push('/customers/${person.id}'),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: Row(
+              children: [
+                PersonAvatar(name: person.name, size: 42, solid: true),
+                const SizedBox(width: 11),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Flexible(
-                        child: Text(person.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                fontSize: 15.5, fontWeight: FontWeight.w600)),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(person.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontSize: 15.5,
+                                    fontWeight: FontWeight.w600)),
+                          ),
+                          if (person.limitLevel == DebtLimitLevel.reached) ...[
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 6, vertical: 1),
+                              decoration: BoxDecoration(
+                                  color: AppColors.expenseSoft,
+                                  borderRadius: BorderRadius.circular(6)),
+                              child: Text(t.debtLimitBadge,
+                                  style: const TextStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.expense)),
+                            ),
+                          ] else if (person.limitLevel ==
+                              DebtLimitLevel.near) ...[
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 6, vertical: 1),
+                              decoration: BoxDecoration(
+                                  color: AppColors.payableSoft,
+                                  borderRadius: BorderRadius.circular(6)),
+                              child: Text('${person.limitPercent}%',
+                                  textDirection: TextDirection.ltr,
+                                  style: const TextStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.payable)),
+                            ),
+                          ],
+                        ],
                       ),
-                      if (person.limitLevel == DebtLimitLevel.reached) ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 1),
-                          decoration: BoxDecoration(
-                              color: AppColors.expenseSoft,
-                              borderRadius: BorderRadius.circular(6)),
-                          child: Text(t.debtLimitBadge,
-                              style: const TextStyle(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.expense)),
+                      Text(
+                          last == null
+                              ? t.noMovesYet
+                              : '${t.lastMove}: ${_when(t, last)}',
+                          style: const TextStyle(
+                              fontSize: 12, color: AppColors.ink3)),
+                      // close to this month's debt limit, or at it: a thin bar, nothing at all before 80%
+                      if (person.limitLevel == DebtLimitLevel.near ||
+                          person.limitLevel == DebtLimitLevel.reached)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 5, left: 18),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(3),
+                            child: LinearProgressIndicator(
+                              value: person.limitUsed,
+                              minHeight: 3,
+                              color: debtLimitColors(person.limitLevel).bar,
+                              backgroundColor:
+                                  Colors.black.withValues(alpha: 0.08),
+                            ),
+                          ),
                         ),
-                      ] else if (person.limitLevel == DebtLimitLevel.near) ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 1),
-                          decoration: BoxDecoration(
-                              color: AppColors.payableSoft,
-                              borderRadius: BorderRadius.circular(6)),
-                          child: Text('${person.limitPercent}%',
-                              textDirection: TextDirection.ltr,
-                              style: const TextStyle(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.payable)),
-                        ),
-                      ],
                     ],
                   ),
-                  if (late && last != null)
-                    Row(children: [
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    StandingText(
+                        customer: person,
+                        plain: true,
+                        // «يطلب منه» is said by the card above; keep the word where the list mixes both
+                        label: personal ||
+                            person.standing != CustomerStanding.owes),
+                    if (late && last != null)
                       Container(
-                          width: 6,
-                          height: 6,
-                          decoration: const BoxDecoration(
-                              color: AppColors.expense,
-                              shape: BoxShape.circle)),
-                      const SizedBox(width: 6),
-                      Text(t.lateDays(DateTime.now().difference(last).inDays),
-                          style: const TextStyle(
-                              fontSize: 12.5, color: AppColors.expense)),
-                    ])
-                  else
-                    Text(
-                        last == null
-                            ? t.noMovesYet
-                            : '${t.lastMove}: ${_when(t, last)}',
-                        style: const TextStyle(
-                            fontSize: 12.5, color: AppColors.ink3)),
-                  // close to this month's debt limit, or at it: a thin bar, nothing at all before 80%
-                  if (person.limitLevel == DebtLimitLevel.near ||
-                      person.limitLevel == DebtLimitLevel.reached)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 5, left: 18),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(3),
-                        child: LinearProgressIndicator(
-                          value: person.limitUsed,
-                          minHeight: 3,
-                          color: debtLimitColors(person.limitLevel).bar,
-                          backgroundColor: Colors.black.withValues(alpha: 0.08),
-                        ),
+                        margin: const EdgeInsets.only(top: 2),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 7, vertical: 1),
+                        decoration: BoxDecoration(
+                            color: AppColors.expense,
+                            borderRadius: BorderRadius.circular(10)),
+                        child: Text(
+                            t.lateDays(DateTime.now().difference(last).inDays),
+                            style: const TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white)),
                       ),
-                    ),
-                ],
-              ),
+                  ],
+                ),
+              ],
             ),
-            StandingText(customer: person),
-          ],
+          ),
         ),
       ),
     );
@@ -648,10 +687,21 @@ class _PersonRow extends StatelessWidget {
 /// A person's balance as the lists show it: red (a customer owes) or amber (the vendor owes a trader), «مسدّد», or a
 /// credit; one line per currency.
 class StandingText extends StatelessWidget {
-  const StandingText({super.key, required this.customer, this.large = false});
+  const StandingText(
+      {super.key,
+      required this.customer,
+      this.large = false,
+      this.plain = false,
+      this.label = true});
 
   final CustomerItem customer;
   final bool large;
+
+  /// A customer's debt in plain ink instead of red (the debts book, where red means late).
+  final bool plain;
+
+  /// The word under the figure that says which way it goes.
+  final bool label;
 
   @override
   Widget build(BuildContext context) {
@@ -669,7 +719,9 @@ class StandingText extends StatelessWidget {
         ? AppColors.income
         : customer.isTrader
             ? AppColors.payable
-            : AppColors.expense;
+            : plain
+                ? AppColors.ink
+                : AppColors.expense;
     return Column(
       crossAxisAlignment:
           large ? CrossAxisAlignment.start : CrossAxisAlignment.end,
@@ -680,11 +732,15 @@ class StandingText extends StatelessWidget {
                   exponent: b.exponent, currency: b.currency),
               style: TextStyle(
                   fontSize: size, fontWeight: FontWeight.w700, color: color)),
-        Text(
-            owes
-                ? (customer.isTrader ? t.traderOwedLabel : t.customerOwesLabel)
-                : t.personInCredit,
-            style: TextStyle(fontSize: large ? 13 : 11, color: AppColors.ink3)),
+        if (label)
+          Text(
+              owes
+                  ? (customer.isTrader
+                      ? t.traderOwedLabel
+                      : t.customerOwesLabel)
+                  : t.personInCredit,
+              style:
+                  TextStyle(fontSize: large ? 13 : 11, color: AppColors.ink3)),
       ],
     );
   }
@@ -715,32 +771,83 @@ class _SortButton extends StatelessWidget {
       PeopleSort.lastMove => t.sortShortLastMove,
       PeopleSort.newest => t.sortShortNewest,
     };
-    return PopupMenuButton<PeopleSort>(
-      tooltip: t.sortPeople,
-      initialValue: sort,
-      onSelected: onSelected,
-      itemBuilder: (_) => [
-        for (final s in PeopleSort.values)
-          CheckedPopupMenuItem(
-              value: s, checked: sort == s, child: Text(_sortName(t, s))),
-      ],
+    return InkWell(
+      borderRadius: BorderRadius.circular(22),
+      onTap: () => _openSheet(context),
       child: Container(
         height: 44,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: AppColors.brandSoft,
+          color: AppColors.paperCard,
+          border: Border.all(color: AppColors.paperLine),
           borderRadius: BorderRadius.circular(22),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.swap_vert, size: 18, color: AppColors.brand),
+          const Icon(Icons.swap_vert, size: 18, color: AppColors.deep),
           const SizedBox(width: 6),
           Text(short,
               style: const TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.brand)),
+                  color: AppColors.deep)),
         ]),
       ),
     );
+  }
+
+  /// The orders on a sheet from the bottom, the one in use marked.
+  Future<void> _openSheet(BuildContext context) async {
+    final t = AppLocalizations.of(context)!;
+    final picked = await showModalBottomSheet<PeopleSort>(
+      context: context,
+      useSafeArea: true,
+      showDragHandle: true,
+      backgroundColor: AppColors.paperCard,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      builder: (context) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 8, bottom: 6),
+              child: Text(t.sortBy,
+                  style: const TextStyle(
+                      fontSize: 17, fontWeight: FontWeight.w700)),
+            ),
+            for (final s in PeopleSort.values)
+              InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => Navigator.of(context).pop(s),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                  decoration: BoxDecoration(
+                      color:
+                          s == sort ? AppColors.deepSoft : Colors.transparent,
+                      borderRadius: BorderRadius.circular(14)),
+                  child: Row(children: [
+                    Expanded(
+                      child: Text(_sortName(t, s),
+                          style: TextStyle(
+                              fontSize: 14,
+                              fontWeight:
+                                  s == sort ? FontWeight.w700 : FontWeight.w400,
+                              color:
+                                  s == sort ? AppColors.deep : AppColors.ink)),
+                    ),
+                    if (s == sort)
+                      const Icon(Icons.check_rounded,
+                          size: 18, color: AppColors.deep),
+                  ]),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked != null) onSelected(picked);
   }
 }
