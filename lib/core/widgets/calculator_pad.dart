@@ -59,22 +59,24 @@ class _Key extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: operator ? const Color(0xFFD7E6E1) : Colors.white,
-      borderRadius: BorderRadius.circular(12),
+      color: operator ? AppColors.paperField : AppColors.paperCard,
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: AppColors.paperLine)),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: SizedBox(
           height: 50,
           child: Center(
             child: label == '⌫'
                 ? const Icon(Icons.backspace_outlined,
-                    color: AppColors.brandDark, size: 22)
+                    color: AppColors.ink2, size: 22)
                 : Text(label,
                     style: TextStyle(
-                        fontSize: 21,
+                        fontSize: 20,
                         fontWeight: FontWeight.w600,
-                        color: operator ? AppColors.brandDark : AppColors.ink)),
+                        color: operator ? AppColors.deep : AppColors.ink)),
           ),
         ),
       ),

@@ -249,33 +249,59 @@ class _QuickEntryViewState extends State<QuickEntryView> {
           after = s.entryKind == 'debt' ? balance + total : balance - total;
         }
         return Scaffold(
-          backgroundColor: AppColors.background,
-          appBar: AppBar(
-            backgroundColor: Colors.white,
-            foregroundColor: AppColors.ink,
-            title: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(s.needsCustomer && s.name.isNotEmpty ? s.name : label,
-                    style: const TextStyle(
-                        fontSize: 17, fontWeight: FontWeight.w700)),
-                if (balance != null && s.needsCustomer)
-                  Text(
-                      '${widget.trader ? t.traderOwedNow : t.customerOwesNow} ${Money.show(balance, exponent: exponent, currency: s.currency)}',
-                      style: const TextStyle(
-                          fontSize: 12.5, color: AppColors.ink2)),
-              ],
-            ),
-          ),
+          backgroundColor: AppColors.paper,
           body: SafeArea(
             child: Column(
               children: [
+                // a round back, the person (or the kind) and what they owe now
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: Row(
+                    children: [
+                      Material(
+                        color: AppColors.paperCard,
+                        shape: const CircleBorder(
+                            side: BorderSide(color: AppColors.paperLine)),
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: () => context.pop(),
+                          child: const SizedBox(
+                              width: 38,
+                              height: 38,
+                              child: Icon(Icons.arrow_back_rounded,
+                                  size: 19, color: AppColors.ink2)),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                                s.needsCustomer && s.name.isNotEmpty
+                                    ? s.name
+                                    : label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontSize: 17, fontWeight: FontWeight.w700)),
+                            if (balance != null && s.needsCustomer)
+                              Text(
+                                  '${widget.trader ? t.traderOwedNow : t.customerOwesNow} ${Money.show(balance, exponent: exponent, currency: s.currency)}',
+                                  style: const TextStyle(
+                                      fontSize: 12, color: AppColors.ink3)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 // the kind, as two tabs
                 Container(
-                  margin: const EdgeInsets.fromLTRB(14, 12, 14, 0),
-                  padding: const EdgeInsets.all(4),
+                  margin: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                  padding: const EdgeInsets.all(3),
                   decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppColors.paperField,
                       borderRadius: BorderRadius.circular(14)),
                   child: Row(
                     children: [
@@ -285,7 +311,7 @@ class _QuickEntryViewState extends State<QuickEntryView> {
                             onTap: busy ? null : () => cubit.setEntryKind(k.$1),
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 150),
-                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              padding: const EdgeInsets.symmetric(vertical: 8),
                               decoration: BoxDecoration(
                                 color: s.entryKind == k.$1
                                     ? color
@@ -298,7 +324,7 @@ class _QuickEntryViewState extends State<QuickEntryView> {
                                       fontWeight: FontWeight.w700,
                                       color: s.entryKind == k.$1
                                           ? Colors.white
-                                          : AppColors.ink2)),
+                                          : AppColors.ink3)),
                             ),
                           ),
                         ),
@@ -318,11 +344,11 @@ class _QuickEntryViewState extends State<QuickEntryView> {
                             child: Text(
                               _expression.isEmpty ? '0' : _expression,
                               style: TextStyle(
-                                  fontSize: 44,
+                                  fontSize: 52,
                                   fontWeight: FontWeight.w700,
                                   color: _expression.isEmpty
                                       ? AppColors.ink3
-                                      : color),
+                                      : AppColors.heroEnd),
                             ),
                           ),
                         ),
@@ -338,7 +364,9 @@ class _QuickEntryViewState extends State<QuickEntryView> {
                             '${widget.trader ? t.traderWillOwe : t.customerWillOwe} ${Money.show(after, exponent: exponent, currency: s.currency)}',
                         ].join('  ·  '),
                         style: const TextStyle(
-                            color: AppColors.ink2, fontSize: 13.5),
+                            color: AppColors.ink3,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500),
                       ),
                       // a debt that reaches this month's limit: a warning, never a refusal
                       if (_overLimit(s, total) case final over?)
@@ -393,7 +421,7 @@ class _QuickEntryViewState extends State<QuickEntryView> {
                 // date, currency, note
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Row(
                     children: [
                       _Chip(
@@ -433,19 +461,22 @@ class _QuickEntryViewState extends State<QuickEntryView> {
                     ],
                   ),
                 ),
-                Container(
-                  color: const Color(0xFFEAF0EE),
-                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-                  margin: const EdgeInsets.only(top: 10),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(13, 10, 13, 12),
                   child: Column(
                     children: [
+                      CalculatorPad(enabled: !busy, onKey: (k) => _key(k, s)),
+                      const SizedBox(height: 6),
                       SizedBox(
                         width: double.infinity,
-                        height: 52,
+                        height: 50,
                         child: FilledButton(
                           style: FilledButton.styleFrom(
-                              backgroundColor: color,
-                              minimumSize: const Size.fromHeight(52)),
+                              backgroundColor: AppColors.deep,
+                              shape: const StadiumBorder(),
+                              textStyle: const TextStyle(
+                                  fontSize: 15, fontWeight: FontWeight.w700),
+                              minimumSize: const Size.fromHeight(50)),
                           onPressed: s.canSubmit ? cubit.submit : null,
                           child: busy
                               ? const SizedBox(
@@ -458,8 +489,6 @@ class _QuickEntryViewState extends State<QuickEntryView> {
                                   : '${t.entrySave} · $label ${Money.show(total, exponent: exponent, currency: s.currency)}'),
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      CalculatorPad(enabled: !busy, onKey: (k) => _key(k, s)),
                     ],
                   ),
                 ),
@@ -489,28 +518,28 @@ class _Chip extends StatelessWidget {
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: 8),
       child: Material(
-        color: selected ? AppColors.brandSoft : Colors.white,
+        color: selected ? AppColors.deepSoft : AppColors.paperCard,
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side:
-                BorderSide(color: selected ? AppColors.brand : AppColors.line)),
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(
+                color: selected ? AppColors.deep : AppColors.paperLine)),
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 17, color: AppColors.brand),
+                Icon(icon, size: 17, color: AppColors.deep),
                 const SizedBox(width: 6),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 160),
                   child: Text(text,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style:
-                          const TextStyle(fontSize: 13, color: AppColors.ink2)),
+                      style: const TextStyle(
+                          fontSize: 12.5, color: AppColors.ink)),
                 ),
               ],
             ),
