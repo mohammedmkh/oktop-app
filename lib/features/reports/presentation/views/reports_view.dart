@@ -5,9 +5,7 @@ import 'package:oktop_app/core/functions/open_link.dart';
 import 'package:oktop_app/core/utils/app_colors.dart';
 import 'package:oktop_app/core/utils/money.dart';
 import 'package:oktop_app/core/widgets/soft_header.dart';
-import 'package:oktop_app/core/widgets/tint_card.dart';
 import 'package:oktop_app/core/widgets/person_avatar.dart';
-import 'package:oktop_app/core/widgets/soft_card.dart';
 import 'package:oktop_app/features/customers/domain/entities/customer_item.dart';
 import 'package:oktop_app/features/customers/presentation/cubit/customers_cubits.dart';
 import 'package:oktop_app/features/reports/presentation/cubit/reports_cubit.dart';
@@ -74,6 +72,7 @@ class ReportsView extends StatelessWidget {
         final cubit = context.read<ReportsCubit>();
         final info = context.watch<BusinessInfoCubit>().state;
         return Scaffold(
+          backgroundColor: AppColors.paper,
           body: !s.loaded
               ? const Center(child: CircularProgressIndicator())
               : CustomScrollView(
@@ -124,15 +123,15 @@ class ReportsView extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(22),
                           onTap: () => context.push('/records'),
                           child: Container(
-                            height: 46,
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            height: 44,
+                            padding: const EdgeInsets.symmetric(horizontal: 13),
                             decoration: BoxDecoration(
-                                color: Colors.white,
-                                border: Border.all(color: AppColors.line),
-                                borderRadius: BorderRadius.circular(14)),
+                                color: AppColors.paperField,
+                                border: Border.all(color: AppColors.paperLine),
+                                borderRadius: BorderRadius.circular(22)),
                             child: Row(
                               children: [
                                 const Icon(Icons.search, color: AppColors.ink3),
@@ -151,10 +150,14 @@ class ReportsView extends StatelessWidget {
                         padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
                         child: FilledButton.icon(
                           style: FilledButton.styleFrom(
-                              backgroundColor: const Color(0xFF25D366)),
+                              backgroundColor: AppColors.deep,
+                              shape: const StadiumBorder(),
+                              minimumSize: const Size.fromHeight(46),
+                              textStyle: const TextStyle(
+                                  fontSize: 14, fontWeight: FontWeight.w700)),
                           onPressed: () =>
                               OpenLink.whatsapp(_text(t, s, info?.name ?? '')),
-                          icon: const Icon(Icons.send),
+                          icon: const Icon(Icons.chat_outlined, size: 18),
                           label: Text(t.reportSendWhatsapp),
                         ),
                       ),
@@ -187,15 +190,15 @@ class _Top extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
             decoration: BoxDecoration(
-                color: bg,
-                border: Border.all(color: edge),
+                color: AppColors.paperCard,
+                border: Border.all(color: AppColors.paperLine),
                 borderRadius: BorderRadius.circular(18)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(label,
                     style:
-                        const TextStyle(fontSize: 12, color: AppColors.ink2)),
+                        const TextStyle(fontSize: 11.5, color: AppColors.ink3)),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(value,
@@ -223,14 +226,28 @@ class _Top extends StatelessWidget {
               : null,
         ),
         const SizedBox(height: 12),
-        TintCard(
-          color: AppColors.tintGreen,
-          edge: AppColors.tintGreenEdge,
+        Container(
+          width: double.infinity,
+          margin: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.fromLTRB(18, 13, 18, 14),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+                colors: [AppColors.heroStart, AppColors.heroEnd]),
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                  color: AppColors.heroEnd.withValues(alpha: .24),
+                  blurRadius: 24,
+                  offset: const Offset(0, 12)),
+            ],
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(t.reportNet,
-                  style: const TextStyle(fontSize: 13, color: AppColors.ink2)),
+                  style: const TextStyle(fontSize: 13, color: Colors.white70)),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: AlignmentDirectional.centerStart,
@@ -239,11 +256,12 @@ class _Top extends StatelessWidget {
                         fontSize: 36,
                         height: 1.3,
                         fontWeight: FontWeight.w700,
-                        color: net >= 0 ? AppColors.ink : AppColors.expense)),
+                        color:
+                            net >= 0 ? AppColors.gold : AppColors.onHeroLate)),
               ),
               Text(state.personal ? t.reportNetHintP : t.reportNetHint,
                   style: const TextStyle(
-                      fontSize: 11.5, color: AppColors.ink3, height: 1.5)),
+                      fontSize: 11.5, color: Colors.white60, height: 1.5)),
             ],
           ),
         ),
@@ -311,7 +329,7 @@ class _CurrencySwitch extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-          color: AppColors.line, borderRadius: BorderRadius.circular(10)),
+          color: AppColors.paperField, borderRadius: BorderRadius.circular(10)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -322,8 +340,9 @@ class _CurrencySwitch extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
                 decoration: BoxDecoration(
-                    color:
-                        c == state.currency ? Colors.white : Colors.transparent,
+                    color: c == state.currency
+                        ? AppColors.paperCard
+                        : Colors.transparent,
                     borderRadius: BorderRadius.circular(8)),
                 child: Text(Money.symbol(c),
                     style: TextStyle(
@@ -332,7 +351,7 @@ class _CurrencySwitch extends StatelessWidget {
                             ? FontWeight.w700
                             : FontWeight.w400,
                         color: c == state.currency
-                            ? AppColors.brand
+                            ? AppColors.deep
                             : AppColors.ink2)),
               ),
             ),
@@ -355,7 +374,9 @@ class _Counters extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
             decoration: BoxDecoration(
-                color: AppColors.card, borderRadius: BorderRadius.circular(14)),
+                color: AppColors.paperCard,
+                border: Border.all(color: AppColors.paperLine),
+                borderRadius: BorderRadius.circular(16)),
             child: Column(
               children: [
                 Text('$v',
@@ -416,7 +437,7 @@ class _TopDebtors extends StatelessWidget {
               style:
                   const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
         ),
-        SoftCard(
+        _PaperCard(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           child: Column(
             children: [
@@ -462,7 +483,7 @@ class _DebtorRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 9),
         child: Row(
           children: [
-            PersonAvatar(name: person.name, size: 36),
+            PersonAvatar(name: person.name, size: 36, solid: true),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -586,18 +607,17 @@ class _Periods extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                      color: p == selected ? AppColors.ink : AppColors.card,
-                      border: Border.all(
-                          color:
-                              p == selected ? AppColors.ink : AppColors.line),
+                      color:
+                          p == selected ? AppColors.deep : Colors.transparent,
                       borderRadius: BorderRadius.circular(17)),
                   child: Text(ReportsView._periodName(t, p),
                       maxLines: 1,
                       style: TextStyle(
                           fontSize: 13,
-                          fontWeight: FontWeight.w500,
+                          fontWeight:
+                              p == selected ? FontWeight.w600 : FontWeight.w500,
                           color:
-                              p == selected ? Colors.white : AppColors.ink2)),
+                              p == selected ? Colors.white : AppColors.ink3)),
                 ),
               ),
             ),
@@ -634,19 +654,12 @@ class _Tiles extends StatelessWidget {
             : ((pct > 0) == upIsBad ? AppColors.expense : AppColors.income);
         delta = Text(text, style: TextStyle(fontSize: 11, color: c));
       }
-      final (bg, edge) = color == AppColors.expense
-          ? (AppColors.tintRed, AppColors.tintRedEdge)
-          : color == AppColors.income
-              ? (AppColors.tintGreen, AppColors.tintGreenEdge)
-              : color == AppColors.payable
-                  ? (AppColors.tintAmber, AppColors.tintAmberEdge)
-                  : (AppColors.card, AppColors.line);
       return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
         decoration: BoxDecoration(
-            color: bg,
-            border: Border.all(color: edge),
-            borderRadius: BorderRadius.circular(20)),
+            color: AppColors.paperCard,
+            border: Border.all(color: AppColors.paperLine),
+            borderRadius: BorderRadius.circular(18)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -657,15 +670,15 @@ class _Tiles extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            fontSize: 12, color: AppColors.ink2))),
+                            fontSize: 11.5, color: AppColors.ink3))),
               ],
             ),
-            const SizedBox(height: 3),
+            const SizedBox(height: 2),
             FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(m(now),
                     style: TextStyle(
-                        fontSize: 20,
+                        fontSize: 21,
                         fontWeight: FontWeight.w700,
                         color: color))),
             if (delta != null) ...[const SizedBox(height: 2), delta],
@@ -720,7 +733,7 @@ class _Collection extends StatelessWidget {
     final before = state.previous?.collectionRate;
     // «out of every 100 of new debt, this much came back», in whole units of the currency
     final per100 = Money.show(rate, exponent: 0, currency: f.currency);
-    return SoftCard(
+    return _PaperCard(
       margin: const EdgeInsets.fromLTRB(14, 8, 14, 0),
       child: Row(
         children: [
@@ -736,7 +749,7 @@ class _Collection extends StatelessWidget {
                   child: CircularProgressIndicator(
                     value: (rate.clamp(0, 100)) / 100,
                     strokeWidth: 8,
-                    backgroundColor: AppColors.line,
+                    backgroundColor: AppColors.paperLine,
                     color: AppColors.income,
                   ),
                 ),
@@ -815,11 +828,11 @@ class _Chart extends StatelessWidget {
     Widget bar(int v, Color c) => Container(
           width: 9,
           height: 3 + 98 * v / top,
+          // the bars a shade softer on the paper
           margin: const EdgeInsets.symmetric(horizontal: 1.5),
           decoration: BoxDecoration(
-              color: c,
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(4))),
+              color: c.withValues(alpha: .8),
+              borderRadius: BorderRadius.circular(5)),
         );
     Widget legend(Color c, String text) => Row(
           mainAxisSize: MainAxisSize.min,
@@ -839,7 +852,7 @@ class _Chart extends StatelessWidget {
       ChartKind.traders: state.personal ? t.chartIOweP : t.chartTraders,
       ChartKind.cash: t.chartCash,
     };
-    return SoftCard(
+    return _PaperCard(
       margin: const EdgeInsets.fromLTRB(14, 8, 14, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -870,8 +883,8 @@ class _Chart extends StatelessWidget {
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                         color: k == kind
-                            ? AppColors.brandSoft
-                            : AppColors.background,
+                            ? AppColors.deepSoft
+                            : AppColors.paperField,
                         borderRadius: BorderRadius.circular(20)),
                     child: Text(names[k]!,
                         style: TextStyle(
@@ -879,7 +892,7 @@ class _Chart extends StatelessWidget {
                             fontWeight:
                                 k == kind ? FontWeight.w600 : FontWeight.w400,
                             color:
-                                k == kind ? AppColors.brand : AppColors.ink2)),
+                                k == kind ? AppColors.deep : AppColors.ink2)),
                   ),
                 ),
             ],
@@ -904,7 +917,7 @@ class _Chart extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(height: 8, color: AppColors.line),
+          const Divider(height: 8, color: AppColors.paperLine),
           Row(
             children: [
               for (var i = 0; i < state.chart.length; i++)
@@ -920,7 +933,7 @@ class _Chart extends StatelessWidget {
                             ? FontWeight.w700
                             : FontWeight.w400,
                         color: i == state.chart.length - 1
-                            ? AppColors.brand
+                            ? AppColors.deep
                             : AppColors.ink3),
                   ),
                 ),
@@ -957,7 +970,7 @@ class _Active extends StatelessWidget {
               style:
                   const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
         ),
-        SoftCard(
+        _PaperCard(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           child: Column(
             children: [
@@ -966,7 +979,7 @@ class _Active extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 9),
                   child: Row(
                     children: [
-                      PersonAvatar(name: a.name, size: 36),
+                      PersonAvatar(name: a.name, size: 36, solid: true),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(
@@ -994,4 +1007,28 @@ class _Active extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A warm card with a thin edge, the paper look of the reports.
+class _PaperCard extends StatelessWidget {
+  const _PaperCard({
+    required this.child,
+    this.padding = const EdgeInsets.all(14),
+    this.margin = const EdgeInsets.symmetric(horizontal: 16),
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry margin;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: margin,
+        padding: padding,
+        decoration: BoxDecoration(
+            color: AppColors.paperCard,
+            border: Border.all(color: AppColors.paperLine),
+            borderRadius: BorderRadius.circular(18)),
+        child: child,
+      );
 }
