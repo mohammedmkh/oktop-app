@@ -3226,6 +3226,12 @@ abstract class AppLocalizations {
   /// **'التاريخ'**
   String get voiceFieldDate;
 
+  /// No description provided for @voiceFieldPerson.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشخص'**
+  String get voiceFieldPerson;
+
   /// No description provided for @voiceFieldNote.
   ///
   /// In ar, this message translates to:

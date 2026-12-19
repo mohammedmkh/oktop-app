@@ -1739,6 +1739,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get voiceFieldDate => 'التاريخ';
 
   @override
+  String get voiceFieldPerson => 'الشخص';
+
+  @override
   String get voiceFieldNote => 'ملاحظة';
 
   @override
