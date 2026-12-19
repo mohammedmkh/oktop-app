@@ -35,99 +35,152 @@ class AddCustomerView extends StatelessWidget {
         }
         final trader = s.kind == 'trader';
         return Scaffold(
-          backgroundColor: Colors.white,
-          appBar: AppBar(
-            backgroundColor: Colors.white,
-            foregroundColor: AppColors.ink,
-            title: Text(t.addPersonTitle,
-                style: const TextStyle(fontWeight: FontWeight.w700)),
-          ),
+          backgroundColor: AppColors.paper,
           body: SafeArea(
             child: Column(
               children: [
-                Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.all(16),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: Row(
                     children: [
-                      if (!personal) ...[
-                        Text(t.addPersonAsk,
-                            style: const TextStyle(
-                                fontSize: 15, fontWeight: FontWeight.w600)),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _KindCard(
-                                icon: Icons.person_outline,
-                                title: t.kindCustomer,
-                                hint: t.kindCustomerHint,
-                                selected: s.kind == 'customer',
-                                onTap: s.saving
-                                    ? null
-                                    : () => cubit.setKind('customer'),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _KindCard(
-                                icon: Icons.local_shipping_outlined,
-                                title: t.kindTrader,
-                                hint: t.kindTraderHint,
-                                selected: trader,
-                                onTap: s.saving
-                                    ? null
-                                    : () => cubit.setKind('trader'),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 18),
-                      ],
-                      // refilled when a contact is picked
-                      TextFormField(
-                        key: ValueKey('name-${s.pickedVersion}'),
-                        initialValue: s.name,
-                        enabled: !s.saving,
-                        textInputAction: TextInputAction.next,
-                        decoration: InputDecoration(
-                            labelText:
-                                trader ? t.addTraderName : t.addCustomerName),
-                        onChanged: cubit.setName,
-                      ),
-                      const SizedBox(height: 10),
-                      PhoneField(
-                        value: s.phone,
-                        enabled: !s.saving,
-                        label: t.addCustomerPhone,
-                        onChanged: cubit.setPhone,
-                      ),
-                      const SizedBox(height: 4),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: TextButton.icon(
-                          onPressed: s.saving ? null : cubit.pickFromContacts,
-                          icon: const Icon(Icons.contacts_outlined),
-                          label: Text(t.addCustomerFromContacts),
+                      Material(
+                        color: AppColors.paperCard,
+                        shape: const CircleBorder(
+                            side: BorderSide(color: AppColors.paperLine)),
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: () => context.pop(),
+                          child: const SizedBox(
+                              width: 38,
+                              height: 38,
+                              child: Icon(Icons.arrow_back_rounded,
+                                  size: 19, color: AppColors.ink2)),
                         ),
                       ),
-                      if (s.failureCode != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Text(
-                              s.failureCode == 'CONTACTS_DENIED'
-                                  ? t.addCustomerDenied
-                                  : s.failureCode == 'NAME_REQUIRED'
-                                      ? t.addCustomerNameRequired
-                                      : t.failureText(
-                                          Failure(code: s.failureCode!)),
-                              style: const TextStyle(color: AppColors.expense)),
-                        ),
+                      const SizedBox(width: 10),
+                      Text(t.addPersonTitle,
+                          style: const TextStyle(
+                              fontSize: 17, fontWeight: FontWeight.w700)),
                     ],
                   ),
                 ),
+                Expanded(
+                  // the fields of the paper look: warm, round, a deep edge on the one being typed
+                  child: Theme(
+                    data: Theme.of(context).copyWith(
+                      inputDecorationTheme: InputDecorationTheme(
+                        filled: true,
+                        fillColor: AppColors.paperCard,
+                        labelStyle: const TextStyle(color: AppColors.ink3),
+                        enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide:
+                                const BorderSide(color: AppColors.paperLine)),
+                        focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: const BorderSide(
+                                color: AppColors.deep, width: 2)),
+                        disabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide:
+                                const BorderSide(color: AppColors.paperLine)),
+                      ),
+                    ),
+                    child: ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: [
+                        if (!personal) ...[
+                          Text(t.addPersonAsk,
+                              style: const TextStyle(
+                                  fontSize: 15, fontWeight: FontWeight.w600)),
+                          const SizedBox(height: 10),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(
+                                child: _KindCard(
+                                  icon: Icons.person_outline,
+                                  title: t.kindCustomer,
+                                  hint: t.kindCustomerHint,
+                                  selected: s.kind == 'customer',
+                                  onTap: s.saving
+                                      ? null
+                                      : () => cubit.setKind('customer'),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: _KindCard(
+                                  icon: Icons.local_shipping_outlined,
+                                  title: t.kindTrader,
+                                  hint: t.kindTraderHint,
+                                  selected: trader,
+                                  onTap: s.saving
+                                      ? null
+                                      : () => cubit.setKind('trader'),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 18),
+                        ],
+                        // refilled when a contact is picked
+                        TextFormField(
+                          key: ValueKey('name-${s.pickedVersion}'),
+                          initialValue: s.name,
+                          enabled: !s.saving,
+                          textInputAction: TextInputAction.next,
+                          decoration: InputDecoration(
+                              labelText:
+                                  trader ? t.addTraderName : t.addCustomerName),
+                          onChanged: cubit.setName,
+                        ),
+                        const SizedBox(height: 10),
+                        PhoneField(
+                          value: s.phone,
+                          enabled: !s.saving,
+                          label: t.addCustomerPhone,
+                          onChanged: cubit.setPhone,
+                        ),
+                        const SizedBox(height: 4),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: TextButton.icon(
+                            style: TextButton.styleFrom(
+                                foregroundColor: AppColors.deep,
+                                textStyle: const TextStyle(
+                                    fontSize: 13, fontWeight: FontWeight.w600)),
+                            onPressed: s.saving ? null : cubit.pickFromContacts,
+                            icon: const Icon(Icons.contacts_outlined),
+                            label: Text(t.addCustomerFromContacts),
+                          ),
+                        ),
+                        if (s.failureCode != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Text(
+                                s.failureCode == 'CONTACTS_DENIED'
+                                    ? t.addCustomerDenied
+                                    : s.failureCode == 'NAME_REQUIRED'
+                                        ? t.addCustomerNameRequired
+                                        : t.failureText(
+                                            Failure(code: s.failureCode!)),
+                                style:
+                                    const TextStyle(color: AppColors.expense)),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                   child: FilledButton(
+                    style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.deep,
+                        shape: const StadiumBorder(),
+                        minimumSize: const Size.fromHeight(50),
+                        textStyle: const TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w700)),
                     onPressed:
                         s.canSave ? () => _save(context, cubit, s.phone) : null,
                     child: s.saving
@@ -192,29 +245,34 @@ class _KindCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final fg = selected ? Colors.white : AppColors.ink;
     return Material(
-      color: selected ? AppColors.brandSoft : Colors.white,
+      color: selected ? AppColors.deep : AppColors.paperCard,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-            color: selected ? AppColors.brand : AppColors.line, width: 2),
+        borderRadius: BorderRadius.circular(20),
+        side:
+            BorderSide(color: selected ? AppColors.deep : AppColors.paperLine),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+          padding: const EdgeInsets.all(14),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, color: AppColors.brand, size: 28),
-              const SizedBox(height: 6),
+              Icon(icon,
+                  color: selected ? Colors.white : AppColors.deep, size: 22),
+              const SizedBox(height: 4),
               Text(title,
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 3),
+                  style: TextStyle(
+                      fontSize: 15, fontWeight: FontWeight.w700, color: fg)),
+              const SizedBox(height: 2),
               Text(hint,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 12, color: AppColors.ink2)),
+                  style: TextStyle(
+                      fontSize: 11.5,
+                      height: 1.6,
+                      color: fg.withValues(alpha: .75))),
             ],
           ),
         ),
