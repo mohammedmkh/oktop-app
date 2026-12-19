@@ -1918,6 +1918,24 @@ abstract class AppLocalizations {
   /// **'قديم'**
   String get remindersOld;
 
+  /// No description provided for @remindersWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} بانتظار التذكير'**
+  String remindersWaiting(int n);
+
+  /// No description provided for @remindersDueTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستحق للتحصيل اليوم'**
+  String get remindersDueTotal;
+
+  /// No description provided for @reminderWhatsappShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير واتساب'**
+  String get reminderWhatsappShort;
+
   /// No description provided for @remindersEmpty.
   ///
   /// In ar, this message translates to:

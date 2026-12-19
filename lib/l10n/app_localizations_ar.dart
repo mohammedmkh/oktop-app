@@ -1005,6 +1005,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get remindersOld => 'قديم';
 
   @override
+  String remindersWaiting(int n) {
+    return '$n بانتظار التذكير';
+  }
+
+  @override
+  String get remindersDueTotal => 'المستحق للتحصيل اليوم';
+
+  @override
+  String get reminderWhatsappShort => 'تذكير واتساب';
+
+  @override
   String get remindersEmpty =>
       'لا تذكير هنا. افتح صفحة عميل عليه دين واختر «تذكير بالتحصيل».';
 
